@@ -660,20 +660,32 @@ window.addEventListener('resize',()=>{if(route==='song')update(pos(),true)})
 render()
 // === Module: Cue SFX (Self-contained) ===
 ;(()=>{
+  const cfg=window.PJSK_CATALOG?.cueSfx
+  if(!cfg)return
   const T=(locale||'').startsWith('zh')
-    ?{sfx:'动作音效',off:'关闭',hands:'仅手部动作',all:'全部动作',vol:'音效音量',test:'试听'}
-    :{sfx:'Cue SFX',off:'Off',hands:'Hands only',all:'All cues',vol:'SFX volume',test:'Test'}
-  let mode=['off','hands','all'].includes(loadPref('sfxMode','all'))?loadPref('sfxMode','all'):'all'
-  let vol=Number(loadPref('sfxVolume','0.9')); if(!Number.isFinite(vol))vol=.9; vol=clamp(vol,0,1)
+    ?{sfx:'动作音效',off:'关闭',hands:'仅手部动作',all:'全部动作',vol:'音效音量',lead:'音效提前量',test:'试听'}
+    :{sfx:'Cue SFX',off:'Off',hands:'Hands only',all:'All cues',vol:'SFX volume',lead:'SFX lead',test:'Test'}
+  const def=cfg.defaults||{}
+  const [minOff,maxOff]=Array.isArray(cfg.offsetRangeMs)?cfg.offsetRangeMs:[-200,500]
+  const offStep=Number(cfg.offsetStepMs??25)
+  const lookahead=Number(cfg.lookaheadSec??.08)
+  const vocalSet=new Set(cfg.vocalKinds||['reply','sing','alert'])
+  const defMode=['off','hands','all'].includes(def.mode)?def.mode:'all'
+  const defVol=clamp(Number(def.volume??.9),0,1)
+  const defOff=clamp(Number(def.offsetMs??0),minOff,maxOff)
+  let mode=['off','hands','all'].includes(loadPref('sfxMode',defMode))?loadPref('sfxMode',defMode):defMode
+  let vol=Number(loadPref('sfxVolume',String(defVol))); if(!Number.isFinite(vol))vol=defVol; vol=clamp(vol,0,1)
+  let sfxOffset=Number(loadPref('sfxOffset',String(defOff))); if(!Number.isFinite(sfxOffset))sfxOffset=defOff; sfxOffset=clamp(sfxOffset,minOff,maxOff)
   let ctx=null, out=null, noise=null, events=[], idx=0, sheet=null, lastT=-1, sfxRaf=0
   const active=new Set()
   const ensure=()=>{
     const AC=window.AudioContext||window.webkitAudioContext
     if(!AC)return null
     if(!ctx){
-      ctx=new AC()
-      const comp=ctx.createDynamicsCompressor()
-      comp.threshold.value=-10; comp.knee.value=12; comp.ratio.value=6; comp.attack.value=.002; comp.release.value=.08
+      try{ctx=new AC({latencyHint:'interactive'})}catch{ctx=new AC()}
+      const comp=ctx.createDynamicsCompressor(), cc=cfg.compressor||{}
+      comp.threshold.value=cc.threshold??-10; comp.knee.value=cc.knee??12; comp.ratio.value=cc.ratio??6
+      comp.attack.value=cc.attack??.002; comp.release.value=cc.release??.08
       comp.connect(ctx.destination); out=comp
       const len=Math.floor(ctx.sampleRate*.14)
       noise=ctx.createBuffer(1,len,ctx.sampleRate)
@@ -682,6 +694,10 @@ render()
     }
     if(ctx.state==='suspended')ctx.resume().catch(()=>{})
     return ctx
+  }
+  const getLead=c=>{
+    const autoLat=(Number.isFinite(c?.outputLatency)?c.outputLatency:0)+(Number.isFinite(c?.baseLatency)?c.baseLatency:0)
+    return autoLat+sfxOffset/1000
   }
   const unlock=()=>{
     const c=ensure(); if(!c)return
@@ -706,27 +722,25 @@ render()
   }
   const play=(k,when)=>{
     const c=ensure(); if(!c||vol<=0)return
-    const t=Math.max(c.currentTime,when??c.currentTime)
-    if(k==='clap'){hitNoise(c,t,1600,.8,.075,vol*1.4);hitNoise(c,t+.012,2400,1.0,.065,vol*1.1);tone(c,t,1100,420,.03,vol*.5,'triangle')}
-    else if(k==='hit'){tone(c,t,1250,480,.07,vol*.95,'triangle');tone(c,t,2500,900,.025,vol*.45,'square')}
-    else if(k==='jump'){tone(c,t,880,1560,.095,vol*.9,'triangle');tone(c,t+.02,1760,2200,.05,vol*.4,'sine')}
-    else if(k==='wave')tone(c,t,680,520,.085,vol*.65,'triangle')
-    else if(k==='ppph')tone(c,t,1100,1650,.085,vol*.95,'triangle')
-    else if(k==='alert'){tone(c,t,1046,1046,.055,vol*.85,'triangle');tone(c,t+.06,1568,1568,.075,vol*.85,'triangle')}
-    else if(k==='reply')tone(c,t,1318,1318,.085,vol*.78,'triangle')
-    else tone(c,t,988,988,.08,vol*.68,'triangle')
+    const baseT=Math.max(c.currentTime,when??c.currentTime)
+    const layers=cfg.voices?.[k]||cfg.defaultVoice||[]
+    for(const l of layers){
+      const t=baseT+(l.delay||0), g=vol*(l.gain??.7)
+      if(l.type==='noise')hitNoise(c,t,l.freq??1600,l.q??1,l.dur??.07,g)
+      else tone(c,t,l.f1??988,l.f2??l.f1??988,l.dur??.08,g,l.wave||'triangle')
+    }
   }
   const syncSheet=()=>{
     if(!activeSheet||activeSheet===sheet)return
     sheet=activeSheet; events=[]
     for(const c of sheet.cues){
-      const v=['reply','sing','alert'].includes(c.kind)
+      const v=vocalSet.has(c.kind)
       for(const t of (c.hits?.length?c.hits:[c.at]))events.push({t,kind:c.kind,vocal:v})
     }
     events.sort((a,b)=>a.t-b.t); reset(audio.currentTime)
   }
   const reset=(t=audio.currentTime)=>{
-    stop(); let lo=0, hi=events.length, target=t-.015
+    stop(); let lo=0, hi=events.length, target=t+Math.max(0,getLead(ctx))-.015
     while(lo<hi){const m=(lo+hi)>>1; if(events[m].t<target)lo=m+1; else hi=m}
     idx=lo; lastT=t
   }
@@ -739,10 +753,11 @@ render()
       if(c&&c.state==='running'){
         if(lastT>=0&&Math.abs(now-lastT)>.15)reset(now)
         lastT=now
-        while(idx<events.length&&events[idx].t<now-.05)idx++
-        while(idx<events.length&&events[idx].t<=now+.08*rate){
+        const lead=getLead(c), eff=now+lead, ahead=lookahead*rate
+        while(idx<events.length&&events[idx].t<eff-.05)idx++
+        while(idx<events.length&&events[idx].t<=eff+ahead){
           const ev=events[idx++]
-          if(mode==='all'||!ev.vocal)play(ev.kind,c.currentTime+Math.max(0,(ev.t-now)/rate))
+          if(mode==='all'||!ev.vocal)play(ev.kind,c.currentTime+Math.max(0,(ev.t-eff)/rate))
         }
       }
     }
@@ -752,6 +767,11 @@ render()
   audio.addEventListener('pause',()=>{cancelAnimationFrame(sfxRaf);stop()})
   audio.addEventListener('seeked',()=>reset(audio.currentTime))
   audio.addEventListener('ratechange',()=>reset(audio.currentTime))
+  const bumpLead=d=>{
+    sfxOffset=clamp(sfxOffset+d,minOff,maxOff); pref('sfxOffset',sfxOffset)
+    if($('#sfxLeadVal'))$('#sfxLeadVal').textContent=(sfxOffset>0?'+':'')+sfxOffset+' ms'
+    reset(audio.currentTime)
+  }
   const origSettings=actions.settings
   actions.settings=()=>{
     origSettings()
@@ -759,15 +779,19 @@ render()
     if(!volRow||$('#sfxMode'))return
     volRow.insertAdjacentHTML('afterend',
       `<div class="setting"><span>${T.sfx}</span><select id="sfxMode" aria-label="${T.sfx}">${opt('off',T.off,mode)}${opt('hands',T.hands,mode)}${opt('all',T.all,mode)}</select><button type="button" class="link" data-do="testSfx">${T.test}</button></div>`+
-      `<div class="setting"><span>${T.vol}</span><input type="range" id="sfxVolume" min="0" max="100" step="1" value="${Math.round(vol*100)}" aria-label="${T.vol}"><output id="sfxLevel">${Math.round(vol*100)}%</output></div>`)
+      `<div class="setting"><span>${T.vol}</span><input type="range" id="sfxVolume" min="0" max="100" step="1" value="${Math.round(vol*100)}" aria-label="${T.vol}"><output id="sfxLevel">${Math.round(vol*100)}%</output></div>`+
+      `<div class="setting"><span>${T.lead}</span>${btn('sfxLess','minus',L.less)}<output id="sfxLeadVal">${(sfxOffset>0?'+':'')+sfxOffset} ms</output>${btn('sfxMore','plus',L.more)}</div>`)
     $('#sfxMode').onchange=e=>{mode=e.target.value;pref('sfxMode',mode);if(mode==='off')stop();else{unlock();reset(audio.currentTime)}}
     $('#sfxVolume').oninput=e=>{vol=+e.target.value/100;pref('sfxVolume',vol);$('#sfxLevel').textContent=Math.round(vol*100)+'%'}
   }
+  actions.sfxLess=()=>bumpLead(-offStep)
+  actions.sfxMore=()=>bumpLead(offStep)
   actions.testSfx=async()=>{
-    if(vol<=0){vol=.9;pref('sfxVolume',vol);if($('#sfxVolume'))$('#sfxVolume').value=90;if($('#sfxLevel'))$('#sfxLevel').textContent='90%'}
+    if(vol<=0){vol=defVol;pref('sfxVolume',vol);if($('#sfxVolume'))$('#sfxVolume').value=Math.round(vol*100);if($('#sfxLevel'))$('#sfxLevel').textContent=Math.round(vol*100)+'%'}
     const c=ensure(); if(!c)return
     if(c.state==='suspended')try{await c.resume()}catch{}
-    play('clap',c.currentTime+.02); play('hit',c.currentTime+.22); play('jump',c.currentTime+.42)
+    const seq=cfg.testSequence||[{kind:'clap',delay:.02},{kind:'hit',delay:.22},{kind:'jump',delay:.42}]
+    for(const item of seq)play(item.kind,c.currentTime+(item.delay||0))
   }
 })()
 // === End Module: Cue SFX ===
