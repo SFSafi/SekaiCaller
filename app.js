@@ -658,3 +658,101 @@ if('scrollRestoration' in history)history.scrollRestoration='manual'
 window.addEventListener('hashchange',render)
 window.addEventListener('resize',()=>{if(route==='song')update(pos(),true)})
 render()
+// Cue SFX (Web Audio API)
+;(()=>{
+  let mode=['off','hands','all'].includes(loadPref('sfxMode','all'))?loadPref('sfxMode','all'):'all'
+  let vol=Number(loadPref('sfxVolume','0.7')); if(!Number.isFinite(vol))vol=.7; vol=clamp(vol,0,1)
+  let ctx=null, noise=null, events=[], idx=0, sheet=null, lastT=-1, sfxRaf=0
+  const active=new Set()
+  const ensure=()=>{
+    const AC=window.AudioContext||window.webkitAudioContext
+    if(!AC)return null
+    if(!ctx){
+      ctx=new AC()
+      const len=Math.floor(ctx.sampleRate*.12)
+      noise=ctx.createBuffer(1,len,ctx.sampleRate)
+      const ch=noise.getChannelData(0)
+      for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2)
+    }
+    if(ctx.state==='suspended')ctx.resume().catch(()=>{})
+    return ctx
+  }
+  const trackNode=n=>{active.add(n);n.onended=()=>active.delete(n)}
+  const stop=()=>{for(const n of active){try{n.stop()}catch{}} active.clear()}
+  const tone=(c,t,f1,f2,d,g,tp='triangle')=>{
+    const o=c.createOscillator(), gn=c.createGain()
+    o.type=tp; o.frequency.setValueAtTime(f1,t)
+    if(f2!==f1)o.frequency.exponentialRampToValueAtTime(f2,t+d)
+    gn.gain.setValueAtTime(1e-4,t); gn.gain.linearRampToValueAtTime(g,t+.004); gn.gain.exponentialRampToValueAtTime(1e-4,t+d)
+    o.connect(gn); gn.connect(c.destination); trackNode(o); o.start(t); o.stop(t+d+.01)
+  }
+  const hitNoise=(c,t,f,q,d,g)=>{
+    const n=c.createBufferSource(), flt=c.createBiquadFilter(), gn=c.createGain()
+    n.buffer=noise; flt.type='bandpass'; flt.frequency.setValueAtTime(f,t); flt.Q.setValueAtTime(q,t)
+    gn.gain.setValueAtTime(1e-4,t); gn.gain.linearRampToValueAtTime(g,t+.003); gn.gain.exponentialRampToValueAtTime(1e-4,t+d)
+    n.connect(flt); flt.connect(gn); gn.connect(c.destination); trackNode(n); n.start(t); n.stop(t+d+.01)
+  }
+  const play=(k,when)=>{
+    const c=ensure(); if(!c||vol<=0)return
+    const t=Math.max(c.currentTime,when??c.currentTime)
+    if(k==='clap'){hitNoise(c,t,1450,1.2,.065,vol*.55);hitNoise(c,t+.014,1900,1.6,.05,vol*.35)}
+    else if(k==='hit')tone(c,t,540,210,.055,vol*.42,'triangle')
+    else if(k==='jump')tone(c,t,640,1040,.075,vol*.38,'triangle')
+    else if(k==='wave')tone(c,t,330,280,.09,vol*.2,'sine')
+    else if(k==='ppph')tone(c,t,880,1240,.075,vol*.38,'triangle')
+    else if(k==='alert'){tone(c,t,880,880,.045,vol*.32,'sine');tone(c,t+.05,1318,1318,.06,vol*.32,'sine')}
+    else if(k==='reply')tone(c,t,1046,1046,.065,vol*.26,'sine')
+    else tone(c,t,784,784,.07,vol*.2,'sine')
+  }
+  const syncSheet=()=>{
+    if(!activeSheet||activeSheet===sheet)return
+    sheet=activeSheet; events=[]
+    for(const c of sheet.cues){
+      const v=['reply','sing','alert'].includes(c.kind)
+      for(const t of (c.hits?.length?c.hits:[c.at]))events.push({t,kind:c.kind,vocal:v})
+    }
+    events.sort((a,b)=>a.t-b.t); reset(audio.currentTime)
+  }
+  const reset=(t=audio.currentTime)=>{
+    stop(); let lo=0, hi=events.length, target=t-.015
+    while(lo<hi){const m=(lo+hi)>>1; if(events[m].t<target)lo=m+1; else hi=m}
+    idx=lo; lastT=t
+  }
+  const loop=()=>{
+    if(route!=='song'||audio.paused){stop();return}
+    syncSheet()
+    if(mode==='off'||vol<=0||!showCalls){stop()}
+    else if(!seeking&&!audio.seeking&&events.length){
+      const c=ensure(), now=audio.currentTime, rate=audio.playbackRate||1
+      if(c){
+        if(lastT>=0&&Math.abs(now-lastT)>.15)reset(now)
+        lastT=now
+        while(idx<events.length&&events[idx].t<now-.05)idx++
+        while(idx<events.length&&events[idx].t<=now+.08*rate){
+          const ev=events[idx++]
+          if(mode==='all'||!ev.vocal)play(ev.kind,c.currentTime+Math.max(0,(ev.t-now)/rate))
+        }
+      }
+    }
+    sfxRaf=requestAnimationFrame(loop)
+  }
+  audio.addEventListener('play',()=>{if(mode!=='off')ensure();syncSheet();reset(audio.currentTime);cancelAnimationFrame(sfxRaf);loop()})
+  audio.addEventListener('pause',()=>{cancelAnimationFrame(sfxRaf);stop()})
+  audio.addEventListener('seeked',()=>reset(audio.currentTime))
+  audio.addEventListener('ratechange',()=>reset(audio.currentTime))
+  const origSettings=actions.settings
+  actions.settings=()=>{
+    origSettings()
+    const volRow=$('#volumeSettings')?.closest('.setting')
+    if(!volRow)return
+    volRow.insertAdjacentHTML('afterend',
+      `<div class="setting"><span>${L.sfx}</span><select id="sfxMode" aria-label="${L.sfx}">${opt('off',L.sfxOff,mode)}${opt('hands',L.sfxHands,mode)}${opt('all',L.sfxAll,mode)}</select><button type="button" class="link" data-do="testSfx">${L.sfxTest}</button></div>`+
+      `<div class="setting"><span>${L.sfxVolume}</span><input type="range" id="sfxVolume" min="0" max="100" step="1" value="${Math.round(vol*100)}" aria-label="${L.sfxVolume}"><output id="sfxLevel">${Math.round(vol*100)}%</output></div>`)
+    $('#sfxMode').onchange=e=>{mode=e.target.value;pref('sfxMode',mode);if(mode==='off')stop();else{ensure();reset(audio.currentTime)}}
+    $('#sfxVolume').oninput=e=>{vol=+e.target.value/100;pref('sfxVolume',vol);$('#sfxLevel').textContent=Math.round(vol*100)+'%'}
+  }
+  actions.testSfx=()=>{
+    if(vol<=0){vol=.7;pref('sfxVolume',vol);if($('#sfxVolume'))$('#sfxVolume').value=70;if($('#sfxLevel'))$('#sfxLevel').textContent='70%'}
+    play('clap'); play('hit',(ctx?.currentTime||0)+.18)
+  }
+})()
