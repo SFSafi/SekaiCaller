@@ -2,6 +2,8 @@
 
 **Demo v0.3 · 2026-12-17**　107 首曲目，COLORFUL LIVE 5 届 8 场，1 首可练。默认打开 halyosy 的《アイムマイン》。[本站维护说明](docs/07-maintenance.md) · [单曲初制和复核](docs/06-demo.md)
 
+[在线练习](https://old.ichika.cc/SekaiCaller/) · [GitHub Pages 发布记录](https://github.com/ichika99/SekaiCaller/actions/workflows/pages.yml)
+
 ## 换电脑开发
 
 准备 Git 和 Node.js 22 或更高版本，建议使用 Node.js 24。日常开发和数据校验无需安装额外依赖。
@@ -35,13 +37,15 @@ npm start
 | 命令 | 输出 |
 | --- | --- |
 | `npm start` | 重建数据并启动本地服务器。修改 JSON 或 LRC 后重新构建，再刷新页面 |
-| `npm test` | 生成静态站并检查来源记录、曲目、封面、场次、谱面及发布内容 |
-| `npm run build` | `dist/` 适合静态部署。可配置 `MEDIA_BASE_URL`，默认由使用者在本地选取同版音频 |
+| `npm test` | 生成静态站并检查来源记录、曲目、封面、场次、谱面、发布清单和全曲哈希 |
+| `npm run build` | 生成 `dist/` 静态站，默认包含配置中登记的全曲 |
 | `npm run offline` | 检查配置中的全曲是否齐全，并生成含音频的 `offline/` 目录 |
 
 [站点配置](source/site.json) · [曲目与曲单](source/catalog.json) · [曲目参考记录](source/tracks/im-mine/references.json) · [GitHub 与资产管理](docs/07-maintenance.md)
 
-正式练习音频随仓库同步。录像、临时素材和生成包不提交。静态托管仍只发布 `dist/`，默认不含音频。曲谱初稿先按词曲制作，官方教学仅核对了部分公开预览，五处修订详见[修订单](source/tracks/im-mine/review.json)。
+**发布到 GitHub Pages**　推送到 `main` 后，GitHub Actions 自动运行 `npm test`，通过后发布 `dist/`。也可从 [Publish static site](https://github.com/ichika99/SekaiCaller/actions/workflows/pages.yml) 选择 `Run workflow`，手动发布 `main`。校验失败时保留上一次成功发布的站点。
+
+正式练习音频随仓库同步。录像、临时素材和生成包不提交。曲谱初稿先按词曲制作，官方教学仅核对了部分公开预览，五处修订详见[修订单](source/tracks/im-mine/review.json)。
 
 ## 设计存档
 

@@ -45,7 +45,7 @@
 | 页面源码、构建工具、模板、规则和文档 | 提交 | 只发布运行所需 HTML、CSS、JS | 同一仓库管理 |
 | 站点 JSON、曲目、语言、LRC、初稿、参考和修订 | 提交 | 仅生成面向浏览器的数据 | 参考记录跟随对应曲目版本 |
 | 站点标记与小型游戏封面 | 提交 | 发布 | 当前 107 张合计约 7.8 MB，去重复用并延迟加载。若增长到需要迁移，先将大原图与在线缩略图分离 |
-| 播放用全曲 M4A | 提交 | 默认不含 | 正式音轨放入 `assets/` 根目录，随 Git 同步。本地预览与离线版直接使用 |
+| 播放用全曲 M4A | 提交 | 默认包含 | 正式音轨放入 `assets/` 根目录。只复制登记在配置中的全曲，使用相对路径播放 |
 | 原始母带、伴奏、多轨、演出录像、分析缓存 | 忽略 | 不发布 | 放在项目外的私有文件库或已忽略的 `media/`，参考表只记档案号、时间范围和观察结果 |
 | `data/`、`dist/`、`offline/`、压缩包、工作草稿 | 忽略 | 只部署 `dist/` 内容 | 随时按源文件重建。离线包仅用于带音频的本地练习 |
 
@@ -57,7 +57,9 @@
 
 ### 部署
 
-1. 没有媒体服务时保留空地址，公开版可选本地全曲。接入对象存储时，使用支持按字节范围读取的 HTTPS 目录，音频类型为 `audio/mp4`。配置环境变量 `MEDIA_BASE_URL` 或站点配置的 `mediaBaseUrl`，前者优先。生成路径为根地址加录音文件名。这个地址会公开，不能包含密钥。
-2. 运行 `npm test`，用任意静态托管服务上传 `dist/` 内容。不要将仓库根目录、`source/` 或 `offline/` 直接设为发布根目录。构建会重建输出目录，不要手动存放其他文件。
-3. 若以后使用 GitHub Pages，可按 [GitHub 官方工作流说明](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) 设置 Pages 来源为 GitHub Actions。可在仓库变量中填写非敏感的 `MEDIA_BASE_URL`。已提供[手动发布工作流](../.github/workflows/pages.yml)，从 Actions 手动运行后先校验再上传 `dist/`，普通推送不触发部署。
-4. 发布前检查站点相对路径、封面、音频拖动和手机布局，确认 `source/tracks/im-mine/references.json` 无法通过站点访问。外部媒体服务的可达性和文件版本需另行确认，默认构建不联网抓取资源。
+1. GitHub Pages 的发布来源设为 GitHub Actions，详见 [GitHub 官方工作流说明](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)。[发布工作流](../.github/workflows/pages.yml) 在推送到 `main` 后自动运行。也可在 [Actions](https://github.com/ichika99/SekaiCaller/actions/workflows/pages.yml) 选择 `Run workflow`，指定 `main` 手动发布。
+2. 工作流先执行 `npm test`。默认配置会把登记的音频复制到 `dist/assets/`，校验每首歌的相对路径、字节数和 SHA-256。缺音频、录音不符、谱面校验失败或混入非发布文件都会阻止上传。上一次成功部署的版本仍可访问。
+3. 仅上传 `dist/` 内容，保留同目录结构。不要将仓库根目录、`source/` 或 `offline/` 直接设为发布根目录。构建会重建输出目录，不要手动存放其他文件。
+4. 发布后打开[在线站点](https://old.ichika.cc/SekaiCaller/)，检查封面、播放、拖动和手机布局，确认 `source/tracks/im-mine/references.json` 无法通过站点访问。
+
+**可选外部音源**　保留 `source/site.json` 的 `mediaBaseUrl` 为空即可随站发布。将来若迁移至对象存储，可填写支持按字节范围读取的 HTTPS 媒体目录，或在运行构建的环境中显式设置优先级更高的 `MEDIA_BASE_URL`。此时 `dist/` 引用外部地址，需另行检查文件可达性，离线版仍使用仓库全曲。地址会公开，不能包含密钥。当前 Pages 工作流不读取同名仓库变量。

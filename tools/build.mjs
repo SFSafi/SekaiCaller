@@ -14,6 +14,7 @@ if(media){
   assert(url.protocol==='https:'&&!url.username&&!url.password&&!url.search&&!url.hash,'使用不含凭证、参数和片段的 HTTPS 媒体根地址')
 }
 const offline=process.argv.includes('--offline')
+const bundleAudio=offline||!media
 const out=offline?'offline/':'dist/'
 const dictionaries = Object.fromEntries(site.locales.map(lang=>[lang,json('locales/'+lang)]))
 assert(dictionaries[site.defaultLocale])
@@ -85,7 +86,7 @@ for(const t of tracks){
     const audio=fs.readFileSync(path)
     assert.equal(audio.length,t.bytes,t.id+' 音频大小有误')
     assert.equal(sha(audio),t.sha256,t.id+' 音频校验失败')
-  }else if(offline)throw Error('离线包缺少 '+t.file)
+  }else if(bundleAudio)throw Error('缺少发布所需的全曲 assets/'+t.file)
   compiled.set(t.id,compile(t))
 }
 const publicFiles=['app.js','icons.js','site.css','index.html','assets/mark.svg']
@@ -108,9 +109,9 @@ for(const prefix of ['',out]){
   fs.writeFileSync(file(prefix+'data/catalog.js'),bundle('PJSK_CATALOG',catalogData))
   for(const t of tracks){
     const local='assets/'+t.file
-    const source=(prefix?offline:t.local)?local:media?media+'/'+t.file:null
-    if(prefix&&offline)fs.copyFileSync(file(local),file(prefix+local))
+    const source=(prefix?bundleAudio:t.local)?local:media+'/'+t.file
+    if(prefix&&bundleAudio)fs.copyFileSync(file(local),file(prefix+local))
     fs.writeFileSync(file(prefix+'data/'+t.id+'.js'),bundle('PJSK_TRACKS["'+t.id+'"]',{...compiled.get(t.id),source}))
   }
 }
-console.log(out,offline?'含本地全曲':media?'使用外部媒体':'本地选曲模式',tracks.length+' 份谱，'+site.locales.join(' / '))
+console.log(out,bundleAudio?'含本地全曲':'使用外部媒体',tracks.length+' 份谱，'+site.locales.join(' / '))

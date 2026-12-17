@@ -1,8 +1,10 @@
 const assert=(await import('node:assert/strict')).default
 const {readFileSync,existsSync,readdirSync}=await import('node:fs')
+const {createHash}=await import('node:crypto')
 const local=f=>new URL('../'+f,import.meta.url)
 const read=f=>readFileSync(local(f),'utf8')
 const config=JSON.parse(read('source/site.json'))
+const media=(process.env.MEDIA_BASE_URL?.trim()||config.mediaBaseUrl.trim()).replace(/\/+$/,'')
 globalThis.window={PJSK_TRACKS:{}}
 await import('../data/catalog.js')
 const {shows,songs,site,dictionaries,available}=window.PJSK_CATALOG
@@ -13,8 +15,8 @@ const base=dictionaries[site.defaultLocale]
 for(const d of Object.values(dictionaries)){
   for(const k of Object.keys(base))assert(d[k],k+' 缺少界面词条')
   assert.deepEqual(Object.keys(d.calls).sort(),Object.keys(base.calls).sort())
-    assert.equal(typeof d.sectionTitle,'string')
-    assert.equal(typeof d.sections,'object')
+  assert.equal(typeof d.sectionTitle,'string')
+  assert.equal(typeof d.sections,'object')
   for(const pair of Object.values(d.calls))assert(pair.length===2&&pair.every(Boolean))
 }
 for(const s of songs){
@@ -63,8 +65,16 @@ for(const id of available){
   for(const prefix of ['','dist/'])assert(!/"(?:basis|refs|notes|evidence|draftSha256)"|iOFCa8N7eZY/.test(read(prefix+f)))
   await import('../dist/'+f)
   const deployed=window.PJSK_TRACKS[id].source
-  assert(deployed===null||deployed.startsWith('https://'))
-  assert.equal(!!deployed,!!(process.env.MEDIA_BASE_URL?.trim()||config.mediaBaseUrl.trim()))
+  const recording=config.tracks.find(t=>t.id===id)
+  if(media){
+    assert.equal(deployed,media+'/'+recording.file)
+  }else{
+    assert.equal(deployed,'assets/'+recording.file,id+' 发布版必须使用相对音频地址')
+    const bytes=readFileSync(local('dist/'+deployed))
+    assert.equal(bytes.length,recording.bytes,id+' 发布音频大小有误')
+    assert.equal(createHash('sha256').update(bytes).digest('hex'),recording.sha256,id+' 发布音频校验失败')
+    files.push(deployed)
+  }
 }
 const deployedFiles=readdirSync(local('dist/'),{recursive:true,withFileTypes:true})
 assert(!deployedFiles.some(f=>f.isSymbolicLink()))

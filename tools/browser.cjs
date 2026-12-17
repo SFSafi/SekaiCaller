@@ -69,14 +69,17 @@ const errors=[]
     await goto('live');await snap('mobilelive')
     await goto('guide');await snap('mobileguide')
     await p.goto(local('dist/index.html'))
-    await p.waitForSelector('#fileHint:not([hidden])')
-    assert.equal(await p.locator('audio').getAttribute('src'),null)
+    await p.waitForFunction(()=>Math.abs(document.querySelector('audio').duration-232.981)<.1)
+    assert.equal(await p.locator('audio').getAttribute('src'),'assets/im-mine.m4a')
+    await click('#toggle');await p.waitForFunction(()=>document.querySelector('audio').currentTime>.1)
+    await click('#toggle')
+    assert(await p.locator('#fileHint').isHidden())
     await p.setInputFiles('#localFile','assets/im-mine.m4a');await p.waitForSelector('#fileHint[hidden]',{state:'attached'})
     await click('#toggle');await p.waitForFunction(()=>document.querySelector('audio').currentTime>.1)
     await p.goto(local('offline/index.html'))
     await click('#toggle');await p.waitForFunction(()=>document.querySelector('audio').currentTime>.1)
-    console.log('Passed media pairing & offline playback')
-        for(const locale of ['zh-CN','en']){
+    console.log('Passed deployed audio, media pairing & offline playback')
+    for(const locale of ['zh-CN','en']){
       await goto('catalog')
       if(locale==='zh-CN')await click('[data-view=grid]')
       else{await p.selectOption('#locale','en');await p.waitForSelector('html[lang=en] .tile');await click('[data-do=mode]')}
