@@ -658,3 +658,84 @@ if('scrollRestoration' in history)history.scrollRestoration='manual'
 window.addEventListener('hashchange',render)
 window.addEventListener('resize',()=>{if(route==='song')update(pos(),true)})
 render()
+// === Module: Hit Timeline (Self-contained) ===
+;(()=>{
+  const css=`
+  .miniDock{width:min(calc(100% - 2 * var(--pad)),var(--max));margin:0 auto;display:flex;align-items:center;gap:10px;padding:6px 0 2px;font-size:12px;color:var(--muted)}
+  .miniDock .miniName{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--ink)}
+  .miniTrack{position:relative;flex:1;height:18px;display:flex;align-items:center;cursor:pointer;touch-action:none}
+  .miniRail{position:relative;width:100%;height:5px;border-radius:5px;background:var(--line)}
+  .miniFill{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--teal);width:0%;pointer-events:none}
+  .miniHead{position:absolute;top:50%;width:10px;height:10px;border-radius:50%;background:var(--mint);border:2px solid var(--ink);transform:translate(-50%,-50%);left:0%;pointer-events:none;z-index:3}
+  .miniHits{position:absolute;inset:0;pointer-events:none}
+  .miniHit{position:absolute;top:50%;width:7px;height:7px;border-radius:50%;transform:translate(-50%,-50%);background:#595acb;z-index:2;transition:transform .08s}
+  .miniHit.clap{background:#d97706}
+  .miniHit.sing,.miniHit.reply,.miniHit.alert{background:#be346e;width:6px;height:6px;border-radius:2px}
+  .miniHit.wave{background:#0ea5a4}
+  .miniHit.on{transform:translate(-50%,-50%) scale(1.65);box-shadow:0 0 0 2px var(--page)}
+  body[data-page=song] .songView{padding-bottom:calc(var(--dock) + 28px)}
+  @media(max-width:820px){.miniDock .miniName{display:none}.miniDock{gap:8px;padding:4px 0 0}}`
+  const style=document.createElement('style'); style.textContent=css; document.head.appendChild(style)
+  let sheet=null, secIdx=-1, secStart=0, secEnd=1, hitEls=[], dragging=false
+  const secRange=(i)=>{
+    const secs=activeSheet?.sections||[], dur=duration()||1
+    const s=i<=0?0:(secs[i]?.at??0)
+    const e=secs[i+1]?.at??dur
+    return [s,Math.max(s+.1,e)]
+  }
+  const mount=()=>{
+    const dock=$('.dock'); if(!dock||$('.miniDock',dock))return
+    const bar=document.createElement('div')
+    bar.className='miniDock'
+    bar.innerHTML='<span class="miniName" id="miniName"></span><time id="miniStart">00:00</time><div class="miniTrack" id="miniTrack"><div class="miniRail"><div class="miniFill" id="miniFill"></div><div class="miniHits" id="miniHits"></div><div class="miniHead" id="miniHead"></div></div></div><time id="miniEnd">00:00</time>'
+    dock.prepend(bar)
+    const trackEl=$('#miniTrack',bar)
+    const seekFrom=(e)=>{
+      const r=trackEl.getBoundingClientRect()
+      const ratio=clamp((e.clientX-r.left)/Math.max(1,r.width),0,1)
+      seek(secStart+ratio*(secEnd-secStart))
+    }
+    trackEl.addEventListener('pointerdown',e=>{dragging=true;trackEl.setPointerCapture(e.pointerId);seekFrom(e)})
+    trackEl.addEventListener('pointermove',e=>{if(dragging)seekFrom(e)})
+    const endDrag=()=>{dragging=false}
+    trackEl.addEventListener('pointerup',endDrag)
+    trackEl.addEventListener('pointercancel',endDrag)
+    secIdx=-1; sheet=null
+  }
+  const rebuild=(i)=>{
+    const hitsBox=$('#miniHits'); if(!hitsBox||!activeSheet)return
+    secIdx=i; sheet=activeSheet
+    ;[secStart,secEnd]=secRange(i)
+    const span=secEnd-secStart
+    $('#miniName').textContent=sectionLabel(activeSheet.sections[i]||{name:''})
+    $('#miniStart').textContent=time(secStart)
+    $('#miniEnd').textContent=time(secEnd)
+    const pts=[]
+    for(const c of activeSheet.cues){
+      const arr=c.hits?.length?c.hits:[c.at]
+      for(const t of arr)if(t>=secStart-.02&&t<=secEnd+.02)pts.push({t,kind:c.kind})
+    }
+    hitsBox.innerHTML=pts.map(p=>`<i class="miniHit ${p.kind}" style="left:${clamp(100*(p.t-secStart)/span,0,100).toFixed(2)}%" data-t="${p.t}"></i>`).join('')
+    hitEls=$$('.miniHit',hitsBox).map(el=>({el,t:+el.dataset.t}))
+  }
+  const tick=()=>{
+    if(route==='song'&&activeSheet){
+      mount()
+      const t=pendingSeek??audio.currentTime
+      const i=getIndex(activeSheet.sections,t)
+      if(sheet!==activeSheet||i!==secIdx)rebuild(i)
+      const pct=clamp(100*(t-secStart)/(secEnd-secStart),0,100)
+      const fill=$('#miniFill'), head=$('#miniHead'), hitsBox=$('#miniHits')
+      if(fill)fill.style.width=pct+'%'
+      if(head)head.style.left=pct+'%'
+      if(hitsBox)hitsBox.hidden=!showCalls
+      for(const h of hitEls){
+        const on=Math.abs(t-h.t)<=.12
+        if(h.el.classList.contains('on')!==on)h.el.classList.toggle('on',on)
+      }
+    }
+    requestAnimationFrame(tick)
+  }
+  requestAnimationFrame(tick)
+})()
+// === End Module: Hit Timeline ===
