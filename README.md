@@ -15,7 +15,7 @@ npm start
 
 打开 [本地站点](http://127.0.0.1:4173/)。已有工作副本可先用 `git pull --ff-only` 同步。修改 `source/` 下的 JSON 或歌词后运行 `npm test`，刷新页面即可。前端源码可直接修改后刷新。
 
-**全曲另存。** 没有音频也能开发和查看谱面。需要跟练时可在页面关联同版全曲，或将原录音恢复到 `assets/im-mine.m4a` 后重新构建。文件名、时长与校验值见 [站点配置](source/site.json)。素材管理、浏览器回归测试和部署详见 [维护说明](docs/07-maintenance.md)，协作制谱请先读 [项目约定](AGENTS.md)。
+**克隆后即可跟练。** 仓库包含《アイムマイン》全曲、封面、歌词和谱面。运行 `npm start` 后可直接播放，使用 `npm run offline` 可生成含全曲的离线版。文件名、时长与校验值见 [站点配置](source/site.json)。素材管理、浏览器回归测试和部署详见 [维护说明](docs/07-maintenance.md)，协作制谱请先读 [项目约定](AGENTS.md)。
 
 [Call 本](docs/demo-desktop.png) · [手机副歌](docs/demo-mobile.png) · [曲库列表](docs/demo-catalog.png) · [封面网格](docs/demo-grid.png) · [演唱会](docs/demo-live.png) · [应援教学](docs/demo-guide.png)
 
@@ -37,11 +37,11 @@ npm start
 | `npm start` | 重建数据并启动本地服务器。修改 JSON 或 LRC 后重新构建，再刷新页面 |
 | `npm test` | 生成静态站并检查来源记录、曲目、封面、场次、谱面及发布内容 |
 | `npm run build` | `dist/` 适合静态部署。可配置 `MEDIA_BASE_URL`，默认由使用者在本地选取同版音频 |
-| `npm run offline` | `offline/` 供离线练习，需要在本地备齐配置中的音频 |
+| `npm run offline` | 检查配置中的全曲是否齐全，并生成含音频的 `offline/` 目录 |
 
 [站点配置](source/site.json) · [曲目与曲单](source/catalog.json) · [曲目参考记录](source/tracks/im-mine/references.json) · [GitHub 与资产管理](docs/07-maintenance.md)
 
-当前全曲音频由本地管理，未进入 Git 和静态发布目录。只向托管服务提供 `dist/`。曲谱初稿先按词曲制作，官方教学仅核对了部分公开预览，五处修订详见[修订单](source/tracks/im-mine/review.json)。
+正式练习音频随仓库同步。录像、临时素材和生成包不提交。静态托管仍只发布 `dist/`，默认不含音频。曲谱初稿先按词曲制作，官方教学仅核对了部分公开预览，五处修订详见[修订单](source/tracks/im-mine/review.json)。
 
 ## 设计存档
 
