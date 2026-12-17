@@ -1,0 +1,76 @@
+const assert=(await import('node:assert/strict')).default
+const {readFileSync,existsSync,readdirSync}=await import('node:fs')
+const local=f=>new URL('../'+f,import.meta.url)
+const read=f=>readFileSync(local(f),'utf8')
+const config=JSON.parse(read('source/site.json'))
+globalThis.window={PJSK_TRACKS:{}}
+await import('../data/catalog.js')
+const {shows,songs,site,dictionaries,available}=window.PJSK_CATALOG
+const songsById=new Map(songs.map(x=>[x.id,x]))
+assert.equal(songsById.size,songs.length)
+assert.equal(new Set(shows.map(x=>x.id)).size,shows.length)
+const base=dictionaries[site.defaultLocale]
+for(const d of Object.values(dictionaries)){
+  for(const k of Object.keys(base))assert(d[k],k+' 缺少界面词条')
+  assert.deepEqual(Object.keys(d.calls).sort(),Object.keys(base.calls).sort())
+    assert.equal(typeof d.sectionTitle,'string')
+    assert.equal(typeof d.sections,'object')
+  for(const pair of Object.values(d.calls))assert(pair.length===2&&pair.every(Boolean))
+}
+for(const s of songs){
+  assert(s.title&&s.artist&&s.units.length&&Array.isArray(s.aliases))
+  assert(s.units.every(k=>site.teams[k]))
+  assert(/^[a-z0-9-]+$/.test(s.id))
+  const img=readFileSync(local('dist/'+s.cover))
+  assert.equal(img.toString('ascii',8,12),'WEBP')
+}
+for(const s of shows){
+  assert(/^[a-z0-9-]+$/.test(s.id)&&site.series[s.series]&&s.entries.length)
+  s.entries.forEach((e,i)=>{
+    assert.equal(e.no,i+1)
+    assert(songsById.has(e.songId))
+    if(i&&s.entries[i-1].encore)assert(e.encore)
+  })
+}
+const files=['app.js','icons.js','index.html','site.css','assets/mark.svg','data/catalog.js',...songs.map(s=>s.cover)]
+for(const id of available){
+  assert(songsById.has(id))
+  const f='data/'+id+'.js'
+  files.push(f)
+  await import('../'+f)
+  const {draft,reviewed,lines,duration,source}=window.PJSK_TRACKS[id]
+  if(source?.startsWith('assets/'))assert.equal(readFileSync(local(source)).toString('ascii',4,8),'ftyp')
+  for(const sheet of [draft,reviewed].filter(Boolean)){
+    for(const spoken of [true,false]){
+      const cues=sheet.cues.filter(c=>spoken===['sing','reply','alert'].includes(c.kind))
+      cues.sort((a,b)=>a.at-b.at)
+      for(const [i,c] of cues.entries()){
+        assert(lines.some(l=>l.at===c.line))
+        if(i)assert(cues[i-1].end<=c.at,'同轨重叠 '+c.at)
+        assert(c.end<=duration)
+        if(!spoken)assert(c.hits?.length)
+      }
+    }
+  }
+  if(id==='im-mine'){
+    assert.deepEqual([lines.length,draft.sections.length,draft.cues.length,reviewed.cues.length],[84,17,72,72])
+    assert.equal(draft.cues.filter((c,i)=>JSON.stringify(c)!==JSON.stringify(reviewed.cues[i])).length,5)
+    const refs=shows.flatMap(s=>s.entries.filter(e=>e.songId===id).map(e=>[s.id,e.no]))
+    for(const [show,n] of [['cl3-tokyo-day',23],['cl3-tokyo-night',23],['cl4-tokyo-day',1],['cl4-tokyo-night',1]]){
+      assert(refs.some(([k,i])=>k===show&&i===n))
+    }
+  }
+  for(const prefix of ['','dist/'])assert(!/"(?:basis|refs|notes|evidence|draftSha256)"|iOFCa8N7eZY/.test(read(prefix+f)))
+  await import('../dist/'+f)
+  const deployed=window.PJSK_TRACKS[id].source
+  assert(deployed===null||deployed.startsWith('https://'))
+  assert.equal(!!deployed,!!(process.env.MEDIA_BASE_URL?.trim()||config.mediaBaseUrl.trim()))
+}
+const deployedFiles=readdirSync(local('dist/'),{recursive:true,withFileTypes:true})
+assert(!deployedFiles.some(f=>f.isSymbolicLink()))
+for(const f of files)assert(existsSync(local('dist/'+f)))
+assert.equal(deployedFiles.filter(f=>f.isFile()).length,new Set(files).size)
+for(const name of ['app.js','icons.js','data/catalog.js','index.html']){
+  assert(!/iOFCa8N7eZY|references\.json|source\/tracks\//.test(read('dist/'+name)))
+}
+console.log('校验通过',songs.length,'首',shows.length,'场',shows.reduce((n,s)=>n+s.entries.length,0),'条节目',available.length,'份谱')

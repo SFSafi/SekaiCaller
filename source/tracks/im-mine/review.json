@@ -1,0 +1,52 @@
+{
+  "draftSha256": "d6db0c3869e6b165d3117ad7aed7253c535ac93478c25a980a7e958e65167842",
+  "changes": [
+    {
+      "at": 46.534,
+      "kind": "reply",
+      "label": "ほうそく！",
+      "basis": "同词读音沿用，演出动作未确认",
+      "refs": [
+        "preview2"
+      ]
+    },
+    {
+      "at": 48.312,
+      "kind": "reply",
+      "label": "ほうそく！",
+      "basis": "官方预览 2 可见直列问句的用词及读音，时间为原曲第一遍",
+      "refs": [
+        "preview2"
+      ]
+    },
+    {
+      "at": 115.867,
+      "kind": "reply",
+      "label": "ほうそく！",
+      "basis": "同词读音沿用，演出动作未确认",
+      "refs": [
+        "preview2"
+      ]
+    },
+    {
+      "at": 117.645,
+      "kind": "reply",
+      "label": "ほうそく！",
+      "basis": "同词读音沿用，教学未证明具体轮次",
+      "refs": [
+        "preview2"
+      ]
+    },
+    {
+      "at": 200.534,
+      "kind": "reply",
+      "label": "ボルト！ ワット！ アーンペア！",
+      "end": 203.64,
+      "basis": "末次 A 的起音和收尾经原曲慢放对照，前音延长。非教学结论。",
+      "refs": [
+        "listener",
+        "offvocal"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "exampleOnly": true,
+  "status": "draft",
+  "songId": "sample-star-map",
+  "versionId": "sample-group",
+  "recordingId": "sample-full-01",
+  "revision": 1,
+  "lyricLocale": "ja",
+  "lyricRevision": 1,
+  "title": "星の地図",
+  "durationMs": 180000,
+  "excerptMs": [60000, 68000],
+  "source": { "id": "imaginary-source", "mediaStartMs": 1200, "playable": false },
+  "beatMap": [
+    { "fromBeat": 120, "fromMs": 60000, "bpm": 120, "meter": "4/4", "beatUnit": "quarter" }
+  ],
+  "sections": [
+    { "id": "c1", "kind": "chorus", "occurrence": 1, "startMs": 60000, "endMs": 66000 },
+    { "id": "i1", "kind": "interlude", "occurrence": 1, "startMs": 66000, "endMs": 68000 }
+  ],
+  "lines": [
+    { "id": "l1", "sectionId": "c1", "startMs": 60000, "endMs": 62000, "text": "七色の風を追って" },
+    { "id": "l2", "sectionId": "c1", "startMs": 62000, "endMs": 64000, "text": "今、手を鳴らそう" },
+    { "id": "l3", "sectionId": "c1", "startMs": 64000, "endMs": 66000, "text": "君と描く星の地図",
+      "spans": [{ "id": "s1", "startMs": 65000, "endMs": 66000, "range": [4, 8] }] },
+    { "id": "l4", "sectionId": "i1", "startMs": 66000, "endMs": 68000, "kind": "instrumental" }
+  ],
+  "cues": [
+    {
+      "id": "a1", "kind": "clap", "lane": "hands", "lineId": "l2",
+      "startMs": 62500, "endMs": 64000, "previewMs": 61500,
+      "hitsMs": [62500, 63500], "layer": "base", "evidenceIds": ["e1"]
+    },
+    {
+      "id": "a2", "kind": "sing", "lane": "voice", "lineId": "l3", "spanId": "s1",
+      "startMs": 65000, "endMs": 66000, "previewMs": 64000,
+      "layer": "base", "evidenceIds": ["e1"]
+    },
+    {
+      "id": "a3", "kind": "ura_hit", "lane": "hands", "lineId": "l4",
+      "startMs": 66500, "endMs": 68000, "previewMs": 65500,
+      "hitsMs": [66500, 67500], "layer": "base", "evidenceIds": ["e1"]
+    }
+  ],
+  "evidence": [
+    { "id": "e1", "basis": "fixture", "locator": "虚构编排，限界面和数据校验", "review": "unreviewed" }
+  ]
+}

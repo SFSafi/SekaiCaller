@@ -1,0 +1,56 @@
+{
+  "name": "PJSK CALL",
+  "defaultTrack": "im-mine",
+  "defaultLocale": "zh-CN",
+  "locales": [
+    "zh-CN",
+    "en"
+  ],
+  "pageSize": {
+    "list": 20,
+    "grid": 48
+  },
+  "series": {
+    "colorful": "COLORFUL LIVE"
+  },
+  "teams": {
+    "vs": [
+      "VIRTUAL SINGER",
+      "VS"
+    ],
+    "ln": [
+      "Leo/need",
+      "L/n"
+    ],
+    "mmj": [
+      "MORE MORE JUMP！",
+      "MMJ"
+    ],
+    "vbs": [
+      "Vivid BAD SQUAD",
+      "VBS"
+    ],
+    "wxs": [
+      "ワンダーランズ×ショウタイム",
+      "WxS"
+    ],
+    "n25": [
+      "25時、ナイトコードで。",
+      "25時"
+    ],
+    "other": [
+      "Other",
+      "Other"
+    ]
+  },
+  "mediaBaseUrl": "",
+  "tracks": [
+    {
+      "id": "im-mine",
+      "file": "im-mine.m4a",
+      "duration": 232.981,
+      "bytes": 6254425,
+      "sha256": "2a713319988381df57b6d2d2d6137473236a0c6a836fcb0bdd9bbdf6c07b2671"
+    }
+  ]
+}

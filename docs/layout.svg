@@ -1,0 +1,343 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1260 880" width="1260" height="880" role="img" aria-labelledby="name desc">
+<title id="name">PJSK Call 移动端版式与动作图例</title>
+<desc id="desc">虚构歌曲星の地図在曲库、演唱会和歌词页中的样式。歌词上方标出两次拍手，下一行给出跟唱范围，下方是图例。</desc>
+<style>
+text{font-family:Arial,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#292a49;font-size:16px}
+.jp{font-family:"Yu Gothic UI",Meiryo,"Noto Sans CJK JP",sans-serif}
+.heavy{font-weight:700}.cap{font-family:Arial,sans-serif;font-size:12px;letter-spacing:1px;font-weight:bold}
+.sub{fill:#5c637b;font-size:14px}.ink{fill:#292a49}.green{fill:#006f68}.white{fill:#fff}
+.hot{fill:#b43164}.aqua{fill:#34e1cd}.fine{stroke:#e8ebf1;stroke-width:1}
+.pen{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<defs>
+<g id="play">
+<path d="M7 5q0-2 2-1l12 7q1.6 1 0 2L9 20q-2 1-2-1z" fill="currentColor"/>
+</g>
+<g id="back" class="pen">
+<path d="M15 5l-7 7 7 7"/>
+</g>
+<g id="next">
+<path d="M6 5l10 7-10 7z" fill="currentColor"/>
+<path d="M18 5v14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+</g>
+<g id="star">
+<path d="M0 -15Q2 -2 12 0Q2 2 0 15Q-2 2-12 0Q-2-2 0-15Z" fill="currentColor"/>
+</g>
+<g id="wave">
+<path d="M2 15Q4 5 10 10T22 9M4 19Q6 13 10 15T20 16" class="pen"/>
+</g>
+<g id="hit" class="pen">
+<path d="M4 20l4-4m-2-2L17 3l4 4-11 11zM20 13v6h-6m1-5 5 5"/>
+</g>
+<g id="jump" class="pen">
+<path d="M3 21l3-4m-2-2 8-11 4 3-8 11zM19 19V6m-3 3 3-3 3 3"/>
+</g>
+<g id="ppph">
+<path class="pen" d="M19 17V5m-4 4 4-4 4 4"/>
+<g fill="currentColor">
+<circle cx="2.5" cy="16" r="1.8"/>
+<circle cx="8.1" cy="16" r="1.8"/>
+<circle cx="12.7" cy="16" r="1.8"/>
+</g>
+</g>
+<g id="alert" class="pen">
+<path d="M2 10v5h4l7 4V5L6 10zM6 15l2 6M17 9q3 3 0 6m3-9q5 6 0 12"/>
+</g>
+<g id="sing">
+<path class="pen" d="M10 15V5l10-2v10M10 8l10-2M3 21h17"/>
+<ellipse cx="7" cy="15" rx="3.8" ry="2.8" fill="currentColor"/>
+<ellipse cx="17" cy="13" rx="3.8" ry="2.8" fill="currentColor"/>
+</g>
+<g id="reply" class="pen">
+<path d="M10 5l-7 6 7 6m-7-6h11q7 0 7 8"/>
+</g>
+<g id="clap" class="pen">
+<path d="M3 17l2-7q1-2 2 0l-1 4 5-8q2-2.5 2 1l-3 6 3-3q2-1 1.5 1.5L10 19q-1 2-3 2zM13 19l3.5-4 1-4q1-2 2 0l1 5q.3 3-3.5 5M6 5 4 3m12 2 1-3m2 5 3-1"/>
+</g>
+<g id="special" class="pen">
+<path d="M12 2 22 12 12 22 2 12zM12 8v5m0 3v.1"/>
+</g>
+<g id="list" class="pen">
+<path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11"/>
+</g>
+<g id="loop" class="pen">
+<path d="M4 11V9q0-4 4-4h11m-3-3 3 3-3 3m4 5v2q0 4-4 4H5m3 3-3-3 3-3"/>
+</g>
+<g id="bars" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+<path d="M4 11v5m5-10v14m5-17v14m5-9v6"/>
+</g>
+<g id="brand">
+<path d="M7 4h6L6 23H0zm10 0h6l-7 19h-6z" fill="#34e1cd"/>
+<path d="M20 23l3-8 5 8z" fill="#fa559c"/>
+<text x="34" y="21" font-style="italic" style="font-size:21px;font-weight:900;letter-spacing:-.6px">PJSK <tspan class="green">CALL</tspan>
+</text>
+</g>
+<clipPath id="jacket">
+<rect width="48" height="48" rx="5"/>
+</clipPath>
+<g id="art0" clip-path="url(#jacket)">
+<rect width="48" height="48" fill="#302e67"/>
+<circle cx="35" cy="36" r="21" fill="#5652ce"/>
+<path d="M-2 41 39 9 26 31 52 23 18 48H0Z" fill="#31e4d2"/>
+<path fill="#ff73ae" d="m4 0 25 9L4 16z"/>
+<use xlink:href="#star" transform="translate(26 18)" color="#fff"/>
+<circle cx="8" cy="34" r="2.5" fill="#fff"/>
+</g>
+<g id="shell">
+<rect x="1" y="4" width="374" height="708" rx="20" fill="#dce3ed"/>
+<rect width="374" height="708" rx="20" fill="#fff" stroke="#dce3ed"/>
+</g>
+<g id="art1" clip-path="url(#jacket)">
+<rect x="0" y="0" width="48" height="48" rx="0" fill="#FFACBF"/>
+<circle cx="16" cy="22" r="19" fill="#ffeab5"/>
+<path d="M0 39Q28 42 45 0l6 54H0z" fill="#f44871"/>
+<use xlink:href="#star" transform="translate(25 22) scale(0.9)" color="#fff"/>
+</g>
+<g id="art2" clip-path="url(#jacket)">
+<rect x="0" y="0" width="48" height="48" rx="0" fill="#002F45"/>
+<path d="M-2 38 14 13l4 20L30 5l2 26L49 0v48H0" fill="#1aafcd"/>
+<circle cx="15" cy="12" r="7" fill="#70efc3"/>
+<path d="M0 48 48 18v30" fill="#084965"/>
+</g>
+<g id="art3" clip-path="url(#jacket)">
+<rect x="0" y="0" width="48" height="48" rx="0" fill="#F2BD35"/>
+<path d="M12 0h9l25 48h-9zm19 0H0v30z" fill="#ff7853"/>
+<circle cx="24" cy="24" r="15" fill="#843888"/>
+<circle cx="24" cy="24" r="7" fill="#F2BD35"/>
+</g>
+<g id="art4" clip-path="url(#jacket)">
+<rect x="0" y="0" width="48" height="48" rx="0" fill="#CECEFF"/>
+<path d="M-5 28Q10 5 19 28t17-8 18 6v30H0" fill="#7c68b7"/>
+<circle cx="16" cy="18" r="10" fill="#ffedff"/>
+<circle cx="21" cy="14" r="9" fill="#CECEFF"/>
+</g>
+<g id="art5" clip-path="url(#jacket)">
+<rect x="0" y="0" width="48" height="48" rx="0" fill="#F1F7FF"/>
+<path d="M-1 5 46 48H-1ZM20 0h28v24z" fill="#534EDF"/>
+<path d="M-1 21 40-1 1 35Z" fill="#FF6F99"/>
+<use xlink:href="#star" transform="translate(33 31) scale(0.8)" color="#fff"/>
+</g>
+</defs>
+<rect x="0" y="0" width="1260" height="880" rx="0" fill="#f0f4f8"/>
+<g transform="translate(42 38)">
+<use xlink:href="#shell" transform="translate(0 0) scale(1)" color="#292a49"/>
+<use xlink:href="#brand" transform="translate(20 20) scale(1)" color="#292a49"/>
+<text x="222" y="39" class="heavy" style="font-size:16px" text-anchor="start">曲库</text>
+<text x="303" y="39" class="sub" style="font-size:16px" text-anchor="middle">演唱会</text>
+<rect x="222" y="49" width="32" height="3" rx="0" fill="#34e1cd"/>
+<path d="M0 65H374" class="fine"/>
+<rect x="19" y="86" width="336" height="44" rx="9" fill="#f3f6f9"/>
+<g class="pen" color="#5c637b">
+<circle cx="41" cy="106" r="7"/>
+<path d="m46 111 6 6"/>
+</g>
+<text x="65" y="114" class="sub" style="font-size:15px" text-anchor="start">曲名、别名或简称</text>
+<text x="21" y="171" class="green heavy" style="font-size:15px" text-anchor="start">全部</text>
+<rect x="20" y="180" width="32" height="3" rx="0" fill="#34e1cd"/>
+<text x="76" y="171" class="sub heavy" style="font-size:14px" text-anchor="middle">VS</text>
+<text x="120" y="171" class="sub heavy" style="font-size:14px" text-anchor="middle">L/n</text>
+<text x="166" y="171" class="sub heavy" style="font-size:14px" text-anchor="middle">MMJ</text>
+<text x="218" y="171" class="sub heavy" style="font-size:14px" text-anchor="middle">VBS</text>
+<text x="270" y="171" class="sub heavy" style="font-size:14px" text-anchor="middle">WxS</text>
+<text x="327" y="171" class="sub heavy" style="font-size:14px" text-anchor="middle">25 时</text>
+<path d="M0 190H374" class="fine"/>
+<text x="20" y="225" class="heavy" style="font-size:18px" text-anchor="start">最近更新</text>
+<text x="293" y="224" class="sub" style="font-size:14px" text-anchor="end">可练</text>
+<rect x="303" y="207" width="46" height="23" rx="13" fill="#dae0ea"/>
+<circle cx="315" cy="218.5" r="9" fill="#fff"/>
+<g transform="translate(20 241)">
+<use xlink:href="#art0" transform="translate(0 9) scale(1)" color="#292a49"/>
+<text x="62" y="29" class="jp heavy" style="font-size:17px" text-anchor="start">星の地図</text>
+<text x="62" y="51" class="sub jp" style="font-size:13px" text-anchor="start">VIRTUAL SINGER</text>
+<use xlink:href="#play" transform="translate(304 21) scale(0.9)" color="#292a49"/>
+<path d="M62 70H329" class="fine"/>
+</g>
+<g transform="translate(20 315)">
+<use xlink:href="#art1" transform="translate(0 9) scale(1)" color="#292a49"/>
+<text x="62" y="29" class="jp heavy" style="font-size:17px" text-anchor="start">桃色トレイン</text>
+<text x="62" y="51" class="sub jp" style="font-size:13px" text-anchor="start">MORE MORE JUMP！</text>
+<use xlink:href="#play" transform="translate(304 21) scale(0.9)" color="#292a49"/>
+<path d="M62 70H329" class="fine"/>
+</g>
+<g transform="translate(20 389)">
+<use xlink:href="#art2" transform="translate(0 9) scale(1)" color="#292a49"/>
+<text x="62" y="29" class="jp heavy" style="font-size:17px" text-anchor="start">ブルーアワー</text>
+<text x="62" y="51" class="sub jp" style="font-size:13px" text-anchor="start">Leo/need</text>
+<use xlink:href="#play" transform="translate(304 21) scale(0.9)" color="#292a49"/>
+<path d="M62 70H329" class="fine"/>
+</g>
+<g transform="translate(20 463)">
+<use xlink:href="#art3" transform="translate(0 9) scale(1)" color="#292a49"/>
+<text x="62" y="29" class="jp heavy" style="font-size:17px" text-anchor="start">夏のスケッチ</text>
+<text x="62" y="51" class="sub jp" style="font-size:13px" text-anchor="start">ワンダーランズ×ショウタイム</text>
+<use xlink:href="#play" transform="translate(304 21) scale(0.9)" color="#292a49"/>
+<path d="M62 70H329" class="fine"/>
+</g>
+<g transform="translate(20 537)">
+<use xlink:href="#art4" transform="translate(0 9) scale(1)" color="#292a49"/>
+<text x="62" y="29" class="jp heavy" style="font-size:17px" text-anchor="start">夜はまだ遠く</text>
+<text x="62" y="51" class="sub jp" style="font-size:13px" text-anchor="start">25時、ナイトコードで。</text>
+<text x="330" y="39" class="sub" style="font-size:13px" text-anchor="end">待补</text>
+<path d="M62 70H329" class="fine"/>
+</g>
+<g transform="translate(20 611)">
+<use xlink:href="#art5" transform="translate(0 9) scale(1)" color="#292a49"/>
+<text x="62" y="29" class="jp heavy" style="font-size:17px" text-anchor="start">光速シャッター</text>
+<text x="62" y="51" class="sub jp" style="font-size:13px" text-anchor="start">Vivid BAD SQUAD</text>
+<use xlink:href="#play" transform="translate(304 21) scale(0.9)" color="#292a49"/>
+</g>
+</g>
+<g transform="translate(443 38)">
+<use xlink:href="#shell" transform="translate(0 0) scale(1)" color="#292a49"/>
+<use xlink:href="#brand" transform="translate(20 20) scale(1)" color="#292a49"/>
+<text x="222" y="39" class="sub" style="font-size:16px" text-anchor="start">曲库</text>
+<text x="303" y="39" class="heavy" style="font-size:16px" text-anchor="middle">演唱会</text>
+<rect x="279" y="49" width="48" height="3" rx="0" fill="#34e1cd"/>
+<path d="M0 65H374" class="fine"/>
+<rect x="0" y="66" width="374" height="137" rx="0" fill="#292a49"/>
+<path d="m202 203 122-137h50v137z" fill="#4b49a9"/>
+<path d="m221 184 153-69v24zM294 66h11l-61 73Z" fill="#34e1cd"/>
+<path d="m268 203 106-38v38zM209 66h42l-14 21z" fill="#ff659e"/>
+<use xlink:href="#star" transform="translate(308 122) scale(2.4)" color="white"/>
+<use xlink:href="#star" transform="translate(350 97) scale(0.65)" color="#34e1cd"/>
+<use xlink:href="#star" transform="translate(256 187) scale(0.6)" color="white"/>
+<text x="21" y="103" class="cap aqua" style="font-size:13px" text-anchor="start">LIVE   /   04</text>
+<text x="19" y="144" class="white heavy" style="font-size:32px;font-style:italic;letter-spacing:-1px">Star Parade</text>
+<text x="21" y="180" class="white heavy" style="font-size:15px" text-anchor="start">东京    ·    09.12</text>
+<path class="pen" color="#fff" d="m136 172 5 5 5-5"/>
+<text x="24" y="239" class="green heavy" style="font-size:16px" text-anchor="start">昼场</text>
+<rect x="24" y="249" width="32" height="3" rx="0" fill="#34e1cd"/>
+<text x="87" y="239" class="sub" style="font-size:16px" text-anchor="start">夜场</text>
+<text x="350" y="238" class="sub" style="font-size:14px" text-anchor="end">曲单 A</text>
+<path d="M0 263H374" class="fine"/>
+<g transform="translate(0 268)">
+<text x="21" y="41" class="sub" style="font-size:14px" text-anchor="start">01</text>
+<text x="58" y="29" class="jp heavy" style="font-size:16px" text-anchor="start">ブルーアワー</text>
+<text x="58" y="51" class="sub jp" style="font-size:13px" text-anchor="start">Leo/need</text>
+<path class="pen" color="#81859b" d="m336 30 5 5-5 5"/>
+<path d="M58 70H351" class="fine"/>
+</g>
+<g transform="translate(0 338)">
+<text x="21" y="41" class="sub" style="font-size:14px" text-anchor="start">02</text>
+<text x="58" y="29" class="jp heavy" style="font-size:16px" text-anchor="start">桃色トレイン</text>
+<text x="58" y="51" class="sub jp" style="font-size:13px" text-anchor="start">MORE MORE JUMP！</text>
+<path class="pen" color="#81859b" d="m336 30 5 5-5 5"/>
+</g>
+<g transform="translate(0 408)">
+<rect x="0" y="0" width="374" height="70" rx="0" fill="#e4fbf6"/>
+<rect x="0" y="0" width="4" height="70" rx="0" fill="#34e1cd"/>
+<text x="21" y="41" class="green heavy" style="font-size:14px" text-anchor="start">03</text>
+<text x="58" y="29" class="jp heavy" style="font-size:16px" text-anchor="start">星の地図</text>
+<text x="58" y="51" class="sub jp" style="font-size:13px" text-anchor="start">VIRTUAL SINGER</text>
+<use xlink:href="#bars" transform="translate(327 23) scale(1)" color="#006f68"/>
+</g>
+<g transform="translate(0 478)">
+<text x="21" y="41" class="sub" style="font-size:14px" text-anchor="start">04</text>
+<text x="58" y="29" class="jp heavy" style="font-size:16px" text-anchor="start">夏のスケッチ</text>
+<text x="58" y="51" class="sub jp" style="font-size:13px" text-anchor="start">ワンダーランズ×ショウタイム</text>
+<path class="pen" color="#81859b" d="m336 30 5 5-5 5"/>
+<path d="M58 70H351" class="fine"/>
+</g>
+<g transform="translate(0 548)">
+<text x="21" y="41" class="sub" style="font-size:14px" text-anchor="start">05</text>
+<text x="58" y="29" class="jp heavy" style="font-size:16px" text-anchor="start">夜はまだ遠く</text>
+<text x="58" y="51" class="sub jp" style="font-size:13px" text-anchor="start">25時、ナイトコードで。</text>
+<text x="350" y="41" class="sub" style="font-size:13px" text-anchor="end">待补</text>
+</g>
+<g transform="translate(0 647)">
+<text x="21" y="-7" class="sub heavy" style="font-size:13px" text-anchor="start">安可</text>
+<path d="M68 -12H354" class="fine"/>
+<text x="21" y="41" class="sub" style="font-size:14px" text-anchor="start">06</text>
+<text x="58" y="29" class="jp heavy" style="font-size:16px" text-anchor="start">光速シャッター</text>
+<text x="58" y="51" class="sub jp" style="font-size:13px" text-anchor="start">Vivid BAD SQUAD</text>
+<path class="pen" color="#81859b" d="m336 30 5 5-5 5"/>
+</g>
+</g>
+<g transform="translate(844 38)">
+<use xlink:href="#shell" transform="translate(0 0) scale(1)" color="#292a49"/>
+<use xlink:href="#back" transform="translate(15 29) scale(1)" color="#292a49"/>
+<use xlink:href="#art0" transform="translate(50 17) scale(0.96)" color="#292a49"/>
+<text x="108" y="36" class="jp heavy" style="font-size:18px" text-anchor="start">星の地図</text>
+<text x="108" y="58" class="sub" style="font-size:13px" text-anchor="start">VIRTUAL SINGER  ·  全曲</text>
+<use xlink:href="#list" transform="translate(299 30) scale(0.85)" color="#006f68"/>
+<text x="352" y="46" class="green heavy" style="font-size:14px" text-anchor="end">图例</text>
+<path d="M0 82H374" class="fine"/>
+<rect x="23" y="116" width="3" height="15" rx="0" fill="#34e1cd"/>
+<text x="34" y="129" class="green heavy" style="font-size:14px" text-anchor="start">副歌  1</text>
+<text x="187" y="190" class="sub jp" style="font-size:19px" text-anchor="middle">七色の風を追って</text>
+<rect x="18" y="214" width="338" height="109" rx="8" fill="#edfcf9"/>
+<use xlink:href="#clap" transform="translate(144 229) scale(1)" color="#006f68"/>
+<text x="176" y="248" class="green heavy" style="font-size:15px" text-anchor="start">拍手  ×2</text>
+<text x="187" y="291" class="jp heavy" style="font-size:26px" text-anchor="middle">今、手を鳴らそう</text>
+<text x="187" y="379" class="jp heavy" style="font-size:20px" text-anchor="middle">君と描く星の地図</text>
+<rect x="187" y="388" width="80" height="3" rx="1.5" fill="#d57299"/>
+<use xlink:href="#sing" transform="translate(275 360) scale(0.85)" color="#b43164"/>
+<text x="23" y="451" class="sub heavy" style="font-size:14px" text-anchor="start">间奏</text>
+<path d="M67 446H150" class="fine"/>
+<use xlink:href="#hit" transform="translate(164 434) scale(1)" color="#006f68"/>
+<text x="194" y="452" class="green heavy" style="font-size:15px" text-anchor="start">×2</text>
+<path d="M225 446H351" class="fine"/>
+<path d="M0 506H374" class="fine"/>
+<text x="22" y="537" class="heavy" style="font-size:14px" text-anchor="start">副歌  1</text>
+<path class="pen" color="#292a49" d="M79 530l4 4 4-4"/>
+<text x="350" y="537" class="heavy" style="font-size:14px" text-anchor="end">1.0×</text>
+<rect x="23" y="559" width="328" height="5" rx="2.5" fill="#dee4ed"/>
+<rect x="23" y="559" width="116" height="5" rx="2.5" fill="#34e1cd"/>
+<rect x="54" y="559" width="2" height="5" rx="0" fill="white"/>
+<rect x="88" y="559" width="2" height="5" rx="0" fill="white"/>
+<rect x="131" y="559" width="2" height="5" rx="0" fill="white"/>
+<rect x="157" y="559" width="2" height="5" rx="0" fill="white"/>
+<rect x="204" y="559" width="2" height="5" rx="0" fill="white"/>
+<rect x="245" y="559" width="2" height="5" rx="0" fill="white"/>
+<rect x="278" y="559" width="2" height="5" rx="0" fill="white"/>
+<rect x="324" y="559" width="2" height="5" rx="0" fill="white"/>
+<circle cx="139" cy="561.5" r="6.5" fill="#006f68"/>
+<text x="22" y="588" class="sub" style="font-size:13px" text-anchor="start">01:03</text>
+<text x="351" y="588" class="sub" style="font-size:13px" text-anchor="end">03:00</text>
+<use xlink:href="#loop" transform="translate(26 630) scale(1)" color="#292a49"/>
+<g transform="translate(123 628) scale(-1.1 1.1)">
+<use xlink:href="#next" transform="translate(0 0) scale(1)" color="#292a49"/>
+</g>
+<circle cx="187" cy="642" r="32" fill="#34e1cd"/>
+<rect x="179" y="632" width="5" height="20" rx="1.5" fill="#292a49"/>
+<rect x="190" y="632" width="5" height="20" rx="1.5" fill="#292a49"/>
+<use xlink:href="#next" transform="translate(248 628) scale(1.1)" color="#292a49"/>
+<g fill="#292a49">
+<circle cx="322" cy="642" r="2"/>
+<circle cx="330" cy="642" r="2"/>
+<circle cx="338" cy="642" r="2"/>
+</g>
+</g>
+<g transform="translate(73 804)">
+<use xlink:href="#hit" transform="translate(0 0) scale(1.15)" color="#006f68"/>
+<text x="40" y="20" class="heavy" style="font-size:17px" text-anchor="start">里打</text>
+</g>
+<g transform="translate(219 804)">
+<use xlink:href="#jump" transform="translate(0 0) scale(1.15)" color="#006f68"/>
+<text x="40" y="20" class="heavy" style="font-size:17px" text-anchor="start">里跳</text>
+</g>
+<g transform="translate(365 804)">
+<use xlink:href="#ppph" transform="translate(0 0) scale(1.15)" color="#006f68"/>
+<text x="40" y="20" class="heavy" style="font-size:17px" text-anchor="start">PPPH</text>
+</g>
+<g transform="translate(511 804)">
+<use xlink:href="#alert" transform="translate(0 0) scale(1.15)" color="#b43164"/>
+<text x="40" y="20" class="heavy" style="font-size:17px" text-anchor="start">警报</text>
+</g>
+<g transform="translate(657 804)">
+<use xlink:href="#sing" transform="translate(0 0) scale(1.15)" color="#b43164"/>
+<text x="40" y="20" class="heavy" style="font-size:17px" text-anchor="start">跟唱</text>
+</g>
+<g transform="translate(803 804)">
+<use xlink:href="#reply" transform="translate(0 0) scale(1.15)" color="#b43164"/>
+<text x="40" y="20" class="heavy" style="font-size:17px" text-anchor="start">回应</text>
+</g>
+<g transform="translate(949 804)">
+<use xlink:href="#clap" transform="translate(0 0) scale(1.15)" color="#006f68"/>
+<text x="40" y="20" class="heavy" style="font-size:17px" text-anchor="start">拍手</text>
+</g>
+<g transform="translate(1095 804)">
+<use xlink:href="#special" transform="translate(0 0) scale(1.15)" color="#006f68"/>
+<text x="40" y="20" class="heavy" style="font-size:17px" text-anchor="start">特殊</text>
+</g>
+</svg>
