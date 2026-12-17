@@ -1,0 +1,66 @@
+{
+  "songId": "pjsk-619",
+  "date": "2026-12-18",
+  "recording": "VIRTUAL SINGER · Download feat. 初音ミク。另有本地候选音频待核，未确认目标全曲。",
+  "lyrics": "https://lrclib.net/api/get/18085173",
+  "draft": {
+    "usedExtra": true,
+    "summary": "按 5th 手记定位。手记提到所有标题词同声，候选只跟标题，不包后半句。 未核官方逐句教学。",
+    "sources": [
+      {
+        "id": "voice",
+        "url": "https://note.com/sunny__32_/n/nbdcb3b21d64f",
+        "locator": "5th 个人 Call 记录 · Connecting 小节",
+        "date": "2026-12-18",
+        "status": "lead",
+        "result": "手记提到所有标题词同声，候选只跟标题，不包后半句。 仅作候选定位，未验证现场声部。"
+      }
+    ]
+  },
+  "check": {
+    "usedExtra": true,
+    "summary": "以 Download 六人版为准，排除 Upload。源文本含罗马字，日语正文待换。L78 插在两轮之间，不能连续算八行。",
+    "sources": [
+      {
+        "id": "motion",
+        "url": "https://note.com/prsknjsjmrs/n/n2a5dcbf0bc0f",
+        "locator": "5th 振付与挥棒记录 · Connecting 小节",
+        "date": "2026-12-18",
+        "status": "lead",
+        "result": "手记区分两手轮流与一齐落下，双手动作仅作辨段线索。 个人模仿和自创动作不作统一指令。"
+      },
+      {
+        "id": "compare",
+        "url": "https://lrclib.net/api/get/11241951",
+        "locator": "对照 syncedLyrics 全部时间标签及分行",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "逐行相同，归为同一份时间资料。不能据此确认媒体起点或人声。"
+      },
+      {
+        "id": "jp-release",
+        "url": "https://music.apple.com/jp/album/connecting/944116565?i=944116575",
+        "locator": "Download (feat.初音ミク) · Connecting",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "日本发行目录 299.173 秒。只核署名与标称时长，不能证明音频起点。"
+      },
+      {
+        "id": "ncm-29827551",
+        "url": "https://music.163.com/song?id=29827551",
+        "locator": "本地核对文件 pjsk-619-29827551.mp3",
+        "date": "2026-12-18",
+        "status": "lead",
+        "result": "MP3 299.207 秒，4787766 字节，SHA-256 d1e5f29cdd03b34180388d09b198ce006a09cb855712e7015cfca5ddc05592a2。与发行目录差 +0.034 秒。仅核文件与时长，未听校，不能直接采用。"
+      },
+      {
+        "id": "offvocal",
+        "url": "https://halyosy.com/connecting",
+        "locator": "Connecting OffVocal Set 1.3 · Vocaloid マスタリング済",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "已核压缩包 CRC，伴奏 298.08 秒。可供对拍，不确定人声起点。"
+      }
+    ]
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "songId": "pjsk-546",
+  "date": "2026-12-17",
+  "recording": "Leo/need＋巡音ルカ · BRMM-10948 / 01。目标全曲，另有本地候选音频待核，未确认目标全曲。",
+  "lyrics": "https://lrclib.net/api/get/34281132",
+  "draft": {
+    "usedExtra": true,
+    "summary": "按发行信息和 5th 个人笔记列句后拍手、跟唱与留白。未取得官方逐句教学。",
+    "sources": [
+      {
+        "id": "release",
+        "url": "https://bushiroad-music.com/musics/brmm-10948/",
+        "locator": "11th Single，收录内容 01、03",
+        "date": "2026-12-17",
+        "status": "checked",
+        "result": "目标为第一轨，第三轨为伴奏。发行介绍没有逐句应援指示。"
+      },
+      {
+        "id": "tempo",
+        "url": "https://proseka-trainer.com/",
+        "locator": "その音が鳴るなら 游戏谱列表 BPM 栏",
+        "date": "2026-12-17",
+        "status": "lead",
+        "result": "213 BPM 只用于估计相邻乐句的拍数。游戏剪辑不提供全曲首拍和速度变化。"
+      },
+      {
+        "id": "sunny",
+        "url": "https://note.com/sunny__32_/n/nbdcb3b21d64f",
+        "locator": "5th 个人记录「その音が鳴るなら」小节",
+        "date": "2026-12-17",
+        "status": "lead",
+        "result": "定位首段两处句后拍手和两个副歌各两句，另有独奏、二段起声和末段拟声词的个人做法。二段拍手对应行未写明。"
+      }
+    ]
+  },
+  "check": {
+    "usedExtra": true,
+    "summary": "对读三份手记，区分舞台领声、观众同声与另一次 MC。保留拍手疏密线索，不定拍。未将间奏合いの手补成固定口号。",
+    "sources": [
+      {
+        "id": "pattern",
+        "url": "https://note.com/connecting_st4r/n/ne6a4170a6a34",
+        "locator": "5th 夜开场，咲希拍手段及后续手机拍摄 MC",
+        "date": "2026-12-17",
+        "status": "lead",
+        "result": "手记画出两组各三下的疏密，作者自述喊了吉他和二段起声。另一次邀请合唱在 MC 重奏，不能移到正曲。没有每下拍位。"
+      },
+      {
+        "id": "second",
+        "url": "https://note.com/yuken_39/n/nb3f477b7ab88",
+        "locator": "ライブ本番，第 1 曲，独奏和第二段",
+        "date": "2026-12-17",
+        "status": "lead",
+        "result": "记述二段起声现场有人参与。与其他手记相符，仍缺可复听的同版录音。"
+      },
+      {
+        "id": "stage",
+        "url": "https://note.com/okonik1005/n/n0255bf5a8158",
+        "locator": "开演第一曲咲希的吉他提示",
+        "date": "2026-12-17",
+        "status": "lead",
+        "result": "记载角色也说吉他提示，故列为同步候选，不能再追喊一次。"
+      },
+      {
+        "id": "compare",
+        "url": "https://lrclib.net/api/get/24334743",
+        "locator": "同名条目，比较 syncedLyrics 行序和起点",
+        "date": "2026-12-17",
+        "status": "checked",
+        "result": "45 行时间与文字完全一致，时长元数据 256.233333 与 256 秒不同。视作同一时间资料，不能重复计证。"
+      },
+      {
+        "id": "jp-release",
+        "url": "https://music.apple.com/jp/album/%E3%81%9D%E3%81%AE%E9%9F%B3%E3%81%8C%E9%B3%B4%E3%82%8B%E3%81%AA%E3%82%89-feat-%E6%98%9F%E4%B9%83%E4%B8%80%E6%AD%8C-%E5%A4%A9%E9%A6%AC%E5%92%B2%E5%B8%8C-%E6%9C%9B%E6%9C%88-%E7%A9%82%E6%B3%A2-%E6%97%A5%E9%87%8E%E6%A3%AE%E5%BF%97%E6%AD%A9-%E5%B7%A1%E9%9F%B3%E3%83%AB%E3%82%AB/1834073157?i=1834073158",
+        "locator": "その音が鳴るなら/Sympathy - Single · その音が鳴るなら (feat. 星乃一歌, 天馬咲希, 望月 穂波, 日野森志歩 & 巡音ルカ)",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "日本发行目录 256.233 秒。只核署名与标称时长，不能证明音频起点。"
+      },
+      {
+        "id": "ncm-2649251759",
+        "url": "https://music.163.com/song?id=2649251759",
+        "locator": "本地核对文件 pjsk-546-2649251759.mp3",
+        "date": "2026-12-18",
+        "status": "lead",
+        "result": "MP3 255.912 秒，4095021 字节，SHA-256 0dcbd8b6969fe2a17a90400ea4d352281a02e3f2b2d4a61dc9dddbba551e5fbf。与发行目录差 -0.321 秒。仅核文件与时长，未听校，不能直接采用。"
+      }
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-# PJSK CALL 项目约定
+# SekaiCaller 项目约定
 
 - 修改站点、数据格式或制谱流程时同步维护 README 和相关文档。现行配置与发布流程见 `docs/07-maintenance.md`。
 - 内容统一维护在 `source/`。禁止手改生成的 `data/`、`dist/` 和 `offline/`。界面词条在 `source/locales/`，歌名、歌词和喊词保留原文。

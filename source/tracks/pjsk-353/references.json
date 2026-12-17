@@ -1,0 +1,50 @@
+{
+  "songId": "pjsk-353",
+  "date": "2026-12-18",
+  "recording": "25時、ナイトコードで。 · ザムザ/キティ。未取得本地全曲。",
+  "lyrics": "https://lrclib.net/api/get/5178533",
+  "draft": {
+    "usedExtra": true,
+    "summary": "按 5th 手记定位。记录在两轮短句之间提到拍手，二段另有四数。 未核官方逐句教学。",
+    "sources": [
+      {
+        "id": "voice",
+        "url": "https://note.com/sunny__32_/n/nbdcb3b21d64f",
+        "locator": "5th 个人 Call 记录 · キティ 小节",
+        "date": "2026-12-18",
+        "status": "lead",
+        "result": "记录在两轮短句之间提到拍手，二段另有四数。 仅作候选定位，未验证现场声部。"
+      }
+    ]
+  },
+  "check": {
+    "usedExtra": true,
+    "summary": "L22→25 与 L45→48 分别核句尾和拍掌空隙。L27 的尾音只在第一轮标，末段另有 L51。",
+    "sources": [
+      {
+        "id": "motion",
+        "url": "https://note.com/prsknjsjmrs/n/n2a5dcbf0bc0f",
+        "locator": "5th 振付与挥棒记录 · キティ 小节",
+        "date": "2026-12-18",
+        "status": "lead",
+        "result": "转圈和猫姿为角色模仿，与拍掌不同时做。 个人模仿和自创动作不作统一指令。"
+      },
+      {
+        "id": "compare",
+        "url": "https://lrclib.net/api/get/9874105",
+        "locator": "对照 syncedLyrics 全部时间标签及分行",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "逐行相同，归为同一份时间资料。不能据此确认媒体起点或人声。"
+      },
+      {
+        "id": "jp-release",
+        "url": "https://music.apple.com/jp/album/%E3%82%AD%E3%83%86%E3%82%A3-feat-%E5%AE%B5%E5%B4%8E%E5%A5%8F-%E6%9C%9D%E6%AF%94%E5%A5%88%E3%81%BE%E3%81%B5%E3%82%86-%E6%9D%B1%E9%9B%B2%E7%B5%B5%E5%90%8D-%E6%9A%81%E5%B1%B1%E7%91%9E%E5%B8%8C-%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3/1713902738?i=1713902740",
+        "locator": "ザムザ/キティ - Single · キティ (feat. 宵崎奏, 朝比奈まふゆ, 東雲絵名, 暁山瑞希 & 鏡音レン)",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "日本发行目录 207.700 秒。只核署名与标称时长，不能证明音频起点。"
+      }
+    ]
+  }
+}

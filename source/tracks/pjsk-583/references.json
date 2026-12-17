@@ -1,0 +1,58 @@
+{
+  "songId": "pjsk-583",
+  "date": "2026-12-18",
+  "recording": "Vivid BAD SQUAD · Voice of The Beam/Accelerate。另有本地候选音频待核，未确认目标全曲。",
+  "lyrics": "https://lrclib.net/api/get/37909892",
+  "draft": {
+    "usedExtra": true,
+    "summary": "按 5th 手记定位。副歌四次重复有全跟和隔次接两种手记。 未核官方逐句教学。",
+    "sources": [
+      {
+        "id": "voice",
+        "url": "https://note.com/sunny__32_/n/nbdcb3b21d64f",
+        "locator": "5th 个人 Call 记录 · アクセラレイト 小节",
+        "date": "2026-12-18",
+        "status": "lead",
+        "result": "副歌四次重复有全跟和隔次接两种手记。 仅作候选定位，未验证现场声部。"
+      }
+    ]
+  },
+  "check": {
+    "usedExtra": true,
+    "summary": "L22、50 只写一次「もっと」，四声分配与和声待分辨。中段 L39 后歌词不同，不套用。",
+    "sources": [
+      {
+        "id": "motion",
+        "url": "https://note.com/prsknjsjmrs/n/n2a5dcbf0bc0f",
+        "locator": "5th 振付与挥棒记录 · アクセラレイト 小节",
+        "date": "2026-12-18",
+        "status": "lead",
+        "result": "首段瞄准和指眼动作属角色模仿，不加到击拍。 个人模仿和自创动作不作统一指令。"
+      },
+      {
+        "id": "compare",
+        "url": "https://lrclib.net/api/get/41072911",
+        "locator": "对照 syncedLyrics 全部时间标签及分行",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "逐行相同，归为同一份时间资料。不能据此确认媒体起点或人声。"
+      },
+      {
+        "id": "jp-release",
+        "url": "https://music.apple.com/jp/album/%E3%82%A2%E3%82%AF%E3%82%BB%E3%83%A9%E3%83%AC%E3%82%A4%E3%83%88-feat-%E5%B0%8F%E8%B1%86%E6%B2%A2%E3%81%93%E3%81%AF%E3%81%AD-%E7%99%BD%E7%9F%B3%E6%9D%8F-%E6%9D%B1%E9%9B%B2%E5%BD%B0%E4%BA%BA-%E9%9D%92%E6%9F%B3%E5%86%AC%E5%BC%A5-%E5%B7%A1%E9%9F%B3%E3%83%AB%E3%82%AB/1886035451?i=1886035453",
+        "locator": "光線歌/アクセラレイト (feat. 小豆沢こはね, 白石杏, 東雲彰人 & 青柳冬弥) - Single · アクセラレイト (feat. 小豆沢こはね, 白石杏, 東雲彰人, 青柳冬弥 & 巡音ルカ)",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "日本发行目录 192.467 秒。只核署名与标称时长，不能证明音频起点。"
+      },
+      {
+        "id": "ncm-2734073138",
+        "url": "https://music.163.com/song?id=2734073138",
+        "locator": "本地核对文件 pjsk-583-2734073138.mp3",
+        "date": "2026-12-18",
+        "status": "lead",
+        "result": "MP3 191.922 秒，3071208 字节，SHA-256 559c4a2864ad5fdbfff90860fce2a478116a23cd79048c39c328d207e829ed96。与发行目录差 -0.545 秒。仅核文件与时长，未听校，不能直接采用。"
+      }
+    ]
+  }
+}

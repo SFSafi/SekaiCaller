@@ -1,0 +1,58 @@
+{
+  "songId": "pjsk-392",
+  "date": "2026-12-18",
+  "recording": "Vivid BAD SQUAD · Vivid BAD SQUAD SEKAI ALBUM vol.3。另有本地候选音频待核，未确认目标全曲。",
+  "lyrics": "https://lrclib.net/api/get/23069042",
+  "draft": {
+    "usedExtra": true,
+    "summary": "按 5th 手记定位。有现场引导拍手的记述，未定位每次提示，不叠加旁人的喊声。 未核官方逐句教学。",
+    "sources": [
+      {
+        "id": "voice",
+        "url": "https://note.com/sunny__32_/n/nbdcb3b21d64f",
+        "locator": "5th 个人 Call 记录 · 春嵐 小节",
+        "date": "2026-12-18",
+        "status": "lead",
+        "result": "有现场引导拍手的记述，未定位每次提示，不叠加旁人的喊声。 仅作候选定位，未验证现场声部。"
+      }
+    ]
+  },
+  "check": {
+    "usedExtra": true,
+    "summary": "按三轮相似句末找引导，若没有清晰提示就全程停拍。L30 起还有一轮变化，别把尾词接成回应。",
+    "sources": [
+      {
+        "id": "motion",
+        "url": "https://note.com/prsknjsjmrs/n/n2a5dcbf0bc0f",
+        "locator": "5th 振付与挥棒记录 · 春嵐 小节",
+        "date": "2026-12-18",
+        "status": "lead",
+        "result": "抬手和倾杯为个人模仿，不能推算出拍手位置。 个人模仿和自创动作不作统一指令。"
+      },
+      {
+        "id": "compare",
+        "url": "https://lrclib.net/api/get/23096518",
+        "locator": "对照 syncedLyrics 全部时间标签及分行",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "逐行相同，归为同一份时间资料。不能据此确认媒体起点或人声。"
+      },
+      {
+        "id": "jp-release",
+        "url": "https://music.apple.com/jp/album/%E6%98%A5%E5%B5%90-feat-%E5%B0%8F%E8%B1%86%E6%B2%A2%E3%81%93%E3%81%AF%E3%81%AD-%E7%99%BD%E7%9F%B3%E6%9D%8F-%E6%9D%B1%E9%9B%B2%E5%BD%B0%E4%BA%BA-%E9%9D%92%E6%9F%B3%E5%86%AC%E5%BC%A5-meiko/1824330838?i=1824330841",
+        "locator": "Vivid BAD SQUAD SEKAI ALBUM vol.3 · 春嵐 (feat. 小豆沢こはね, 白石杏, 東雲彰人, 青柳冬弥 & MEIKO)",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "日本发行目录 156.453 秒。只核署名与标称时长，不能证明音频起点。"
+      },
+      {
+        "id": "ncm-2601552185",
+        "url": "https://music.163.com/song?id=2601552185",
+        "locator": "本地核对文件 pjsk-392-2601552185.mp3",
+        "date": "2026-12-18",
+        "status": "lead",
+        "result": "MP3 158.171 秒，2531204 字节，SHA-256 576135fa2ef0e440e0d7e3c2a4967efba8f2753a9451256bc3d8cc36ebe1ae21。与发行目录差 +1.718 秒。仅核文件与时长，未听校，不能直接采用。"
+      }
+    ]
+  }
+}

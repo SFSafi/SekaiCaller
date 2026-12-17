@@ -1,0 +1,50 @@
+{
+  "songId": "pjsk-397",
+  "date": "2026-12-18",
+  "recording": "ワンダーランズ×ショウタイム · キラピピ★キラピカ/フィラメントフィーバー。另有本地候选音频待核，未确认目标全曲。",
+  "lyrics": "https://lrclib.net/api/get/16244773",
+  "draft": {
+    "usedExtra": true,
+    "summary": "按 5th 手记定位。手记中的短句在三轮副歌都能定位，追加两句只见于首、末轮。 未核官方逐句教学。",
+    "sources": [
+      {
+        "id": "voice",
+        "url": "https://note.com/sunny__32_/n/nbdcb3b21d64f",
+        "locator": "5th 个人 Call 记录 · フィラメントフィーバー 小节",
+        "date": "2026-12-18",
+        "status": "lead",
+        "result": "手记中的短句在三轮副歌都能定位，追加两句只见于首、末轮。 仅作候选定位，未验证现场声部。"
+      }
+    ]
+  },
+  "check": {
+    "usedExtra": true,
+    "summary": "L19 与 L54 词头相同，也要与第二段拍掌线索分开，不按相似字面补拍。L35 后说唱留白。 未取得可逐行互证的第二份同版时间资料。",
+    "sources": [
+      {
+        "id": "motion",
+        "url": "https://note.com/prsknjsjmrs/n/n2a5dcbf0bc0f",
+        "locator": "5th 振付与挥棒记录 · フィラメントフィーバー 小节",
+        "date": "2026-12-18",
+        "status": "lead",
+        "result": "第二段有拍掌模仿线索，另有手指上移，分开处理。 个人模仿和自创动作不作统一指令。"
+      },
+      {
+        "id": "jp-release",
+        "url": "https://music.apple.com/jp/album/%E3%83%95%E3%82%A3%E3%83%A9%E3%83%A1%E3%83%B3%E3%83%88%E3%83%95%E3%82%A3%E3%83%BC%E3%83%90%E3%83%BC-feat-%E5%A4%A9%E9%A6%AC%E5%8F%B8-%E9%B3%B3%E3%81%88%E3%82%80-%E8%8D%89%E8%96%99%E5%AF%A7%E3%80%85-%E7%A5%9E%E4%BB%A3%E9%A1%9E-meiko/1751402419?i=1751402421",
+        "locator": "キラピピ★キラピカ/フィラメントフィーバー (feat. 天馬司, 鳳えむ, 草薙寧々, 神代類 & MEIKO) - Single · フィラメントフィーバー (feat. 天馬司, 鳳えむ, 草薙寧々, 神代類 & MEIKO)",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "日本发行目录 245.167 秒。只核署名与标称时长，不能证明音频起点。"
+      },
+      {
+        "id": "ncm-2129214071",
+        "url": "https://music.163.com/song?id=2129214071",
+        "locator": "本地核对文件 pjsk-397-2129214071.mp3",
+        "date": "2026-12-18",
+        "status": "lead",
+        "result": "MP3 244.128 秒，3906477 字节，SHA-256 4b92abf47ebc4b859f342af34443730ff1d9e5bd8e6a5eb243ab4c31a91fcf4c。与发行目录差 -1.039 秒。仅核文件与时长，未听校，不能直接采用。"
+      }
+    ]
+  }
+}

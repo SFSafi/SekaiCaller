@@ -1,5 +1,5 @@
 {
-  "name": "PJSK CALL",
+  "name": "SekaiCaller",
   "defaultTrack": "im-mine",
   "defaultLocale": "zh-CN",
   "locales": [
@@ -11,7 +11,10 @@
     "grid": 48
   },
   "series": {
-    "colorful": "COLORFUL LIVE"
+    "colorful": "COLORFUL LIVE",
+    "symphony": "Sekai Symphony",
+    "thanks": "Project SEKAI Thanks Festival",
+    "fanmeeting": "Unit Fan Meeting"
   },
   "teams": {
     "vs": [

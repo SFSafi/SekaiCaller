@@ -1,0 +1,50 @@
+{
+  "songId": "pjsk-166",
+  "date": "2026-12-18",
+  "recording": "ワンダーランズ×ショウタイム · トンデモワンダーズ/Glory Steady Go!。未取得本地全曲。",
+  "lyrics": "https://lrclib.net/api/get/3337954",
+  "draft": {
+    "usedExtra": true,
+    "summary": "按 5th 手记定位。个人记录包含角色台词、括号应答及拍手提示。原文强调格式未完整保留，候选只取短答。 未核官方逐句教学。",
+    "sources": [
+      {
+        "id": "voice",
+        "url": "https://note.com/sunny__32_/n/nbdcb3b21d64f",
+        "locator": "5th 个人 Call 记录 · Glory Steady Go! 小节",
+        "date": "2026-12-18",
+        "status": "lead",
+        "result": "个人记录包含角色台词、括号应答及拍手提示。原文强调格式未完整保留，候选只取短答。 仅作候选定位，未验证现场声部。"
+      }
+    ]
+  },
+  "check": {
+    "usedExtra": true,
+    "summary": "手记末副歌唱法与 L88 括号不同，留白。L80–84 为本版对白，不能照手记跨到下一段。",
+    "sources": [
+      {
+        "id": "motion",
+        "url": "https://note.com/prsknjsjmrs/n/n2a5dcbf0bc0f",
+        "locator": "5th 振付与挥棒记录 · Glory Steady Go! 小节",
+        "date": "2026-12-18",
+        "status": "lead",
+        "result": "记录有三次转棒与画虹，保留数三下的练法，不转棒。 个人模仿和自创动作不作统一指令。"
+      },
+      {
+        "id": "compare",
+        "url": "https://lrclib.net/api/get/3337953",
+        "locator": "对照 syncedLyrics 全部时间标签及分行",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "逐行相同，归为同一份时间资料。不能据此确认媒体起点或人声。"
+      },
+      {
+        "id": "jp-release",
+        "url": "https://music.apple.com/jp/album/glory-steady-go-feat-%E5%A4%A9%E9%A6%AC%E5%8F%B8-%E9%B3%B3%E3%81%88%E3%82%80-%E8%8D%89%E8%96%99%E5%AF%A7%E3%80%85-%E7%A5%9E%E4%BB%A3%E9%A1%9E-%E5%B7%A1%E9%9F%B3%E3%83%AB%E3%82%AB/1669432111?i=1669432114",
+        "locator": "トンデモワンダーズ/Glory Steady Go! - Single · Glory Steady Go! (feat. 天馬司, 鳳えむ, 草薙寧々, 神代類 & 巡音ルカ)",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "日本发行目录 239.000 秒。只核署名与标称时长，不能证明音频起点。"
+      }
+    ]
+  }
+}

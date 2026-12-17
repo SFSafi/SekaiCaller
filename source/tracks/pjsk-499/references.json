@@ -1,0 +1,50 @@
+{
+  "songId": "pjsk-499",
+  "date": "2026-12-18",
+  "recording": "ワンダーランズ×ショウタイム SEKAI ALBUM vol.4 · BRMM-11122 / 01 · 预定 2027-04-07。未取得本地全曲。",
+  "lyrics": "未取得匹配目标全曲的分行资料。仅按手记中的词段辨认。",
+  "draft": {
+    "usedExtra": true,
+    "summary": "按 5th 手记定位。手记只在最后一次短句后尝试合声，未写明喊词。 未核官方逐句教学。",
+    "sources": [
+      {
+        "id": "voice",
+        "url": "https://note.com/sunny__32_/n/nbdcb3b21d64f",
+        "locator": "5th 个人 Call 记录 · 混沌ブギ 小节",
+        "date": "2026-12-18",
+        "status": "lead",
+        "result": "手记只在最后一次短句后尝试合声，未写明喊词。 仅作候选定位，未验证现场声部。"
+      },
+      {
+        "id": "release",
+        "url": "https://bushiroad-music.com/musics/brmm-11122/",
+        "locator": "発売日、収録内容 CD 1",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "核对收录位置和预告日期。未取得可校时的目标录音。"
+      }
+    ]
+  },
+  "check": {
+    "usedExtra": true,
+    "summary": "需核对 KAITO 与角色分声、尾段是否另有间奏。每次同名句只比较所在段，不能借初音ミク版定秒。",
+    "sources": [
+      {
+        "id": "motion",
+        "url": "https://note.com/prsknjsjmrs/n/n2a5dcbf0bc0f",
+        "locator": "5th 振付与挥棒记录 · 混沌ブギ 小节",
+        "date": "2026-12-18",
+        "status": "lead",
+        "result": "转圈属观众模仿，不能确认固定拍掌。 个人模仿和自创动作不作统一指令。"
+      },
+      {
+        "id": "alternate",
+        "url": "https://lrclib.net/api/get/30003342",
+        "locator": "同名曲目的歌手与专辑字段",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "其他版本，仅确认不宜移用。未使用其歌词时间。"
+      }
+    ]
+  }
+}

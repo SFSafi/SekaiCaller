@@ -1,0 +1,50 @@
+{
+  "songId": "pjsk-471",
+  "date": "2026-12-18",
+  "recording": "Vivid BAD SQUAD · 烈火 / ULTRA C。未取得本地全曲。",
+  "lyrics": "https://lrclib.net/api/get/30760381",
+  "draft": {
+    "usedExtra": true,
+    "summary": "按 5th 手记定位。记录者自述回忆有限，开场制作人音效不作观众声，末段另有追答线索。 未核官方逐句教学。",
+    "sources": [
+      {
+        "id": "voice",
+        "url": "https://note.com/sunny__32_/n/nbdcb3b21d64f",
+        "locator": "5th 个人 Call 记录 · ULTRA C 小节",
+        "date": "2026-12-18",
+        "status": "lead",
+        "result": "记录者自述回忆有限，开场制作人音效不作观众声，末段另有追答线索。 仅作候选定位，未验证现场声部。"
+      }
+    ]
+  },
+  "check": {
+    "usedExtra": true,
+    "summary": "L37 只取括号内的一次，不跟着补第二声。L41 与 L20 虽有同句，只有末次保留拍掌核查。",
+    "sources": [
+      {
+        "id": "motion",
+        "url": "https://note.com/prsknjsjmrs/n/n2a5dcbf0bc0f",
+        "locator": "5th 振付与挥棒记录 · ULTRA C 小节",
+        "date": "2026-12-18",
+        "status": "lead",
+        "result": "字母手势与换蓝色为跟舞记录，无统一要求。 个人模仿和自创动作不作统一指令。"
+      },
+      {
+        "id": "compare",
+        "url": "https://lrclib.net/api/get/33995972",
+        "locator": "对照 syncedLyrics 全部时间标签及分行",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "逐行相同，归为同一份时间资料。不能据此确认媒体起点或人声。"
+      },
+      {
+        "id": "jp-release",
+        "url": "https://music.apple.com/jp/album/ultra-c-feat-%E5%B0%8F%E8%B1%86%E6%B2%A2%E3%81%93%E3%81%AF%E3%81%AD-%E7%99%BD%E7%9F%B3%E6%9D%8F-%E6%9D%B1%E9%9B%B2%E5%BD%B0%E4%BA%BA-%E9%9D%92%E6%9F%B3%E5%86%AC%E5%BC%A5-%E5%88%9D%E9%9F%B3%E3%83%9F%E3%82%AF/1800089604?i=1800089606",
+        "locator": "烈火/ULTRA C - Single · ULTRA C (feat. 小豆沢こはね, 白石杏, 東雲彰人, 青柳冬弥 & 初音ミク)",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "日本发行目录 181.367 秒。只核署名与标称时长，不能证明音频起点。"
+      }
+    ]
+  }
+}

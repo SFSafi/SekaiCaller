@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1260 880" width="1260" height="880" role="img" aria-labelledby="name desc">
-<title id="name">PJSK Call 移动端版式与动作图例</title>
+<title id="name">SekaiCaller 移动端版式与动作图例</title>
 <desc id="desc">虚构歌曲星の地図在曲库、演唱会和歌词页中的样式。歌词上方标出两次拍手，下一行给出跟唱范围，下方是图例。</desc>
 <style>
 text{font-family:Arial,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#292a49;font-size:16px}
@@ -69,7 +69,7 @@ text{font-family:Arial,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#292
 <g id="brand">
 <path d="M7 4h6L6 23H0zm10 0h6l-7 19h-6z" fill="#34e1cd"/>
 <path d="M20 23l3-8 5 8z" fill="#fa559c"/>
-<text x="34" y="21" font-style="italic" style="font-size:21px;font-weight:900;letter-spacing:-.6px">PJSK <tspan class="green">CALL</tspan>
+<text x="34" y="21" font-style="italic" style="font-size:21px;font-weight:900;letter-spacing:-.6px">Sekai<tspan class="green">Caller</tspan>
 </text>
 </g>
 <clipPath id="jacket">

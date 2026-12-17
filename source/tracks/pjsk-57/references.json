@@ -1,0 +1,66 @@
+{
+  "songId": "pjsk-57",
+  "date": "2026-12-17",
+  "recording": "MORE MORE JUMP！＋初音ミク · BRMM-10403 / 01。目标全曲，未取得本地音轨。",
+  "lyrics": "https://lrclib.net/api/get/24170478",
+  "draft": {
+    "usedExtra": true,
+    "summary": "发行页与作者回顾支持接声设计。按五人版歌词括号提候选，未取得逐拍官方教学。",
+    "sources": [
+      {
+        "id": "release",
+        "url": "https://bushiroad-music.com/musics/brmm-10403/",
+        "locator": "1st Single，曲目介绍与 CD 01、03",
+        "date": "2026-12-17",
+        "status": "checked",
+        "result": "01 为演唱版，03 是伴奏。介绍提到合いの手，未指定逐拍动作。"
+      },
+      {
+        "id": "author",
+        "url": "https://mitchie-m.com/blog/hatsune-miku/sekali-2022/",
+        "locator": "Mitchie M 回顾 1st，谈写作时设想演出和当次禁声的段落",
+        "date": "2026-12-17",
+        "status": "checked",
+        "result": "作者确认写歌时有意加入 Call，1st 当场不能发声。不能从该场确认各句观众回应。"
+      },
+      {
+        "id": "tempo",
+        "url": "https://proseka-trainer.com/",
+        "locator": "アイドル新鋭隊 游戏谱列表 BPM 栏",
+        "date": "2026-12-17",
+        "status": "lead",
+        "result": "176 BPM 只用于估计相邻乐句的拍数。游戏剪辑不提供全曲首拍和速度变化。"
+      }
+    ]
+  },
+  "check": {
+    "usedExtra": true,
+    "summary": "核对民间谱和 3rd 手记，保留两段不同的介绍词与末段换词。没有凭此补动作或确定入拍。",
+    "sources": [
+      {
+        "id": "fan",
+        "url": "https://w.atwiki.jp/purosekalivechant/pages/64.html",
+        "locator": "「アイドル新鋭隊　コール」分组与末副歌",
+        "date": "2026-12-17",
+        "status": "lead",
+        "result": "民间整理支持两轮点名、六连与尾段换词。第一轮四声在此合记，目标 L19、20 分记。没有时码。"
+      },
+      {
+        "id": "third",
+        "url": "https://note.com/chicca__mm/n/n0308cd383c2a",
+        "locator": "3rd 昼第 7 曲的四组点名",
+        "date": "2026-12-17",
+        "status": "lead",
+        "result": "观众手记列出四组称呼。仅用来核对顺序，无法证明全场或两轮全部做法。"
+      },
+      {
+        "id": "compare",
+        "url": "https://lrclib.net/api/get/5178520",
+        "locator": "同名条目，比较 syncedLyrics 行序和起点",
+        "date": "2026-12-17",
+        "status": "checked",
+        "result": "44 行版与目标 60 行版分句不同。两版第一句分别在 2.50、2.68 秒，首轮主歌在 34.91、35.17 秒。不能把两者的时差当固定偏移。"
+      }
+    ]
+  }
+}

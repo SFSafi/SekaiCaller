@@ -28,4 +28,4 @@ createServer((req,res)=>{
   const stream=createReadStream(file,{start,end})
   res.once('close',()=>stream.destroy())
   stream.on('error',()=>res.destroy()).pipe(res)
-}).listen(port,'127.0.0.1',()=>console.log(`PJSK CALL  http://127.0.0.1:${port}`))
+}).listen(port,'127.0.0.1',()=>console.log(`SekaiCaller  http://127.0.0.1:${port}`))

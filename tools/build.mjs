@@ -75,6 +75,13 @@ function compile({id,duration}){
   return {duration,lines,draft:sheet(draft),reviewed:review.changes.length?sheet(reviewed):undefined}
 }
 
+// Draft-only directories also need a complete source log, but never enter compiled.
+for(const dir of fs.readdirSync(file('source/tracks'),{withFileTypes:true})){
+  if(dir.isDirectory() && fs.existsSync(file('source/tracks/'+dir.name+'/candidate.md'))){
+    assert(catalog.songs.some(s=>s.id===dir.name),'曲库缺少 '+dir.name)
+    references(dir.name)
+  }
+}
 const compiled=new Map()
 for(const t of tracks){
   assert(/^[a-z0-9-]+$/.test(t.id)&&/^[a-z0-9_-]+\.m4a$/.test(t.file))

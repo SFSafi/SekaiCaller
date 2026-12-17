@@ -17,7 +17,6 @@ const paths = {
   sound:'M3 9v6h4l6 5V4L7 9zm13 0q3 3 0 6m3-9q6 6 0 12',
   mute:'M3 9v6h4l6 5V4L7 9zm14 1 5 5m0-5-5 5',
   locate:'M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM12 1v5m0 12v5M1 12h5m12 0h5m-10 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z',
-  sliders:'M3 6h8m4 0h6M3 18h3m4 0h11M3 12h13m4 0h1M15 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM10 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM20 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
   external:'M14 4h6v6m0-6L9 15m1-10H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5',
   waves:'M3 10v4m4-7v10m5-14v18m5-14v10m4-7v4',
   info:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 11v6m0-10v.2',
@@ -30,8 +29,6 @@ const paths = {
   ppph:'M19 17V5m-4 4 4-4 4 4M2 16v.1m5-.1v.1m5-.1v.1',
   alert:'M2 10v5h4l7 4V5L6 10zM6 15l2 6M17 9q3 3 0 6m3-9q5 6 0 12',
   clap:'M3 17l2-7q1-2 2 0l-1 4 5-8q2-2.5 2 1l-3 6 3-3q2-1 1.5 1.5L10 19q-1 2-3 2zM13 19l3.5-4 1-4q1-2 2 0l1 5q.3 3-3.5 5M6 5 4 3m12 2 1-3m2 5 3-1',
-  plus:'M4 12h16M12 4v16',minus:'M4 12h16',
-  folder:'M3 6V4h7l2 3h9v13H3zM12 17V10m-3 3 3-3 3 3'
 }
 function icon(name, size=19) {
   const fill = ['play','pause','prev','skip'].includes(name)

@@ -28,9 +28,14 @@ for(const s of songs){
 }
 for(const s of shows){
   assert(/^[a-z0-9-]+$/.test(s.id)&&site.series[s.series]&&s.entries.length)
+  assert(/^https:\/\//.test(s.source)&&base[s.city]&&base[s.slot],s.id)
+  assert(Number.isInteger(s.edition)||/^\d{4}$/.test(s.edition),s.id)
+  if(s.unit)assert(site.teams[s.unit])
   s.entries.forEach((e,i)=>{
     assert.equal(e.no,i+1)
-    assert(songsById.has(e.songId))
+    assert.equal(typeof e.encore,'boolean')
+    if('songId' in e)assert(songsById.has(e.songId)&&!('title' in e),s.id+' #'+e.no)
+    else assert(typeof e.title==='string'&&e.title.trim(),s.id+' #'+e.no)
     if(i&&s.entries[i-1].encore)assert(e.encore)
   })
 }
@@ -83,4 +88,55 @@ assert.equal(deployedFiles.filter(f=>f.isFile()).length,new Set(files).size)
 for(const name of ['app.js','icons.js','data/catalog.js','index.html']){
   assert(!/iOFCa8N7eZY|references\.json|source\/tracks\//.test(read('dist/'+name)))
 }
+// Compare editorial cues with their local player prompts, without shipping either.
+const candidates=new Set()
+let timed=0, prompts=0
+for(const {id,title} of songs){
+  const dir='source/tracks/'+id+'/'
+  const hasLrc=existsSync(local(dir+'candidate.lrc'))
+  if(!existsSync(local(dir+'candidate.md'))){
+    assert(!hasLrc,id+' 有提示但缺少候选谱')
+    continue
+  }
+  candidates.add(id)
+  const md=read(dir+'candidate.md')
+  assert(md.startsWith('# '+title+' '),id+' 候选谱曲名不符')
+  const rows=md.split(/\r?\n/).filter(line=>/^\| (?:\d+:|S\d+)/.test(line))
+  assert(rows.length,id+' 缺少分段提示')
+  if(!hasLrc){
+    assert(!md.includes('candidate.lrc')&&rows.every((row,i)=>row.startsWith('| S'+String(i+1).padStart(2,'0')+' |')),id+' 分段谱序号错误或缺少时间文件')
+    continue
+  }
+  timed++
+  // Older sheets keep a separate section table before the detailed prompts.
+  const table=md.split('## 逐句提示').at(-1)
+  const expected=[]
+  let prevTime=-1,prevLine=-1
+  for(const row of table.split(/\r?\n/).filter(l=>/^\| \d+:/.test(l))){
+    const cells=row.slice(1,-1).split('|').map(c=>c.trim())
+    const [stamp,line]=cells
+    const [hand,voice]=cells.slice(-2).filter(c=>c!=='—')
+    assert([4,5].includes(cells.length)&&hand&&/^\d{2}:[0-5]\d\.\d\d$/.test(stamp)&&/^L\d{2,}$/.test(line),id+' '+row)
+    const time=Number(stamp.replace(/\D/g,''))
+    const n=Number(line.slice(1))
+    assert(time>prevTime&&n>prevLine,id+' 时间或行号未递增 '+line)
+    if(!expected.length)assert(time===0&&n===0,id+' 缺少曲首')
+    prevTime=time
+    prevLine=n
+    expected.push('['+stamp+']'+line+' '+[hand,voice].filter(Boolean).join('　'))
+  }
+  const lrc=read(dir+'candidate.lrc').split(/\r?\n/).filter(l=>l&&!/^\[(ti|by):/.test(l))
+  assert(expected.length&&lrc.length,id+' 缺少逐句提示')
+  assert.deepEqual(lrc,expected,id+' 提示与工单不同步')
+  prompts+=lrc.length
+}
+const frontier=shows.filter(s=>s.id.startsWith('cl5-'))
+const index=read('source/frontier.md')
+for(const show of frontier){
+  for(const {songId} of show.entries){
+    assert(candidates.has(songId)||available.includes(songId),show.id+' 缺谱 '+songId)
+    if(candidates.has(songId))assert(index.includes('tracks/'+songId+'/candidate.md'),songId+' 缺少 5th 入口')
+  }
+}
+console.log('本地候选',timed,'份带时间',prompts,'条提示',candidates.size-timed,'份分段谱')
 console.log('校验通过',songs.length,'首',shows.length,'场',shows.reduce((n,s)=>n+s.entries.length,0),'条节目',available.length,'份谱')

@@ -5,7 +5,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;'
 const time = t => [Math.floor(t/60), Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':')
 const normalize = s => String(s).normalize('NFKC').toLowerCase().replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s\p{P}\p{S}]/gu,'')
 const key = s => normalize(s)||s.trim().normalize('NFKC').toLowerCase()
-const audio=$('#audio'), app=$('#app'), modal=$('#modal')
+const audio=$('#audio'), app=$('#app'), modal=$('#modal'), dock=$('.dock')
 
 const {songs,shows,site,dictionaries,available}=window.PJSK_CATALOG
 const songsById=new Map(songs.map(s=>[s.id,s]))
@@ -25,9 +25,11 @@ document.documentElement.lang=locale
 const readyFor=s=>available.includes(s.id)
 const songPath=(s,origin='')=>'#song'+(s.id===site.defaultTrack?'':'/'+s.id)+origin
 const ordinal=n=>n+([11,12,13].includes(n%100)?'th':['th','st','nd','rd'][n%10]||'th')
-const seriesId=s=>s.series+'-'+s.edition
-const fmtEdition=s=>site.series[s.series]+' '+ordinal(s.edition)
-const fmtShow=s=>fmtEdition(s)+' · '+s.name
+const seriesName=k=>L[k]||site.series[k]
+const seriesId=s=>[s.series,s.edition,s.unit].filter(Boolean).join('-')
+const editionLabel=s=>typeof s.edition==='number'?ordinal(s.edition):s.edition
+const fmtEdition=s=>[L[s.series+'Short']||seriesName(s.series),editionLabel(s),short[s.unit]].filter(Boolean).join(' ')
+const fmtShow=s=>[seriesName(s.series),editionLabel(s)].join(' ')+(s.name===site.series[s.series]?'':' · '+s.name)
 const showInfo=s=>[L[s.city]||s.city,s.date,L[s.slot]||s.slot].join(' · ')
 for(const s of songs){
   s.appearances=shows.flatMap(show=>show.entries.filter(e=>e.songId===s.id).map(e=>({show,e})))
@@ -41,7 +43,6 @@ const cover=(s,cl='')=>`<img class="cover ${cl}" src="${esc(s.cover)}" alt="" lo
 const songTitle=s=>`<button class="track-title" data-title="${s.id}">${cover(s)}<span lang="ja">${esc(s.title)}</span></button>`
 const readiness=(s,origin='')=>readyFor(s)?`<a class="ready" href="${songPath(s,origin)}">${icon('book',16)}<span>${L.practice}</span></a>`:`<span class="pending">${L.pending}</span>`
 let dark=loadPref('dark','0')==='1', route='', flashId
-let textSize=Number(loadPref('size','19')), offset=Number(loadPref('offset','0')), showCalls=true
 let edition='',showFilter='',catalog={q:'',unit:'',live:'',ready:false,sort:'default',asc:true,page:1,view:loadPref('view','list')==='grid'?'grid':'list'}
 let prevCatalogY=0,prevShowsY=0,fromShow=null
 let song=songsById.get(site.defaultTrack),track,lines,activeSheet
@@ -53,7 +54,7 @@ function toast(msg){
 function header(){
   document.documentElement.classList.toggle('dark',dark)
   $('#header').innerHTML=`<div class="bar">
-  <a class="logo" href="#song" aria-label="${esc(site.name)}"><img src="assets/mark.svg" alt="">PJSK<span>CALL</span></a>
+  <a class="logo" href="#catalog" aria-label="${esc(site.name)}"><img src="assets/mark.svg" alt="">${esc(site.name).replace(/Caller$/, '<span>Caller</span>')}</a>
   <nav>${[['catalog','catalog'],['live','live'],['song','book'],['guide','guide']].map(([k,i])=>`<a href="${k==='song'?songPath(song):'#'+k}" ${route===k?'aria-current="page"':''}>${icon(i,18)}${L[k]}</a>`).join('')}</nav>
   <div class="tools"><label class="language" title="${L.locale}">${icon('globe')}<select id="locale" aria-label="${L.locale}">${site.locales.map(v=>opt(v,dictionaries[v].language,locale)).join('')}</select></label>
   ${btn('mode',dark?'sun':'moon',dark?L.light:L.dark)}</div></div>`
@@ -81,6 +82,15 @@ function tile(s){
     <span class="jacket">${cover(s)}${readyFor(s)?`<span class="badge" aria-label="${L.practice}">${icon('book',17)}</span>`:''}</span>
     <strong lang="ja">${esc(s.title)}</strong><span class="byline">${unitList(s)}<span>${esc(s.artist)}</span></span></button>`
 }
+function editionLinks(s){
+  const first=s.editions.find(a=>seriesId(a.show)===catalog.live)
+  const editions=first?[first,...s.editions.filter(a=>a!==first)]:s.editions
+  const links=editions.slice(0,2).map(({show,e})=>{
+    return `<a title="${esc(fmtShow(show))}" href="#live/${show.id}/${e.no}">${esc(fmtEdition(show))}</a>`
+  })
+  if(editions.length>2)links.push(`<button class="link" data-appearances="${s.id}" aria-label="${L.appearances}">+${editions.length-2}</button>`)
+  return links.join(' ')
+}
 function drawCatalog(){
   const {q,unit,live,ready,sort,asc,view}=catalog
   const matches=songs.map(s=>({s,r:searchable(s,q)})).filter(({s,r})=>r<99&&(!unit||s.units.includes(unit))&&(!live||s.editions.some(a=>seriesId(a.show)===live))&&(!ready||readyFor(s)))
@@ -105,7 +115,7 @@ function drawCatalog(){
   const result=$('#results')
   result.className=view==='grid'?'tiles':'paper'
   const table=()=>`<table><thead><tr>${headings.map(([k,n])=>`<th class="c-${k}" aria-sort="${sort===k?asc?'ascending':'descending':'none'}"><button data-sort="${k}">${n}${icon(sort===k?asc?'up':'down':'sort',13)}</button></th>`).join('')}</tr></thead><tbody>`+
-    slice.map(({s})=>`<tr><td class="c-title">${songTitle(s)}</td><td class="c-unit">${unitList(s)}</td><td class="c-artist">${esc(s.artist)}</td><td class="c-live">${s.editions.map(({show,e})=>`<a title="${esc(fmtShow(show))}" href="#live/${show.id}/${e.no}">${Object.keys(site.series).length>1?esc(site.series[show.series])+' ':''}${ordinal(show.edition)}</a>`).join(' ')}</td><td class="c-ready">${readiness(s)}</td></tr>`).join('')+'</tbody></table>'
+    slice.map(({s})=>`<tr><td class="c-title">${songTitle(s)}</td><td class="c-unit">${unitList(s)}</td><td class="c-artist">${esc(s.artist)}</td><td class="c-live">${editionLinks(s)}</td><td class="c-ready">${readiness(s)}</td></tr>`).join('')+'</tbody></table>'
   result.innerHTML=(view==='grid'?`<div class="albumGrid">${slice.map(({s})=>tile(s)).join('')}</div>`:table())+
     (n?pages>1?`<div class="pager">${btn('prevPage','back',L.prevPage,'',p===1?'disabled':'')}<span>${p} / ${pages}</span>${btn('nextPage','next',L.nextPage,'',p===pages?'disabled':'')}</div>`:'':`<div class="empty">${L.empty}　<button data-do="reset">${L.clear}</button></div>`)
 }
@@ -132,13 +142,17 @@ function liveRows(show){
   let encore=false
   $('#program').innerHTML=show.entries.map(e=>{
     const s=songsById.get(e.songId)
-    if(!s||searchable(s,showFilter)===99)return ''
+    if(searchable(s||{keys:[key(e.title)]},showFilter)===99)return ''
     const header=e.encore&&!encore;encore||=e.encore
-    return (header?`<div class="encore">${L.encore}</div>`:'')+`<div class="programRow" id="track-${e.no}"><span class="number">${String(e.no).padStart(2,'0')}</span>${songTitle(s)}<div class="programTeam">${unitList(s)}</div>${readiness(s,'/'+show.id+'/'+e.no)}</div>`
+    const content=s
+      ?`${songTitle(s)}<div class="programTeam">${unitList(s)}</div>${readiness(s,'/'+show.id+'/'+e.no)}`
+      :`<strong class="programTitle">${esc(e.title)}</strong>`
+    return (header?`<div class="encore">${L.encore}</div>`:'')+`<div class="programRow" id="track-${e.no}"><span class="number">${String(e.no).padStart(2,'0')}</span>${content}</div>`
   }).join('')||`<div class="empty">${L.noRows}</div>`
 }
+let liveSeries=''
 function liveIndex(){
-  const sorted=shows.slice().sort((a,b)=>b.date.localeCompare(a.date))
+  const sorted=shows.filter(s=>!liveSeries||s.series===liveSeries).sort((a,b)=>b.date.localeCompare(a.date))
   const groups=new Map()
   for(const s of sorted){
     const key=[seriesId(s),s.city,s.date].join('/')
@@ -146,19 +160,26 @@ function liveIndex(){
     groups.get(key).push(s)
   }
   const card=([s,...others])=>{
-    const covers=s.entries.slice(0,5).map(e=>cover(songsById.get(e.songId))).join('')
+    const covers=s.entries.filter(e=>e.songId).slice(0,5).map(e=>cover(songsById.get(e.songId))).join('')
     return `<article class="ticket paper" data-edition="${s.edition}">
-      <div class="stamp">${ordinal(s.edition)}</div>
+      <div class="stamp">${esc(editionLabel(s))}</div>
       <div class="showTitle"><h2>${esc(s.name)}</h2><small>${esc(L[s.city]||s.city)}　<time>${s.date}</time></small></div>
       <div class="lineup" aria-hidden="true">${covers}</div>
       <div class="slots">${[s,...others].map(sh=>`<a href="#live/${sh.id}" aria-label="${esc(fmtShow(sh)+' '+showInfo(sh))}">${icon(sh.slot==='night'?'moon':sh.slot==='day'?'sun':'live',16)}<b>${esc(L[sh.slot]||sh.slot)}</b><small>${format('count',sh.entries.length)}</small>${icon('next',16)}</a>`).join('')}</div>
     </article>`
   }
-  app.innerHTML=`<section class="listing liveIndex"><div class="list-title"><h1>${L.live}</h1><span>${format('showCount',shows.length)}</span></div>
-    ${Object.entries(site.series).map(([k,name])=>{
+  app.innerHTML=`<section class="listing liveIndex"><div class="list-title"><h1>${L.live}</h1><span>${format('showCount',sorted.length)}</span>
+    <select id="liveSeries" aria-label="${L.allSeries}"><option value="">${L.allSeries}</option>${Object.keys(site.series).map(k=>opt(k,seriesName(k),liveSeries)).join('')}</select></div>
+    ${Object.keys(site.series).map(k=>{
       const group=Array.from(groups.values()).filter(([s])=>s.series===k)
-      return group.length?`<h2 class="series">${icon('live',19)}${esc(name)}</h2>${group.map(card).join('')}`:''
+      return group.length?`<h2 class="series">${icon('live',19)}${esc(seriesName(k))}</h2>${group.map(card).join('')}`:''
     }).join('')}</section>`
+  $('#liveSeries').onchange=e=>{
+    liveSeries=e.target.value
+    prevShowsY=0
+    liveIndex()
+    $('#liveSeries').focus({preventScroll:true})
+  }
   window.scrollTo(0,prevShowsY)
 }
 function liveView(id,no){
@@ -216,24 +237,23 @@ function countIn(){
 }
 
 let section=-1, current=-1, follow=true
-let loop=null, raf=0, seeking=false, rows=[], sectionBtns=[], markers=[], lastTick=-1
+let keepPlaying=loadPref('keepPlaying','1')!=='0'
+let raf=0, seeking=false, rows=[], sectionBtns=[], markers=[], lastTick=-1
 const sectionLabel=s=>L.sections[s.name]||s.name
 const getIndex=(items,t)=>Math.max(0,items.findLastIndex(it=>it.at<=t))
 const duration=()=>Number.isFinite(audio.duration)?audio.duration:track.duration
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v))
-const pos=()=>audio.currentTime+offset/1000
 const scrollSmooth=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'
 let pendingSeek=null
-function seek(t,auto=true){
+function seek(t){
   t=clamp(t,0,duration())
-  if(auto)setFollow(true)
+  setFollow(true)
   if(audio.readyState>=1) audio.currentTime=t
   else pendingSeek=t
-  update(t+offset/1000,true)
+  update(t,true)
 }
 function gotoSection(i){
   const target=clamp(i,0,activeSheet.sections.length-1)
-  if(loop!==null)loop=target
   seek(target===0?0:activeSheet.sections[target].at)
 }
 function setFollow(value){
@@ -255,7 +275,14 @@ function positionNav(i,instant){
     parent.scrollTo({top:el.offsetTop-parent.clientHeight*.4,behavior:instant?'instant':scrollSmooth()})
   }
 }
-function update(v=pos(),force=false){
+function update(v=audio.currentTime,force=false){
+  if(!track)return
+  const t=pendingSeek??audio.currentTime
+  if(!seeking){
+    const bar=$('#progress')
+    bar.value=t;bar.style.setProperty('--pos',100*t/duration()+'%')
+    if(lastTick!==Math.floor(t)||force){$('#now').textContent=time(t);lastTick=Math.floor(t)}
+  }
   if(route!=='song'||!rows.length)return
   const i=getIndex(lines,v),s=getIndex(activeSheet.sections,v)
   if(i!==current||force){
@@ -269,14 +296,8 @@ function update(v=pos(),force=false){
     positionNav(s,force)
     $('#sectionName').textContent=sectionLabel(activeSheet.sections[s])
   }
-  const t=pendingSeek??audio.currentTime
-  if(!seeking){
-    const bar=$('#progress')
-    bar.value=t;bar.style.setProperty('--pos',100*t/duration()+'%')
-    if(lastTick!==Math.floor(t)||force){$('#now').textContent=time(t);lastTick=Math.floor(t)}
-  }
   const beat=$('#beat')
-  const running=showCalls&&(!audio.paused||audio.currentTime>0)
+  const running=!audio.paused||audio.currentTime>0
   const hand=running&&markers.find(({c})=>!['sing','reply','alert'].includes(c.kind)&&v>=c.at-.45&&v<c.end)
   const n=hand?hand.c.hits.filter(h=>h<=v).length:0
   const beatKey=hand?hand.c.at+'-'+n:''
@@ -284,7 +305,6 @@ function update(v=pos(),force=false){
     beat.dataset.key=beatKey
     beat.innerHTML=hand?icon(hand.c.kind,16)+' '+calls[hand.c.kind][0]+' <b>'+n+'/'+hand.c.hits.length+'</b>':''
   }
-  if(!showCalls)return
   for(const {el,c} of markers){
     const active=v>=c.at&&v<c.end
     let state=active?'on':(v>=c.at-.89&&v<c.at?'soon':'')
@@ -300,11 +320,7 @@ function update(v=pos(),force=false){
   }
 }
 function animate(){
-  if(route!=='song'||audio.paused)return
-  if(loop!==null&&!seeking&&!audio.seeking){
-    const b=activeSheet.sections[loop+1]?.at??duration()
-    if(audio.currentTime>=b-.015)gotoSection(loop)
-  }
+  if(audio.paused)return
   update();raf=requestAnimationFrame(animate)
 }
 function playState(){
@@ -316,31 +332,23 @@ function playState(){
 }
 function initAudio(){
   if(!audio.hasAttribute('src')&&track.source)audio.src=track.source
-  $('#fileHint').hidden=!!audio.hasAttribute('src')&&!audio.error
+  if($('#fileHint'))$('#fileHint').hidden=!!audio.hasAttribute('src')&&!audio.error
   $('#total').textContent=time(Math.round(duration()))
   $('#progress').max=duration()
   playState()
 }
 audio.onloadedmetadata=()=>{
   if(pendingSeek!==null){audio.currentTime=pendingSeek;pendingSeek=null}
-  if($('#toggle')){initAudio();update(pos(),true)}
+  if($('#toggle')){initAudio();update(audio.currentTime,true)}
 }
 audio.onplay=()=>{playState();cancelAnimationFrame(raf);animate()}
 audio.onpause=()=>{playState();cancelAnimationFrame(raf);update()}
 audio.onseeked=()=>update()
-audio.onended=()=>{if(loop!==null&&route==='song'){gotoSection(loop);startPlay()}}
 audio.onerror=()=>{if($('#fileHint'))$('#fileHint').hidden=false;playState()}
 async function startPlay(){
-  if(!audio.hasAttribute("src"))return actions.file()
   try{await audio.play()}catch(err){if(err.name!=='AbortError')toast(L.failed)}
 }
-function toggleLoop(){
-  loop=loop===null?section:null
-  $('#loop').setAttribute('aria-pressed',loop!==null)
-  toast(loop===null?L.loopOff:L.loop+" · "+sectionLabel(activeSheet.sections[loop]))
-}
 
-const volumeRange=id=>`<input type="range" id="${id}" min="0" max="100" step="1" value="${Math.round(audio.volume*100)}" aria-label="${L.volume}">`
 function syncVolume(){
   const silent=audio.muted||!audio.volume
   for(const button of $$('#mute,#volumeButton')){
@@ -350,13 +358,13 @@ function syncVolume(){
       button.setAttribute('aria-label',button.title)
     }
   }
-  for(const range of $$('#volume,#volumeSettings')){
-    range.value=Math.round(audio.volume*100)
-    range.setAttribute('aria-valuetext',range.value+'%')
-    range.style.setProperty('--pos',range.value+'%')
-    range.title=range.value+'%'
-  }
-  for(const label of $$('[data-level]'))label.textContent=Math.round(audio.volume*100)+'%'
+  const range=$('#volume')
+  if(!range)return
+  range.value=Math.round(audio.volume*100)
+  range.setAttribute('aria-valuetext',range.value+'%')
+  range.style.setProperty('--pos',range.value+'%')
+  range.title=range.value+'%'
+  $('#volumePanel output').textContent=range.title
 }
 function changeVolume(e){
   audio.volume=+e.target.value/100
@@ -373,15 +381,30 @@ function volumePanel(open){
   $('#volumeButton')?.setAttribute('aria-expanded',open)
   $('.volumeBox')?.classList.toggle('open',open)
 }
-function transport(){
-  return `<footer class="dock"><div class="player">
+function mountPlayer(){
+  dock.innerHTML=`<div class="player">
+  <a class="nowPlaying" title="${L.openSong}" aria-label="${L.openSong} · ${esc(song.title)}">${cover(song)}<span><b lang="ja">${esc(song.title)}</b><small>${esc(song.artist)}</small></span></a>
   <div class="transport">${btn('prev','prev',L.prev)}${btn('toggle','play',L.play,'play','id="toggle"')}${btn('next','skip',L.next)}</div>
   <time id="now">00:00</time><div class="seek"><input type="range" id="progress" min="0" max="${duration()}" step=".01" value="0" aria-label="${L.position}"><div class="ticks">${activeSheet.sections.slice(1).map(s=>`<i style="left:${100*s.at/duration()}%"></i>`).join('')}</div></div><time id="total">${time(Math.round(duration()))}</time>
   <div class="extras"><select id="rate" aria-label="${L.rate}">${[.5,.75,1,1.25,1.5].map(v=>opt(v,v+'×',audio.playbackRate)).join('')}</select>
-  ${btn('loop','repeat',L.repeat,'','id="loop" aria-pressed="'+(loop!==null)+'"')}
+  <button id="keepPlaying" role="switch" aria-checked="${keepPlaying}" aria-label="${L.keepPlayingHint}" title="${L.keepPlayingHint}">${L.keepPlaying}<i></i></button>
   <div class="volumeBox">${btn('volumePanel','sound',L.volume,'','id="volumeButton" aria-expanded="false" aria-controls="volumePanel"')}
-  <div id="volumePanel">${btn('mute','sound',L.mute,'','id="mute"')}${volumeRange('volume')}<output data-level></output></div></div>
-  ${btn('settings','sliders',L.settings)}</div></div></footer>`
+  <div id="volumePanel">${btn('mute','sound',L.mute,'','id="mute"')}<input type="range" id="volume" min="0" max="100" step="1" aria-label="${L.volume}"><output></output></div></div>
+  </div></div>`
+  dock.hidden=false
+  $('#keepPlaying').onclick=e=>{
+    keepPlaying=!keepPlaying
+    e.currentTarget.setAttribute('aria-checked',keepPlaying)
+    pref('keepPlaying',Number(keepPlaying))
+  }
+  $('#volume').oninput=changeVolume
+  $('.volumeBox').onfocusout=e=>{if(!e.currentTarget.contains(e.relatedTarget))volumePanel(false)}
+  $('#rate').onchange=e=>{audio.playbackRate=+e.target.value}
+  const progress=$('#progress')
+  progress.oninput=()=>{seeking=true;$('#now').textContent=time(+progress.value);progress.style.setProperty('--pos',+progress.value*100/duration()+'%')}
+  progress.onchange=()=>{seeking=false;seek(+progress.value)}
+  progress.onpointercancel=()=>{seeking=false;update(audio.currentTime,true)}
+  syncVolume()
 }
 const vocal=c=>['reply','sing','alert'].includes(c.kind)
 function cueName(c){
@@ -433,29 +456,6 @@ function drawSheet(){
   rows=$$('.lyric');sectionBtns=$$('[data-sec]',$('#sections'))
   markers=$$('[data-cue]').map(el=>({el,c:cues[Number(el.dataset.cue)]}))
   current=section=-1
-  applyOptions()
-}
-function applyOptions(){
-  $('.songView').style.setProperty('--lyrics',textSize+'px')
-  $('#lyrics').classList.toggle('wordsOnly',!showCalls)
-  $('#switchCalls').setAttribute('aria-pressed',showCalls)
-  update(pos(),true)
-}
-let found=[],match=0
-function findLines(delta=0){
-  const v=$('#find').value.trim()
-  const q=key(v)
-  found=[]
-  rows.forEach((r,i)=>{
-    r.classList.remove('found')
-    if(q&&key(lines[i].text).includes(q))found.push(i)
-  })
-  match=delta&&found.length?(match+delta+found.length)%found.length:0
-  $('#foundCount').textContent=q?found.length?`${match+1}/${found.length}`:'0/0':''
-  if(found.length){
-    setFollow(false)
-    const el=rows[found[match]];el.classList.add('found');center(el,false)
-  }
 }
 function songView(){
   const origin=fromShow&&shows.find(s=>s.id===fromShow[1])
@@ -470,99 +470,32 @@ function songView(){
   </aside>
   <section class="sheet paper">
   <div class="sheetbar"><h2>${L.lyrics}</h2><button class="subhead" data-do="jumpMenu"><span id="sectionName"></span>${icon('down',14)}</button><div id="beat" aria-hidden="true"></div>
-  <div class="right">${btn('search','search',L.find,'','aria-expanded="false"')}
-  <button class="switch" id="switchCalls" data-do="calls" aria-pressed="true"><span>${L.callsOn}</span><i></i></button>
-  <span class="vr"></span>${btn('smaller','minus',L.smaller,'font')}<span class="font">A</span>${btn('larger','plus',L.larger,'font')}</div></div>
-  <div class="findbar" hidden>${searchBox('find','',L.find)}<span id="foundCount"></span>${btn('findPrev','up',L.findPrev)}${btn('findNext','down',L.findNext)}${btn('search','x',L.closeFind)}</div>
-  <div id="fileHint" hidden>${L.missing}　<button class="link" data-do="file">${L.pair}</button></div>
+  </div>
+  <div id="fileHint" role="status" hidden>${L.missing}</div>
   <div id="lyrics" tabindex="0" aria-label="${L.synced}"></div>
   <button id="return" class="gone" data-do="follow">${icon('locate',17)}${L.follow}</button>
-  </section></section>${transport()}<input type="file" hidden accept="audio/*" id="localFile">`
+  </section></section>`
   follow=true
-  drawSheet();initAudio();syncVolume()
-  $('#volume').oninput=changeVolume
-  $('.volumeBox').onfocusout=e=>{if(!e.currentTarget.contains(e.relatedTarget))volumePanel(false)}
-  $('#rate').onchange=e=>{audio.playbackRate=+e.target.value}
-  const progress=$('#progress')
-  progress.oninput=()=>{seeking=true;$('#now').textContent=time(+progress.value);progress.style.setProperty('--pos',+progress.value*100/duration()+'%')}
-  progress.onchange=()=>{seeking=false;const t=+progress.value;if(loop!==null)loop=getIndex(activeSheet.sections,t);seek(t)}
-  progress.onpointercancel=()=>{seeking=false;update(pos(),true)}
-  $('#find').oninput=()=>findLines()
-  $('#find').onkeydown=e=>{if(!e.isComposing&&e.key==='Enter')findLines(e.shiftKey?-1:1)}
+  $('.nowPlaying').href=location.hash
+  dock.classList.remove('mini')
+  drawSheet();initAudio()
   const lyrics=$('#lyrics')
   for(const name of ['wheel','touchmove'])lyrics.addEventListener(name,()=>setFollow(false),{passive:true})
   lyrics.onpointerdown=e=>{if(e.offsetX>=lyrics.clientWidth)setFollow(false)}
   lyrics.onkeydown=e=>{if(['PageDown','PageUp','Home','End','ArrowUp','ArrowDown'].includes(e.key))setFollow(false)}
-  $('#localFile').onchange=useFile
-  update(pos(),true)
-}
-
-
-let fileUrl=null
-function useFile(e){
-  const file=e.target.files[0];if(!file)return
-  const url=URL.createObjectURL(file),test=new Audio(url)
-  const bad=()=>{URL.revokeObjectURL(url);toast(format('wrong',time(Math.round(track.duration))))}
-  test.onerror=bad
-  test.onloadedmetadata=()=>{
-    if(!Number.isFinite(test.duration)||Math.abs(test.duration-track.duration)>1.2)return bad()
-    if(fileUrl)URL.revokeObjectURL(fileUrl)
-    fileUrl=url;audio.src=url;$('#fileHint').hidden=true
-    toast(L.paired)
-  }
+  update(audio.currentTime,true)
 }
 
 function jumpMenu(){
   popup(L.jumpMenu,`<div class="jumpMenu">${activeSheet.sections.map((s,i)=>`<button data-sec="${i}" class="${section===i?'selected':''}">${esc(sectionLabel(s))} <time>${time(s.at)}</time></button>`).join('')}</div>`)
 }
-function changeVersion(k){
-  activeSheet=track[k]
-  const keep=follow
-  drawSheet()
-  if(!keep&&$('#find').value)findLines()
-  modal.close()
-  toast(L[k])
-}
-
-function settings(){
-  popup(L.settings,`<div class="setting"><span>${L.size}</span>${btn('smaller','minus',L.smaller)}<output id="sizeVal">${textSize}</output>${btn('larger','plus',L.larger)}</div>
-  <div class="setting"><span>${L.offset}</span>${btn('less','minus',L.less)}<output id="delay">${offset} ms</output>${btn('more','plus',L.more)}</div>
-  <div class="setting"><span>${L.version}</span><select id="sheetPick" aria-label="${L.version}">${track.reviewed?opt('reviewed',L.reviewed,activeSheet===track.reviewed?'reviewed':''):''}${opt('draft',L.draft,activeSheet===track.draft?'draft':'')}</select></div>
-  <div class="setting"><span>${L.volume}</span>${volumeRange('volumeSettings')}<output data-level></output></div>
-  <div class="setting"><span>${L.audio}</span><button class="link" data-do="file">${icon('folder',17)}${L.local}</button>${fileUrl?'<button class="link" data-do="defaultFile">'+L.restore+'</button>':''}</div>
-  <p class="muted small">${L.fileNote}</p>`)
-  syncVolume()
-  $('#volumeSettings').oninput=changeVolume
-  $('#sheetPick').onchange=e=>changeVersion(e.target.value)
-}
 function reset(){Object.assign(catalog,{q:'',unit:'',live:'',ready:false,sort:'default',asc:true,page:1});prevCatalogY=0;catalogView()}
 function page(n){catalog.page+=n;drawCatalog();window.scrollTo(0,0)}
-function size(delta){
-  textSize=clamp(textSize+delta,16,26);pref('size',textSize)
-  if($('#sizeVal'))$('#sizeVal').textContent=textSize
-  applyOptions()
-}
-function delay(delta){
-  offset=clamp(offset+delta,-500,500);pref('offset',offset)
-  $('#delay').textContent=offset+' ms';update(pos(),true)
-}
-function toggleFind(){
-  const bar=$('.findbar')
-  bar.hidden=!bar.hidden
-  $('[data-do="search"]').setAttribute('aria-expanded',!bar.hidden)
-  if(bar.hidden){$('#find').value='';findLines();if(follow)center(rows[current],false)}
-  else $('#find').focus()
-}
 const actions={
   retry:render,jumpMenu,countIn,reverse:()=>sortBy(catalog.sort),close:()=>modal.close(),mode:()=>{dark=!dark;pref('dark',Number(dark));header()},
   prevPage:()=>page(-1),nextPage:()=>page(1),reset,details:()=>details(song),
   toggle:()=>audio.paused?startPlay():audio.pause(),prev:()=>gotoSection(section-1),next:()=>gotoSection(section+1),
-  loop:toggleLoop,mute:toggleMute,volumePanel:()=>volumePanel(!$('.volumeBox').classList.contains('open')),
-  settings,file:()=>{modal.close();$('#localFile').value='';$('#localFile').click()},
-  defaultFile:()=>{modal.close();URL.revokeObjectURL(fileUrl);fileUrl=null;audio.removeAttribute("src");audio.load();initAudio();update(0,true)},
-  smaller:()=>size(-1),larger:()=>size(1),less:()=>delay(-25),more:()=>delay(25),
-  search:toggleFind,findPrev:()=>findLines(-1),findNext:()=>findLines(1),
-  calls:()=>{showCalls=!showCalls;applyOptions()},
+  mute:toggleMute,volumePanel:()=>volumePanel(!$('.volumeBox').classList.contains('open')),
   follow:()=>{setFollow(true);center(rows[current])}
 }
 audio.volume=clamp(Number(loadPref('volume','1'))||0,0,1)
@@ -580,6 +513,7 @@ document.addEventListener('click',e=>{
     catalog.view=d.view;catalog.page=1+Math.floor(first/site.pageSize[d.view])
     pref('view',catalog.view);drawCatalog()
   }
+  if(d.appearances)details(songsById.get(d.appearances))
   if(d.title){
     const s=songsById.get(d.title)
     if(!readyFor(s))details(s)
@@ -589,17 +523,15 @@ document.addEventListener('click',e=>{
   if(d.sec!==undefined){modal.close();gotoSection(+d.sec)}
   if(d.line!==undefined||d.cue!==undefined){
     const t=d.cue!==undefined?activeSheet.cues[+d.cue].at-.89:lines[+d.line].at
-    if(loop!==null)loop=getIndex(activeSheet.sections,t)
     seek(t)
   }
 })
 document.addEventListener('keydown',e=>{
-  if(route!=='song'||modal.open||e.isComposing||!$('#lyrics'))return
+  if(modal.open||e.isComposing)return
   if(e.key==='Escape'&&$('.volumeBox.open')){volumePanel(false);$('#volumeButton').focus();return}
-  if(e.key==='Escape'&&!$('.findbar').hidden)return toggleFind()
+  if(route!=='song'||!$('#lyrics'))return
   if(e.target.closest('select,input,button,a')||e.metaKey||e.ctrlKey||e.altKey)return
   if(e.key===' '){e.preventDefault();actions.toggle()}
-  if(e.key==='/'){e.preventDefault();if($('.findbar').hidden)toggleFind();else $('#find').focus()}
   if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();seek(audio.currentTime+(e.key==='ArrowLeft'?-5:5))}
 })
 
@@ -617,12 +549,18 @@ function loadTrack(id){
 let navigation=0
 async function render(){
   const revision=++navigation
-  modal.close();cancelAnimationFrame(raf);clearInterval(demoTimer)
+  modal.close();clearInterval(demoTimer)
   if(route==='catalog')prevCatalogY=scrollY
   if(route==='live'&&!edition)prevShowsY=scrollY
-  if(route==='song'){audio.pause();seeking=false}
+  if(track){
+    if(!keepPlaying)audio.pause()
+    volumePanel(false)
+    seeking=false
+    dock.classList.add('mini')
+    rows=[];sectionBtns=[];markers=[]
+  }
   const bits=location.hash.slice(1).split('/')
-  route=['catalog','live','guide'].includes(bits[0])?bits[0]:'song'
+  route=['song','live','guide'].includes(bits[0])?bits[0]:'catalog'
   if(route==='song'){
     const named=available.includes(bits[1])
     song=songsById.get(named?bits.splice(1,1)[0]:site.defaultTrack)
@@ -636,25 +574,26 @@ async function render(){
   if(route==='guide')return guideView()
   window.scrollTo(0,0)
   app.replaceChildren()
-  rows=[]
   let loaded
   try{loaded=await loadTrack(song.id)}catch{
     if(revision===navigation)app.innerHTML=`<div class="empty">${L.loadError} <button data-do="retry">${L.retry}</button></div>`
     return
   }
   if(revision!==navigation)return
+  const resume=track!==loaded&&!audio.paused
   if(track!==loaded){
     if(track){
       audio.removeAttribute('src');audio.load()
-      if(fileUrl)URL.revokeObjectURL(fileUrl)
     }
     track=loaded;lines=track.lines
     activeSheet=track.reviewed||track.draft
-    fileUrl=null;loop=pendingSeek=null
+    pendingSeek=null
+    mountPlayer()
   }
   songView()
+  if(resume)startPlay()
 }
 if('scrollRestoration' in history)history.scrollRestoration='manual'
 window.addEventListener('hashchange',render)
-window.addEventListener('resize',()=>{if(route==='song')update(pos(),true)})
+window.addEventListener('resize',()=>{if(route==='song')update(audio.currentTime,true)})
 render()

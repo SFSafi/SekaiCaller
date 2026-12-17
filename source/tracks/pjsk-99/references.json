@@ -1,0 +1,58 @@
+{
+  "songId": "pjsk-99",
+  "date": "2026-12-18",
+  "recording": "MORE MORE JUMP！ · アイドル新鋭隊/モア！ジャンプ！モア！。未取得本地全曲。",
+  "lyrics": "https://lrclib.net/api/get/19245982",
+  "draft": {
+    "usedExtra": true,
+    "summary": "按 5th 手记定位。手记给出两轮不同短答和末段抢拍风险，少数派三声与 O-ing 暂不收。 未核官方逐句教学。",
+    "sources": [
+      {
+        "id": "voice",
+        "url": "https://note.com/sunny__32_/n/nbdcb3b21d64f",
+        "locator": "5th 个人 Call 记录 · モア！ジャンプ！モア！ 小节",
+        "date": "2026-12-18",
+        "status": "lead",
+        "result": "手记给出两轮不同短答和末段抢拍风险，少数派三声与 O-ing 暂不收。 仅作候选定位，未验证现场声部。"
+      }
+    ]
+  },
+  "check": {
+    "usedExtra": true,
+    "summary": "L26–29 交替两轮，L30–33 变四行同句。L55–61 以第一种应答收尾，不补第八行。",
+    "sources": [
+      {
+        "id": "motion",
+        "url": "https://note.com/prsknjsjmrs/n/n2a5dcbf0bc0f",
+        "locator": "5th 振付与挥棒记录 · モア！ジャンプ！モア！ 小节",
+        "date": "2026-12-18",
+        "status": "lead",
+        "result": "两组词配不同方向属于模仿，不要求边喊边举。 个人模仿和自创动作不作统一指令。"
+      },
+      {
+        "id": "compare",
+        "url": "https://lrclib.net/api/get/20416344",
+        "locator": "对照 syncedLyrics 全部时间标签及分行",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "逐行相同，归为同一份时间资料。不能据此确认媒体起点或人声。"
+      },
+      {
+        "id": "jp-release",
+        "url": "https://music.apple.com/jp/album/%E3%83%A2%E3%82%A2-%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%97-%E3%83%A2%E3%82%A2-feat-%E8%8A%B1%E9%87%8C%E3%81%BF%E3%81%AE%E3%82%8A-%E6%A1%90%E8%B0%B7%E9%81%A5-%E6%A1%83%E4%BA%95%E6%84%9B%E8%8E%89-%E6%97%A5%E9%87%8E%E6%A3%AE%E9%9B%AB-%E5%88%9D%E9%9F%B3%E3%83%9F%E3%82%AF/1572829360?i=1572829364",
+        "locator": "アイドル新鋭隊/モア!ジャンプ!モア! (feat. 花里みのり, 桐谷遥, 桃井愛莉, 日野森雫 & 初音ミク) - Single · モア!ジャンプ!モア! (feat. 花里みのり, 桐谷遥, 桃井愛莉, 日野森雫 & 初音ミク)",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "日本发行目录 182.125 秒。只核署名与标称时长，不能证明音频起点。"
+      },
+      {
+        "id": "short",
+        "url": "local:pjsk-99-full",
+        "locator": "本地同名 MP3，文件名含 full",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "123.61 秒，长度不符，排除。"
+      }
+    ]
+  }
+}

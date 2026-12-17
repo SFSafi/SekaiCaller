@@ -1,0 +1,50 @@
+{
+  "songId": "pjsk-585",
+  "date": "2026-12-18",
+  "recording": "星乃一歌、花里みのり、小豆沢こはね、天馬司、宵崎奏、初音ミク · プロジェクトセカイ カラフルステージ! feat. 初音ミク テーマソング・アニバーサリーソングアルバム。未取得本地全曲。",
+  "lyrics": "https://lrclib.net/api/get/31229274",
+  "draft": {
+    "usedExtra": true,
+    "summary": "按 5th 手记定位。手记提到五数、两处括号应声和第二轮动词变化。 未核官方逐句教学。",
+    "sources": [
+      {
+        "id": "voice",
+        "url": "https://note.com/sunny__32_/n/nbdcb3b21d64f",
+        "locator": "5th 个人 Call 记录 · ペンタトニック 小节",
+        "date": "2026-12-18",
+        "status": "lead",
+        "result": "手记提到五数、两处括号应声和第二轮动词变化。 仅作候选定位，未验证现场声部。"
+      }
+    ]
+  },
+  "check": {
+    "usedExtra": true,
+    "summary": "L24–26、52–57 的每行有五个数词，不能据此判成 5/4。后六行间隔有变化，逐行重新进。",
+    "sources": [
+      {
+        "id": "motion",
+        "url": "https://note.com/prsknjsjmrs/n/n2a5dcbf0bc0f",
+        "locator": "5th 振付与挥棒记录 · ペンタトニック 小节",
+        "date": "2026-12-18",
+        "status": "lead",
+        "result": "画五边形是跟舞玩法，不与数词叠加。 个人模仿和自创动作不作统一指令。"
+      },
+      {
+        "id": "compare",
+        "url": "https://lrclib.net/api/get/34646494",
+        "locator": "对照 syncedLyrics 全部时间标签及分行",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "逐行相同，归为同一份时间资料。不能据此确认媒体起点或人声。"
+      },
+      {
+        "id": "jp-release",
+        "url": "https://music.apple.com/jp/album/%E3%83%9A%E3%83%B3%E3%82%BF%E3%83%88%E3%83%8B%E3%83%83%E3%82%AF/1856463780?i=1856463787",
+        "locator": "プロジェクトセカイ カラフルステージ! feat. 初音ミク テーマソング・アニバーサリーソングアルバム · ペンタトニック",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "日本发行目录 213.200 秒。只核署名与标称时长，不能证明音频起点。"
+      }
+    ]
+  }
+}
