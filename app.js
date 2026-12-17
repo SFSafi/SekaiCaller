@@ -661,77 +661,120 @@ render()
 // === Module: Hit Timeline (Self-contained) ===
 ;(()=>{
   const css=`
-  .miniDock{width:min(calc(100% - 2 * var(--pad)),var(--max));margin:0 auto;display:flex;align-items:center;gap:10px;padding:6px 0 2px;font-size:12px;color:var(--muted)}
-  .miniDock .miniName{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--ink)}
-  .miniTrack{position:relative;flex:1;height:18px;display:flex;align-items:center;cursor:pointer;touch-action:none}
-  .miniRail{position:relative;width:100%;height:5px;border-radius:5px;background:var(--line)}
-  .miniFill{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--teal);width:0%;pointer-events:none}
-  .miniHead{position:absolute;top:50%;width:10px;height:10px;border-radius:50%;background:var(--mint);border:2px solid var(--ink);transform:translate(-50%,-50%);left:0%;pointer-events:none;z-index:3}
-  .miniHits{position:absolute;inset:0;pointer-events:none}
-  .miniHit{position:absolute;top:50%;width:7px;height:7px;border-radius:50%;transform:translate(-50%,-50%);background:#595acb;z-index:2;transition:transform .08s}
-  .miniHit.clap{background:#d97706}
-  .miniHit.sing,.miniHit.reply,.miniHit.alert{background:#be346e;width:6px;height:6px;border-radius:2px}
-  .miniHit.wave{background:#0ea5a4}
-  .miniHit.on{transform:translate(-50%,-50%) scale(1.65);box-shadow:0 0 0 2px var(--page)}
-  body[data-page=song] .songView{padding-bottom:calc(var(--dock) + 28px)}
-  @media(max-width:820px){.miniDock .miniName{display:none}.miniDock{gap:8px;padding:4px 0 0}}`
+  .miniDock{width:min(calc(100% - 2 * var(--pad)),var(--max));margin:0 auto;padding:6px 0 2px}
+  .miniTrack{position:relative;width:100%;height:32px;border-radius:10px;background:var(--soft);border:1px solid var(--line);overflow:hidden;cursor:pointer;touch-action:none;user-select:none}
+  .miniPast{position:absolute;inset:0 auto 0 0;width:20%;background:linear-gradient(to right,transparent,rgba(19,196,175,.1));border-right:2.5px solid var(--teal);pointer-events:none;z-index:3}
+  .miniPast::before{content:"";position:absolute;top:0;right:-4.5px;width:7px;height:4px;border-radius:0 0 3px 3px;background:var(--teal)}
+  .miniTicks,.miniHits{position:absolute;inset:0;pointer-events:none}
+  .miniTick{position:absolute;top:0;bottom:0;width:1px;background:var(--line);opacity:.55}
+  .miniTick.sec::after{content:attr(data-s);position:absolute;bottom:1px;left:3px;font-size:10px;line-height:1;color:var(--muted);font-family:"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;opacity:.8}
+  .miniHit{position:absolute;top:67%;left:0;width:11px;height:11px;border-radius:50%;margin:-5.5px 0 0 -5.5px;background:#595acb;box-shadow:0 0 0 1.5px var(--page);z-index:2;will-change:transform}
+  .miniHit.clap{background:#f59e0b;width:12px;height:12px;margin:-6px 0 0 -6px}
+  .miniHit.jump{background:#8b5cf6;border-radius:2px}
+  .miniHit.wave{background:#0ea5a4;width:13px;height:7px;border-radius:4px;margin:-3.5px 0 0 -6.5px}
+  .miniHit.ppph{background:#f97316;border-radius:2px}
+  .miniHit.vocal{top:31%;background:#e11d74;width:10px;height:8px;border-radius:3px;margin:-4px 0 0 -5px}
+  .miniHit.past{opacity:.38}
+  .miniHit.on{box-shadow:0 0 0 2.5px var(--mint),0 0 8px var(--teal);z-index:4}
+  body[data-page=song] .songView{padding-bottom:calc(var(--dock) + 42px)}
+  @media(max-width:640px){
+    .miniDock{padding:5px 0 1px}
+    .miniTrack{height:34px;border-radius:9px}
+    .miniHit{width:12px;height:12px;margin:-6px 0 0 -6px}
+    .miniHit.clap{width:13px;height:13px;margin:-6.5px 0 0 -6.5px}
+    .miniHit.vocal{width:11px;height:9px;margin:-4.5px 0 0 -5.5px}
+  }`
   const style=document.createElement('style'); style.textContent=css; document.head.appendChild(style)
-  let sheet=null, secIdx=-1, secStart=0, secEnd=1, hitEls=[], dragging=false
-  const secRange=(i)=>{
-    const secs=activeSheet?.sections||[], dur=duration()||1
-    const s=i<=0?0:(secs[i]?.at??0)
-    const e=secs[i+1]?.at??dur
-    return [s,Math.max(s+.1,e)]
+  let sheet=null, pts=[], dragging=false, dragStartX=0, dragStartT=0, moved=false
+  const pool=[], tickPool=[]
+  const winSec=()=>window.innerWidth<=640?5:8
+  const pastRatio=0.2
+  const syncPts=()=>{
+    if(!activeSheet||activeSheet===sheet)return
+    sheet=activeSheet; pts=[]
+    for(const c of sheet.cues){
+      const vocal=['sing','reply','alert'].includes(c.kind)
+      for(const t of (c.hits?.length?c.hits:[c.at]))pts.push({t,kind:c.kind,vocal})
+    }
+    pts.sort((a,b)=>a.t-b.t)
   }
   const mount=()=>{
     const dock=$('.dock'); if(!dock||$('.miniDock',dock))return
     const bar=document.createElement('div')
     bar.className='miniDock'
-    bar.innerHTML='<span class="miniName" id="miniName"></span><time id="miniStart">00:00</time><div class="miniTrack" id="miniTrack"><div class="miniRail"><div class="miniFill" id="miniFill"></div><div class="miniHits" id="miniHits"></div><div class="miniHead" id="miniHead"></div></div></div><time id="miniEnd">00:00</time>'
+    bar.innerHTML='<div class="miniTrack" id="miniTrack"><div class="miniTicks" id="miniTicks"></div><div class="miniHits" id="miniHits"></div><div class="miniPast"></div></div>'
     dock.prepend(bar)
     const trackEl=$('#miniTrack',bar)
-    const seekFrom=(e)=>{
-      const r=trackEl.getBoundingClientRect()
-      const ratio=clamp((e.clientX-r.left)/Math.max(1,r.width),0,1)
-      seek(secStart+ratio*(secEnd-secStart))
+    pool.length=0; tickPool.length=0
+    trackEl.addEventListener('pointerdown',e=>{
+      dragging=true; moved=false; dragStartX=e.clientX; dragStartT=pendingSeek??audio.currentTime
+      trackEl.setPointerCapture(e.pointerId)
+    })
+    trackEl.addEventListener('pointermove',e=>{
+      if(!dragging)return
+      const dx=e.clientX-dragStartX
+      if(Math.abs(dx)>4)moved=true
+      if(!moved)return
+      const w=Math.max(1,trackEl.clientWidth)
+      seek(dragStartT-(dx/w)*winSec())
+    })
+    const endDrag=(e)=>{
+      if(!dragging)return
+      dragging=false
+      if(!moved&&e.type==='pointerup'){
+        const r=trackEl.getBoundingClientRect()
+        const ratio=(e.clientX-r.left)/Math.max(1,r.width)
+        const now=pendingSeek??audio.currentTime
+        seek(now+(ratio-pastRatio)*winSec())
+      }
     }
-    trackEl.addEventListener('pointerdown',e=>{dragging=true;trackEl.setPointerCapture(e.pointerId);seekFrom(e)})
-    trackEl.addEventListener('pointermove',e=>{if(dragging)seekFrom(e)})
-    const endDrag=()=>{dragging=false}
     trackEl.addEventListener('pointerup',endDrag)
     trackEl.addEventListener('pointercancel',endDrag)
-    secIdx=-1; sheet=null
   }
-  const rebuild=(i)=>{
-    const hitsBox=$('#miniHits'); if(!hitsBox||!activeSheet)return
-    secIdx=i; sheet=activeSheet
-    ;[secStart,secEnd]=secRange(i)
-    const span=secEnd-secStart
-    $('#miniName').textContent=sectionLabel(activeSheet.sections[i]||{name:''})
-    $('#miniStart').textContent=time(secStart)
-    $('#miniEnd').textContent=time(secEnd)
-    const pts=[]
-    for(const c of activeSheet.cues){
-      const arr=c.hits?.length?c.hits:[c.at]
-      for(const t of arr)if(t>=secStart-.02&&t<=secEnd+.02)pts.push({t,kind:c.kind})
-    }
-    hitsBox.innerHTML=pts.map(p=>`<i class="miniHit ${p.kind}" style="left:${clamp(100*(p.t-secStart)/span,0,100).toFixed(2)}%" data-t="${p.t}"></i>`).join('')
-    hitEls=$$('.miniHit',hitsBox).map(el=>({el,t:+el.dataset.t}))
+  const lowerBound=(arr,target)=>{
+    let lo=0, hi=arr.length
+    while(lo<hi){const m=(lo+hi)>>1; if(arr[m].t<target)lo=m+1; else hi=m}
+    return lo
   }
   const tick=()=>{
     if(route==='song'&&activeSheet){
-      mount()
-      const t=pendingSeek??audio.currentTime
-      const i=getIndex(activeSheet.sections,t)
-      if(sheet!==activeSheet||i!==secIdx)rebuild(i)
-      const pct=clamp(100*(t-secStart)/(secEnd-secStart),0,100)
-      const fill=$('#miniFill'), head=$('#miniHead'), hitsBox=$('#miniHits')
-      if(fill)fill.style.width=pct+'%'
-      if(head)head.style.left=pct+'%'
-      if(hitsBox)hitsBox.hidden=!showCalls
-      for(const h of hitEls){
-        const on=Math.abs(t-h.t)<=.12
-        if(h.el.classList.contains('on')!==on)h.el.classList.toggle('on',on)
+      mount(); syncPts()
+      const trackEl=$('#miniTrack'), hitsBox=$('#miniHits'), ticksBox=$('#miniTicks')
+      if(trackEl&&hitsBox&&ticksBox){
+        const w=trackEl.clientWidth||1, win=winSec(), past=win*pastRatio, ahead=win-past
+        const t=pendingSeek??audio.currentTime, t0=t-past, t1=t+ahead
+        const step=win<=5?1:2
+        let ti=0
+        for(let s=Math.ceil(t0/step)*step;s<=t1;s+=step){
+          if(s<0)continue
+          let el=tickPool[ti]
+          if(!el){el=document.createElement('i');el.className='miniTick sec';ticksBox.appendChild(el);tickPool.push(el)}
+          el.style.display=''
+          el.style.transform=`translate3d(${((s-t0)/win*w).toFixed(1)}px,0,0)`
+          const lbl=time(s)
+          if(el.dataset.s!==lbl)el.dataset.s=lbl
+          ti++
+        }
+        for(;ti<tickPool.length;ti++)tickPool[ti].style.display='none'
+        hitsBox.hidden=!showCalls
+        if(showCalls){
+          let hi=0, i=lowerBound(pts,t0-.15)
+          for(;i<pts.length&&pts[i].t<=t1+.15;i++){
+            const p=pts[i]
+            let el=pool[hi]
+            if(!el){el=document.createElement('i');hitsBox.appendChild(el);pool.push(el)}
+            const isPast=p.t<t-.08, isOn=Math.abs(p.t-t)<=.1
+            const cls='miniHit '+p.kind+(p.vocal?' vocal':'')+(isPast?' past':'')+(isOn?' on':'')
+            if(el.className!==cls)el.className=cls
+            const x=((p.t-t0)/win*w).toFixed(1)
+            const rot=(p.kind==='jump'||p.kind==='ppph')?' rotate(45deg)':''
+            const sc=isOn?' scale(1.42)':''
+            el.style.display=''
+            el.style.transform=`translate3d(${x}px,0,0)${rot}${sc}`
+            hi++
+          }
+          for(;hi<pool.length;hi++)pool[hi].style.display='none'
+        }
       }
     }
     requestAnimationFrame(tick)
