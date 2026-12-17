@@ -675,7 +675,7 @@ render()
     return s
   }
   const css=`
-  .miniDock{width:min(calc(100% - 2 * var(--pad)),var(--max));margin:0 auto;padding:6px 0 2px}
+  .miniDock{position:relative;z-index:1;isolation:isolate;width:min(calc(100% - 2 * var(--pad)),var(--max));margin:0 auto;padding:6px 0 2px}
   .miniTrack{position:relative;width:100%;height:32px;border-radius:10px;background:var(--soft);border:1px solid var(--line);overflow:hidden;cursor:pointer;touch-action:none;user-select:none}
   .miniPast{position:absolute;inset:0 auto 0 0;width:${(pastRatio*100).toFixed(1)}%;background:linear-gradient(to right,transparent,rgba(19,196,175,.1));border-right:2.5px solid var(--teal);pointer-events:none;z-index:3}
   .miniPast::before{content:"";position:absolute;top:0;right:-4.5px;width:7px;height:4px;border-radius:0 0 3px 3px;background:var(--teal)}
@@ -685,7 +685,11 @@ render()
   .miniHit{position:absolute;left:0;box-shadow:0 0 0 1.5px var(--page);z-index:2;will-change:transform}
   .miniHit.past{opacity:.38}
   .miniHit.on{box-shadow:0 0 0 2.5px var(--mint),0 0 8px var(--teal);z-index:4}
-  body[data-page=song] .songView{padding-bottom:calc(var(--dock) + 42px)}
+  .dock .player{position:relative;z-index:5}
+   .volumeBox{z-index:12}
+    #volumePanel{z-index:20}
+    body[data-page=song] .songView{height:calc(100dvh - var(--header) - var(--dock) - 40px - env(safe-area-inset-bottom))}
+    @media(max-width:820px),(max-height:525px){#volumePanel{bottom:calc(100% + 50px)}}
   @media(max-width:${bp}px){.miniDock{padding:5px 0 1px}.miniTrack{height:34px;border-radius:9px}}`
   const style=document.createElement('style'); style.textContent=css; document.head.appendChild(style)
   let sheet=null, pts=[], dragging=false, dragStartX=0, dragStartT=0, moved=false
