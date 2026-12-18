@@ -23,7 +23,7 @@ for(const [k,[a,b]] of Object.entries(site.teams)){
 }
 document.documentElement.lang=locale
 const readyFor=s=>available.includes(s.id)
-const songPath=(s,origin='')=>'#song'+(s.id===site.defaultTrack?'':'/'+s.id)+origin
+const songPath=(s,origin='')=>'#song/'+s.id+origin
 const ordinal=n=>n+([11,12,13].includes(n%100)?'th':['th','st','nd','rd'][n%10]||'th')
 const seriesName=k=>L[k]||site.series[k]
 const seriesId=s=>[s.series,s.edition,s.unit].filter(Boolean).join('-')
@@ -561,6 +561,10 @@ async function render(){
   }
   const bits=location.hash.slice(1).split('/')
   route=['song','live','guide'].includes(bits[0])?bits[0]:'catalog'
+  if(route==='song'&&bits[1]&&Object.hasOwn(site.legacySongIds||{},bits[1])){
+    bits[1]=site.legacySongIds[bits[1]]
+    history.replaceState(null,'','#'+bits.join('/'))
+  }
   // An old link to a withdrawn chart must not open a different song.
   if(route==='song'&&bits[1]&&!available.includes(bits[1])&&!shows.some(s=>s.id===bits[1])){
     route='catalog'

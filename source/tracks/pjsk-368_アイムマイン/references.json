@@ -1,0 +1,24 @@
+{
+  "songId": "pjsk-368",
+  "date": "2026-12-17",
+  "recording": "https://www.nicovideo.jp/watch/sm42848749",
+  "lyrics": "https://lrclib.net/api/get/15159989",
+  "draft": [],
+  "check": [
+    {
+      "id": "preview2",
+      "url": "https://i.ytimg.com/vi/iOFCa8N7eZY/hq2.jpg",
+      "note": "教学预览 2 确认「法則」的回应读音，未取得教学全片。"
+    },
+    {
+      "id": "listener",
+      "url": "https://note.com/rin_puppu/n/na84daf82b5de",
+      "note": "观众手记中末副歌的 V、W、A，仅作复听线索。"
+    },
+    {
+      "id": "offvocal",
+      "url": "https://halyosy.com/downloads",
+      "note": "作者伴奏约 03:19，用于核对末次 A 的收声。"
+    }
+  ]
+}

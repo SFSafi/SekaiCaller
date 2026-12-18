@@ -3,10 +3,11 @@ const {createServer}=await import('node:http')
 const {createReadStream,statSync}=await import('node:fs')
 const types={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',webp:'image/webp',svg:'image/svg+xml',m4a:'audio/mp4'}
 const port=Number(process.env.PORT||4173)
-const publicPath=/^\/(?:index\.html|(?:app|icons)\.js|site\.css|data\/[a-z0-9-]+\.js|assets\/(?:[a-z0-9_-]+\.m4a|mark\.svg|covers\/\d+\.webp))$/
+const publicPath=/^\/(?:index\.html|(?:app|icons)\.js|site\.css|data\/(?:catalog|pjsk-\d+)\.js|assets\/(?:mark\.svg|pjsk-\d+_[^/\\:%?#\x00-\x1f]+\.m4a|covers\/pjsk-\d+_[^/\\:%?#\x00-\x1f]+\.webp))$/
 createServer((req,res)=>{
   if(req.method!=='GET'&&req.method!=='HEAD')return res.writeHead(405).end()
-  let path=req.url.split('?')[0]
+  let path
+  try{path=decodeURIComponent(req.url.split('?')[0])}catch{return res.writeHead(400).end()}
   if(path==='/')path='/index.html'
   if(!publicPath.test(path))return res.writeHead(404).end()
   const file=new URL('..'+path,import.meta.url)

@@ -6,6 +6,9 @@ const assert=require('node:assert/strict')
 const {pathToFileURL}=require('node:url')
 const local=path=>pathToFileURL(require('node:path').resolve(path)).href
 const url=local('index.html')
+const {defaultTrack,tracks}=require('../source/site.json')
+const defaultAudio=tracks.find(t=>t.id===defaultTrack)
+const defaultLink='[href="#song/'+defaultTrack+'"]'
 const errors=[]
 ;(async()=>{
   const b=await chromium.launch({headless:true,executablePath:process.env.BROWSER_PATH||undefined,args:['--disable-background-networking','--disable-extensions','--no-first-run']})
@@ -34,7 +37,7 @@ const errors=[]
     assert.equal(await p.locator('#results .ready').count(),ready.length)
     assert.equal(await p.locator('#results .pending').count(),0)
     await click('#ready')
-    await click('#results .ready[href="#song"]')
+    await click('#results .ready'+defaultLink)
     await p.waitForFunction(()=>document.querySelector('audio').duration>232)
     await snap('desk')
     const data=await p.evaluate(()=>({
@@ -146,17 +149,17 @@ const errors=[]
     assert(await paused())
     await click('#keepPlaying')
     await p.goto(local('dist/index.html'))
-    await p.waitForSelector('#count');await click('nav [href="#song"]')
-    await p.waitForFunction(()=>Math.abs(document.querySelector('audio').duration-232.981)<.1)
-    assert.equal(await p.locator('audio').getAttribute('src'),'assets/im-mine.m4a')
+    await p.waitForSelector('#count');await click('nav '+defaultLink)
+    await p.waitForFunction(duration=>Math.abs(document.querySelector('audio').duration-duration)<.1,defaultAudio.duration)
+    assert.equal(await p.locator('audio').getAttribute('src'),'assets/'+defaultAudio.file)
     await click('#toggle');await p.waitForFunction(()=>document.querySelector('audio').currentTime>.1)
     await click('#toggle')
     assert(await p.locator('#fileHint').isHidden())
     await p.goto(local('offline/index.html'))
-    await p.waitForSelector('#count');await click('nav [href="#song"]')
+    await p.waitForSelector('#count');await click('nav '+defaultLink)
     await click('#toggle');await p.waitForFunction(()=>document.querySelector('audio').currentTime>.1)
     console.log('Passed catalog landing, deployed audio & offline playback')
-    for(const id of ready.filter(id=>id!=='im-mine')){
+    for(const id of ready.filter(id=>id!==defaultTrack)){
       await goto('song/'+id)
       await p.waitForFunction(id=>{
         const audio=document.querySelector('audio'),track=window.PJSK_TRACKS[id]
@@ -190,7 +193,7 @@ const errors=[]
     await p.waitForSelector('.origin[href="#live/cl5-tokyo-night/1"]')
     await click('.origin')
     await p.waitForSelector('#track-1.focused')
-    const pages=['song',...ready.filter(id=>id!=='im-mine').map(id=>'song/'+id),'catalog','live','live/cl4-tokyo-day','guide']
+    const pages=[...ready.map(id=>'song/'+id),'catalog','live','live/cl4-tokyo-day','guide']
     for(const locale of ['zh-CN','en']){
       await goto('catalog')
       if(locale==='zh-CN')await click('[data-view=grid]')
@@ -218,8 +221,8 @@ const errors=[]
           if(diff>1||overlaps||bad.length||text)errors.push([locale,width,path,diff,bad.slice(0,2),overlaps,text])
           if(x)assert.deepEqual(h,x,'Header at '+width+' '+path)
           x=h
-          if(locale==='en'&&width===375&&['song','catalog'].includes(path))await snap('en'+path)
-          if(book&&locale==='zh-CN'&&width===1440)await snap(path.split('/')[1]||'im-mine')
+          if(locale==='en'&&width===375&&['song/'+defaultTrack,'catalog'].includes(path))await snap(book?'ensong':'encatalog')
+          if(book&&locale==='zh-CN'&&width===1440)await snap(path.split('/')[1])
           if(path==='catalog')assert(await p.locator('.tile').count())
         }
       }

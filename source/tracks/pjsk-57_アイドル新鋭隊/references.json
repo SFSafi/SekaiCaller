@@ -1,0 +1,35 @@
+{
+  "songId": "pjsk-57",
+  "date": "2026-12-18",
+  "recording": "https://music.163.com/song?id=1854236014",
+  "lyrics": "https://lrclib.net/api/get/24170478",
+  "draft": [
+    {
+      "id": "release",
+      "url": "https://bushiroad-music.com/musics/brmm-10403/",
+      "note": "BRMM-10403 第 1 轨，核对五人演唱版。"
+    },
+    {
+      "id": "author",
+      "url": "https://mitchie-m.com/blog/hatsune-miku/sekali-2022/",
+      "note": "作者回顾 1st，确认有意加入 Call，未指定逐拍动作。"
+    }
+  ],
+  "check": [
+    {
+      "id": "fan",
+      "url": "https://w.atwiki.jp/purosekalivechant/pages/64.html",
+      "note": "民间谱，核对两轮介绍、六连和末段换词。"
+    },
+    {
+      "id": "third",
+      "url": "https://note.com/chicca__mm/n/n0308cd383c2a",
+      "note": "3rd 昼场第 7 曲，核对点名顺序。"
+    },
+    {
+      "id": "signal",
+      "url": "assets/pjsk-57_アイドル新鋭隊.m4a",
+      "note": "最终录音 43.6 秒及 114.5 秒附近，核对姓名起音和收声。"
+    }
+  ]
+}

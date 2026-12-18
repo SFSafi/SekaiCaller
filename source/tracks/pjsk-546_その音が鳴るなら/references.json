@@ -1,0 +1,40 @@
+{
+  "songId": "pjsk-546",
+  "date": "2026-12-18",
+  "recording": "https://music.163.com/song?id=2737494292",
+  "lyrics": "https://lrclib.net/api/get/34281132",
+  "draft": [
+    {
+      "id": "release",
+      "url": "https://bushiroad-music.com/musics/brmm-10948/",
+      "note": "BRMM-10948 第 1 轨，核对 Leo/need 与巡音ルカ版本。"
+    },
+    {
+      "id": "sunny",
+      "url": "https://note.com/sunny__32_/n/nbdcb3b21d64f",
+      "note": "5th 观众手记，定位两处拍手及副歌跟唱。"
+    }
+  ],
+  "check": [
+    {
+      "id": "pattern",
+      "url": "https://note.com/connecting_st4r/n/ne6a4170a6a34",
+      "note": "5th 夜场开场曲手记，核对每组拍手的疏密。"
+    },
+    {
+      "id": "second",
+      "url": "https://note.com/yuken_39/n/nb3f477b7ab88",
+      "note": "独奏与第二段开头，核对同步起声。"
+    },
+    {
+      "id": "stage",
+      "url": "https://note.com/okonik1005/n/n0255bf5a8158",
+      "note": "开场曲的吉他提示，区分角色领声与观众回应。"
+    },
+    {
+      "id": "signal",
+      "url": "assets/pjsk-546_その音が鳴るなら.m4a",
+      "note": "最终录音 35、60 秒附近的拍手及 139、148 秒附近的跟唱收尾。"
+    }
+  ]
+}
