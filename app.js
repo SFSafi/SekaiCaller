@@ -597,6 +597,183 @@ if('scrollRestoration' in history)history.scrollRestoration='manual'
 window.addEventListener('hashchange',render)
 window.addEventListener('resize',()=>{if(route==='song')update(audio.currentTime,true)})
 render()
+// === Module: Cue SFX (Self-contained) ===
+;(()=>{
+  const cfg=window.PJSK_CATALOG?.cueSfx
+  if(!cfg)return
+  const T=(locale||'').startsWith('zh')
+    ?{sfx:'动作音效',off:'关闭',hands:'仅手部动作',all:'全部动作',vol:'音效音量',lead:'音效提前量',test:'试听',less:'减少',more:'增加'}
+    :{sfx:'Cue SFX',off:'Off',hands:'Hands only',all:'All cues',vol:'SFX volume',lead:'SFX lead',test:'Test',less:'Decrease',more:'Increase'}
+  const def=cfg.defaults||{}
+  const [minOff,maxOff]=Array.isArray(cfg.offsetRangeMs)?cfg.offsetRangeMs:[-200,500]
+  const offStep=Number(cfg.offsetStepMs??25)
+  const lookahead=Number(cfg.lookaheadSec??.08)
+  const vocalSet=new Set(cfg.vocalKinds||['reply','sing','alert'])
+  const defMode=['off','hands','all'].includes(def.mode)?def.mode:'all'
+  const defVol=clamp(Number(def.volume??.9),0,1)
+  const defOff=clamp(Number(def.offsetMs??0),minOff,maxOff)
+  let mode=['off','hands','all'].includes(loadPref('sfxMode',defMode))?loadPref('sfxMode',defMode):defMode
+  let vol=Number(loadPref('sfxVolume',String(defVol))); if(!Number.isFinite(vol))vol=defVol; vol=clamp(vol,0,1)
+  let sfxOffset=Number(loadPref('sfxOffset',String(defOff))); if(!Number.isFinite(sfxOffset))sfxOffset=defOff; sfxOffset=clamp(sfxOffset,minOff,maxOff)
+  let ctx=null, out=null, noise=null, events=[], idx=0, sheet=null, lastT=-1, sfxRaf=0, running=false
+  const active=new Set()
+  const css=`
+  .mini #sfxBtn{display:none}
+  #sfxBtn.off{opacity:.48}
+  .sfxPanel{display:grid;gap:14px}
+  .sfxRow{display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:36px}
+  .sfxRow>span{font-size:14px;color:var(--ink);font-weight:500;white-space:nowrap}
+  .sfxCtrl{display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end;min-width:0}
+  .sfxCtrl select{height:34px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--ink);font:inherit;font-size:13px}
+  .sfxCtrl input[type=range]{flex:1;max-width:170px;accent-color:var(--teal);cursor:pointer}
+  .sfxOut{font-size:13px;color:var(--muted);min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+  .sfxStep,.sfxTest{height:32px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+  .sfxStep{min-width:34px;font-weight:600}
+  .sfxStep:hover,.sfxTest:hover{border-color:var(--teal);color:var(--teal)}`
+  const style=document.createElement('style'); style.textContent=css; document.head.appendChild(style)
+  const syncBtn=()=>{
+    const b=$('#sfxBtn')
+    if(b)b.classList.toggle('off',mode==='off'||vol<=0)
+  }
+  const mountBtn=()=>{
+    const extras=$('.dock .extras'), volBox=$('.dock .volumeBox')
+    if(!extras||$('#sfxBtn',extras))return
+    const b=document.createElement('button')
+    b.id='sfxBtn'; b.type='button'; b.className='icon'
+    b.dataset.do='sfxSettings'; b.title=T.sfx; b.setAttribute('aria-label',T.sfx)
+    b.innerHTML=icon('waves',18)
+    if(volBox)extras.insertBefore(b,volBox); else extras.appendChild(b)
+    syncBtn()
+  }
+  if(dock)new MutationObserver(mountBtn).observe(dock,{childList:true})
+  mountBtn()
+  const ensure=()=>{
+    const AC=window.AudioContext||window.webkitAudioContext
+    if(!AC)return null
+    if(!ctx){
+      try{ctx=new AC({latencyHint:'interactive'})}catch{ctx=new AC()}
+      const comp=ctx.createDynamicsCompressor(), cc=cfg.compressor||{}
+      comp.threshold.value=cc.threshold??-10; comp.knee.value=cc.knee??12; comp.ratio.value=cc.ratio??6
+      comp.attack.value=cc.attack??.002; comp.release.value=cc.release??.08
+      comp.connect(ctx.destination); out=comp
+      const len=Math.floor(ctx.sampleRate*.14)
+      noise=ctx.createBuffer(1,len,ctx.sampleRate)
+      const ch=noise.getChannelData(0)
+      for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.6)
+    }
+    if(ctx.state==='suspended')ctx.resume().catch(()=>{})
+    return ctx
+  }
+  const getLead=c=>{
+    const autoLat=(Number.isFinite(c?.outputLatency)?c.outputLatency:0)+(Number.isFinite(c?.baseLatency)?c.baseLatency:0)
+    return autoLat+sfxOffset/1000
+  }
+  const unlock=()=>{
+    const c=ensure(); if(!c)return
+    try{const b=c.createBuffer(1,1,c.sampleRate),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch{}
+    if(c.state==='suspended')c.resume().catch(()=>{})
+  }
+  for(const ev of ['pointerdown','touchstart','mousedown','keydown'])document.addEventListener(ev,unlock,{capture:true,passive:true})
+  const trackNode=n=>{active.add(n);n.onended=()=>active.delete(n)}
+  const stop=()=>{for(const n of active){try{n.stop()}catch{}} active.clear()}
+  const tone=(c,t,f1,f2,d,g,tp='triangle')=>{
+    const o=c.createOscillator(), gn=c.createGain()
+    o.type=tp; o.frequency.setValueAtTime(f1,t)
+    if(f2!==f1)o.frequency.exponentialRampToValueAtTime(f2,t+d)
+    gn.gain.setValueAtTime(1e-4,t); gn.gain.linearRampToValueAtTime(g,t+.003); gn.gain.exponentialRampToValueAtTime(1e-4,t+d)
+    o.connect(gn); gn.connect(out); trackNode(o); o.start(t); o.stop(t+d+.015)
+  }
+  const hitNoise=(c,t,f,q,d,g)=>{
+    const n=c.createBufferSource(), flt=c.createBiquadFilter(), gn=c.createGain()
+    n.buffer=noise; flt.type='bandpass'; flt.frequency.setValueAtTime(f,t); flt.Q.setValueAtTime(q,t)
+    gn.gain.setValueAtTime(1e-4,t); gn.gain.linearRampToValueAtTime(g,t+.002); gn.gain.exponentialRampToValueAtTime(1e-4,t+d)
+    n.connect(flt); flt.connect(gn); gn.connect(out); trackNode(n); n.start(t); n.stop(t+d+.015)
+  }
+  const play=(k,when)=>{
+    const c=ensure(); if(!c||vol<=0)return
+    const baseT=Math.max(c.currentTime,when??c.currentTime)
+    const layers=cfg.voices?.[k]||cfg.defaultVoice||[]
+    for(const l of layers){
+      const t=baseT+(l.delay||0), g=vol*(l.gain??.7)
+      if(l.type==='noise')hitNoise(c,t,l.freq??1600,l.q??1,l.dur??.07,g)
+      else tone(c,t,l.f1??988,l.f2??l.f1??988,l.dur??.08,g,l.wave||'triangle')
+    }
+  }
+  const syncSheet=()=>{
+    if(!activeSheet||activeSheet===sheet)return
+    sheet=activeSheet; events=[]
+    for(const c of sheet.cues){
+      const v=vocalSet.has(c.kind)
+      for(const t of (c.hits?.length?c.hits:[c.at]))events.push({t,kind:c.kind,vocal:v})
+    }
+    events.sort((a,b)=>a.t-b.t); reset(audio.currentTime)
+  }
+  const reset=(t=audio.currentTime)=>{
+    stop(); let lo=0, hi=events.length, target=t+Math.max(0,getLead(ctx))-.015
+    while(lo<hi){const m=(lo+hi)>>1; if(events[m].t<target)lo=m+1; else hi=m}
+    idx=lo; lastT=t
+  }
+  const loop=()=>{
+    if(route!=='song'||audio.paused){running=false;stop();return}
+    running=true
+    syncSheet()
+    const callsVisible=typeof showCalls==='undefined'||showCalls
+    if(mode==='off'||vol<=0||!callsVisible){stop()}
+    else if(!seeking&&!audio.seeking&&events.length){
+      const c=ensure(), now=audio.currentTime, rate=audio.playbackRate||1
+      if(c&&c.state==='running'){
+        if(lastT>=0&&Math.abs(now-lastT)>.15)reset(now)
+        lastT=now
+        const lead=getLead(c), eff=now+lead, ahead=lookahead*rate
+        while(idx<events.length&&events[idx].t<eff-.05)idx++
+        while(idx<events.length&&events[idx].t<=eff+ahead){
+          const ev=events[idx++]
+          if(mode==='all'||!ev.vocal)play(ev.kind,c.currentTime+Math.max(0,(ev.t-eff)/rate))
+        }
+      }
+    }
+    sfxRaf=requestAnimationFrame(loop)
+  }
+  const startLoop=()=>{
+    if(route!=='song'||audio.paused)return
+    if(mode!=='off')ensure()
+    syncSheet(); reset(audio.currentTime)
+    cancelAnimationFrame(sfxRaf); running=true; loop()
+  }
+  audio.addEventListener('play',startLoop)
+  audio.addEventListener('pause',()=>{running=false;cancelAnimationFrame(sfxRaf);stop()})
+  audio.addEventListener('seeked',()=>reset(audio.currentTime))
+  audio.addEventListener('ratechange',()=>reset(audio.currentTime))
+  new MutationObserver(()=>{
+    mountBtn()
+    if(route==='song'&&!audio.paused&&!running)startLoop()
+  }).observe(document.body,{attributes:true,attributeFilter:['data-page']})
+  const bumpLead=d=>{
+    sfxOffset=clamp(sfxOffset+d,minOff,maxOff); pref('sfxOffset',sfxOffset)
+    if($('#sfxLeadVal'))$('#sfxLeadVal').textContent=(sfxOffset>0?'+':'')+sfxOffset+' ms'
+    reset(audio.currentTime)
+  }
+  actions.sfxSettings=()=>{
+    popup(T.sfx,`<div class="sfxPanel">
+      <div class="sfxRow"><span>${T.sfx}</span><div class="sfxCtrl"><select id="sfxMode" aria-label="${T.sfx}">${opt('off',T.off,mode)}${opt('hands',T.hands,mode)}${opt('all',T.all,mode)}</select><button type="button" class="sfxTest" data-do="testSfx">${T.test}</button></div></div>
+      <div class="sfxRow"><span>${T.vol}</span><div class="sfxCtrl"><input type="range" id="sfxVolume" min="0" max="100" step="1" value="${Math.round(vol*100)}" aria-label="${T.vol}"><output class="sfxOut" id="sfxLevel">${Math.round(vol*100)}%</output></div></div>
+      <div class="sfxRow"><span>${T.lead}</span><div class="sfxCtrl"><button type="button" class="sfxStep" data-do="sfxLess" aria-label="${T.less}">−</button><output class="sfxOut" id="sfxLeadVal">${(sfxOffset>0?'+':'')+sfxOffset} ms</output><button type="button" class="sfxStep" data-do="sfxMore" aria-label="${T.more}">+</button></div></div>
+    </div>`)
+    $('#sfxMode').onchange=e=>{mode=e.target.value;pref('sfxMode',mode);syncBtn();if(mode==='off')stop();else{unlock();reset(audio.currentTime)}}
+    $('#sfxVolume').oninput=e=>{vol=+e.target.value/100;pref('sfxVolume',vol);$('#sfxLevel').textContent=Math.round(vol*100)+'%';syncBtn()}
+  }
+  actions.sfxLess=()=>bumpLead(-offStep)
+  actions.sfxMore=()=>bumpLead(offStep)
+  actions.testSfx=async()=>{
+    if(vol<=0){vol=defVol;pref('sfxVolume',vol);if($('#sfxVolume'))$('#sfxVolume').value=Math.round(vol*100);if($('#sfxLevel'))$('#sfxLevel').textContent=Math.round(vol*100)+'%';syncBtn()}
+    const c=ensure(); if(!c)return
+    if(c.state==='suspended')try{await c.resume()}catch{}
+    const seq=cfg.testSequence||[{kind:'clap',delay:.02},{kind:'hit',delay:.22},{kind:'jump',delay:.42}]
+    for(const item of seq)play(item.kind,c.currentTime+(item.delay||0))
+  }
+})()
+// === End Module: Cue SFX ===
+
 // === Module: Hit Timeline (Self-contained) ===
 ;(()=>{
   const cfg=window.PJSK_CATALOG?.hitTimeline
@@ -614,7 +791,8 @@ render()
     return s
   }
   const css=`
-  .miniDock{width:min(calc(100% - 2 * var(--pad)),var(--max));margin:0 auto;padding:6px 0 2px}
+  .dock.mini .miniDock{display:none}
+  .miniDock{position:relative;z-index:1;isolation:isolate;width:min(calc(100% - 2 * var(--pad)),var(--max));margin:0 auto;padding:6px 0 2px}
   .miniTrack{position:relative;width:100%;height:32px;border-radius:10px;background:var(--soft);border:1px solid var(--line);overflow:hidden;cursor:pointer;touch-action:none;user-select:none}
   .miniPast{position:absolute;inset:0 auto 0 0;width:${(pastRatio*100).toFixed(1)}%;background:linear-gradient(to right,transparent,rgba(19,196,175,.1));border-right:2.5px solid var(--teal);pointer-events:none;z-index:3}
   .miniPast::before{content:"";position:absolute;top:0;right:-4.5px;width:7px;height:4px;border-radius:0 0 3px 3px;background:var(--teal)}
@@ -624,7 +802,12 @@ render()
   .miniHit{position:absolute;left:0;box-shadow:0 0 0 1.5px var(--page);z-index:2;will-change:transform}
   .miniHit.past{opacity:.38}
   .miniHit.on{box-shadow:0 0 0 2.5px var(--mint),0 0 8px var(--teal);z-index:4}
-  body[data-page=song] .songView{padding-bottom:calc(var(--dock) + 42px)}
+  .dock .player{position:relative;z-index:5}
+  .volumeBox{z-index:12}
+  #volumePanel{z-index:20}
+  body[data-page=song] .songView{height:calc(100dvh - var(--header) - var(--dock) - 40px - env(safe-area-inset-bottom))}
+  body[data-page=song] #toast{bottom:calc(var(--dock) + 56px)}
+  @media(max-width:820px),(max-height:525px){.dock:not(.mini) #volumePanel{bottom:calc(100% + 50px)}}
   @media(max-width:${bp}px){.miniDock{padding:5px 0 1px}.miniTrack{height:34px;border-radius:9px}}`
   const style=document.createElement('style'); style.textContent=css; document.head.appendChild(style)
   let sheet=null, pts=[], dragging=false, dragStartX=0, dragStartT=0, moved=false
@@ -639,11 +822,11 @@ render()
     pts.sort((a,b)=>a.t-b.t)
   }
   const mount=()=>{
-    const dock=$('.dock'); if(!dock||$('.miniDock',dock))return
+    const dockEl=$('.dock'); if(!dockEl||$('.miniDock',dockEl))return
     const bar=document.createElement('div')
     bar.className='miniDock'
     bar.innerHTML='<div class="miniTrack" id="miniTrack"><div class="miniTicks" id="miniTicks"></div><div class="miniHits" id="miniHits"></div><div class="miniPast"></div></div>'
-    dock.prepend(bar)
+    dockEl.prepend(bar)
     const trackEl=$('#miniTrack',bar)
     pool.length=0; tickPool.length=0
     trackEl.addEventListener('pointerdown',e=>{
@@ -703,8 +886,9 @@ render()
           ti++
         }
         for(;ti<tickPool.length;ti++)tickPool[ti].style.display='none'
-        hitsBox.hidden=!showCalls
-        if(showCalls){
+        const callsVisible=typeof showCalls==='undefined'||showCalls
+        hitsBox.hidden=!callsVisible
+        if(callsVisible){
           let hi=0, i=lowerBound(pts,t0-.15)
           for(;i<pts.length&&pts[i].t<=t1+.15;i++){
             const p=pts[i]

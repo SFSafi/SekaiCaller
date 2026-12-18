@@ -113,7 +113,8 @@ for(const f of publicFiles)fs.copyFileSync(file(f),file(out+f))
 for(const prefix of ['',out]){
   fs.mkdirSync(file(prefix+'data/'),{recursive:true})
   const hitTimeline=fs.existsSync(file('source/hit-timeline.json'))?json('hit-timeline'):null
-    const catalogData={...catalog,site,dictionaries,available:tracks.map(t=>t.id),...(hitTimeline?{hitTimeline}:{}) }
+    const cueSfx=fs.existsSync(file('source/cue-sfx.json'))?json('cue-sfx'):null
+    const catalogData={...catalog,site,dictionaries,available:tracks.map(t=>t.id),...(hitTimeline?{hitTimeline}:{}),...(cueSfx?{cueSfx}:{})};
   fs.writeFileSync(file(prefix+'data/catalog.js'),bundle('PJSK_CATALOG',catalogData))
   for(const t of tracks){
     const local='assets/'+t.file

@@ -1,0 +1,57 @@
+{
+  "defaults": {
+    "mode": "all",
+    "volume": 0.9,
+    "offsetMs": 0
+  },
+  "offsetRangeMs": [-200, 500],
+  "offsetStepMs": 25,
+  "lookaheadSec": 0.08,
+  "vocalKinds": ["reply", "sing", "alert"],
+  "compressor": {
+    "threshold": -10,
+    "knee": 12,
+    "ratio": 6,
+    "attack": 0.002,
+    "release": 0.08
+  },
+  "testSequence": [
+    { "kind": "clap", "delay": 0.02 },
+    { "kind": "hit", "delay": 0.22 },
+    { "kind": "jump", "delay": 0.42 }
+  ],
+  "defaultVoice": [
+    { "type": "tone", "wave": "triangle", "f1": 988, "f2": 988, "dur": 0.08, "gain": 0.68 }
+  ],
+  "voices": {
+    "clap": [
+      { "type": "noise", "freq": 1600, "q": 0.8, "dur": 0.075, "gain": 1.4 },
+      { "type": "noise", "delay": 0.012, "freq": 2400, "q": 1.0, "dur": 0.065, "gain": 1.1 },
+      { "type": "tone", "wave": "triangle", "f1": 1100, "f2": 420, "dur": 0.03, "gain": 0.5 }
+    ],
+    "hit": [
+      { "type": "tone", "wave": "triangle", "f1": 1250, "f2": 480, "dur": 0.07, "gain": 0.95 },
+      { "type": "tone", "wave": "square", "f1": 2500, "f2": 900, "dur": 0.025, "gain": 0.45 }
+    ],
+    "jump": [
+      { "type": "tone", "wave": "triangle", "f1": 880, "f2": 1560, "dur": 0.095, "gain": 0.9 },
+      { "type": "tone", "delay": 0.02, "wave": "sine", "f1": 1760, "f2": 2200, "dur": 0.05, "gain": 0.4 }
+    ],
+    "wave": [
+      { "type": "tone", "wave": "triangle", "f1": 680, "f2": 520, "dur": 0.085, "gain": 0.65 }
+    ],
+    "ppph": [
+      { "type": "tone", "wave": "triangle", "f1": 1100, "f2": 1650, "dur": 0.085, "gain": 0.95 }
+    ],
+    "alert": [
+      { "type": "tone", "wave": "triangle", "f1": 1046, "f2": 1046, "dur": 0.055, "gain": 0.85 },
+      { "type": "tone", "delay": 0.06, "wave": "triangle", "f1": 1568, "f2": 1568, "dur": 0.075, "gain": 0.85 }
+    ],
+    "reply": [
+      { "type": "tone", "wave": "triangle", "f1": 1318, "f2": 1318, "dur": 0.085, "gain": 0.78 }
+    ],
+    "sing": [
+      { "type": "tone", "wave": "triangle", "f1": 988, "f2": 988, "dur": 0.08, "gain": 0.68 }
+    ]
+  }
+}
