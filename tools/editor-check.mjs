@@ -50,6 +50,7 @@ test('手工保存沿用冻结锚点和原引用，新增事件可编译，冲�
   })
   const draftSha256 = createHash('sha256').update(raw).digest('hex')
   const reviewFile = write(dir + 'review.json', {
+    sections: [{ at: 0, name: '序唱' }, { at: 4, name: '主歌 A1' }],
     draftSha256, changes: [{ at: 1, kind: 'wave', hits: [1, 2.1], basis: '原复核依据', refs: ['known'] }],
   })
 
@@ -61,6 +62,7 @@ test('手工保存沿用冻结锚点和原引用，新增事件可编译，冲�
   await once(server, 'listening')
   const url = 'http://127.0.0.1:' + server.address().port + '/__editor/tracks/' + track.id
   const initial = await (await fetch(url)).json()
+  assert.deepEqual(initial.sections.map(s => s.name), ['序唱', '主歌 A1'])
   const moved = { id: initial.rows[0].id, cue: { ...initial.rows[0].cue, at: 1.01, end: 3.01, hits: [1.01, 2.11] } }
   const addition = { id: 'added:' + randomUUID(), cue: { kind: 'reply', label: 'ハイ', line: 0, at: 2.11, end: 2.4 } }
   const put = (revision, rows) => fetch(url, {
@@ -79,7 +81,10 @@ test('手工保存沿用冻结锚点和原引用，新增事件可编译，冲�
   assert.equal(review.changes[0].at, 1)
   assert.match(review.changes[0].basis, /原复核依据\n手工调谱：对准鼓声/)
   assert.equal(review.changes[1].remove, true)
-  assert.deepEqual(compileTrack(track, 'pjsk-1_Fixture', calls, root).reviewed.cues, [moved.cue, addition.cue])
+  const compiled = compileTrack(track, 'pjsk-1_Fixture', calls, root)
+  assert.deepEqual(compiled.draft.sections, [{ at: 0, name: '起段' }])
+  assert.deepEqual(compiled.reviewed.sections, initial.sections)
+  assert.deepEqual(compiled.reviewed.cues, [moved.cue, addition.cue])
   assert.equal((await put(initial.revision, initial.rows)).status, 409)
   const overlap = { id: 'added:' + randomUUID(), cue: { kind: 'wave', line: 0, label: '雨刷', at: 2, end: 3, hits: [2] } }
   const invalid = await put(revision, [moved, addition, overlap])

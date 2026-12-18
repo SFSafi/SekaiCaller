@@ -79,6 +79,6 @@ export function compileTrack(track, stem, calls, root) {
     assert(!first, first && id + ' ' + (cues[first.index]?.at ?? '') + '：' + first.message)
     return { sections: sections.map(({ at, name }) => ({ at, name })), cues: cues.map(publicCue) }
   }
-  const hasReview = review.changes.length > 0 || (review.additions?.length ?? 0) > 0
-  return { duration, lines, draft: sheet(draft), reviewed: hasReview ? sheet({ sections: draft.sections, cues: rows.map(r => r.cue) }) : undefined }
+  const hasReview = review.sections != null || review.changes.length > 0 || (review.additions?.length ?? 0) > 0
+  return { duration, lines, draft: sheet(draft), reviewed: hasReview ? sheet({ sections: review.sections ?? draft.sections, cues: rows.map(r => r.cue) }) : undefined }
 }

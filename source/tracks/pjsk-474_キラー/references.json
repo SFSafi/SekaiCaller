@@ -1,0 +1,20 @@
+{
+  "songId": "pjsk-474",
+  "date": "2026-12-18",
+  "recording": "https://music.163.com/song?id=2688770565",
+  "lyrics": "https://lrclib.net/api/get/26790230",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/sunny__32_/n/nbdcb3b21d64f",
+      "note": "5th 个人手记，用于区分同曲的接声和个人玩法。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-474_キラー.m4a",
+      "note": "按两次同型拍掌采样对齐 13.460 和 72.236 秒，鼓组重入改用挥棒。三段器乐里跳为练习建议，尾奏提前收喊。"
+    }
+  ]
+}

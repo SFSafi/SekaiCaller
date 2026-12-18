@@ -16,10 +16,12 @@ const lyrics = ref<HTMLElement>(),
   follow = ref(true)
 const label = (i: number) => L.sections[sheet.sections[i].name] || sheet.sections[i].name
 const vocal = (c: Cue) => vocalKinds.includes(c.kind)
+const counted = (c: Cue) => c.kind === 'clap' || c.kind === 'ppph'
 function cueName(c: Cue) {
   if (vocal(c)) return c.label
-  if (c.kind === 'special' || c.kind === 'choreo') return c.label
-  return calls[c.kind][0] + (c.label.match(/ ×\d+$/)?.[0] || '')
+  if (c.kind === 'special' || c.kind === 'choreo') return L['move.' + c.label] || c.label
+  const times = counted(c) && c.label.match(/ ×\d+$/)
+  return calls[c.kind][0] + (times ? times[0] : '')
 }
 function highlight(text: string, sing?: Cue) {
   const part = sing?.label.replace(/[!！]$/, '').replace(/ ×\d+$/, '')
@@ -80,7 +82,7 @@ const hand = computed(() => {
   if (playing.value || t > 0) return runs.value.find((c) => !vocal(c) && t >= c.at - 0.45 && t < c.end)
 })
 const count = computed(() => {
-  if (!hand.value?.label.match(/ ×\d+$/)) return ''
+  if (!hand.value || !counted(hand.value) || !hand.value.label.match(/ ×\d+$/)) return ''
   const steps = hand.value.hits ?? []
   const size = hand.value.kind === 'ppph' ? 4 : 1
   const done = steps.filter((h) => h <= position.value).length
@@ -191,7 +193,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', align))
         </button>
         <div id="beat" aria-hidden="true">
           <template v-if="hand"
-            ><Icon :name="hand.kind" :size="16" /> {{ calls[hand.kind][0] }}
+            ><Icon :name="hand.kind" :size="16" /> {{ hand.kind === 'special' ? cueName(hand) : calls[hand.kind][0] }}
             <b v-if="count">{{ count }}</b></template
           >
         </div>

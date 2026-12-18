@@ -1,0 +1,25 @@
+{
+  "songId": "pjsk-619",
+  "date": "2026-12-18",
+  "recording": "https://music.163.com/song?id=29827551",
+  "lyrics": "https://lrclib.net/api/get/1405547",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/sunny__32_/n/nbdcb3b21d64f",
+      "note": "5th 个人手记，用于区分同曲的接声和个人玩法。"
+    },
+    {
+      "id": "text",
+      "url": "https://music.163.com/song?id=29827551",
+      "note": "同录音日文分行，结合六人版同步词核对标题重复与桥段。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-619_Connecting.m4a",
+      "note": "六人版按 91 BPM 复核，序唱和清唱用抬棒，标题词的起声与乐队正拍分开。桥段末四句与弱副歌分别用两小节和一小节起势。"
+    }
+  ]
+}

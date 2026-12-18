@@ -1,0 +1,20 @@
+{
+  "songId": "pjsk-585",
+  "date": "2026-12-18",
+  "recording": "https://music.163.com/song?id=3322773171",
+  "lyrics": "https://lrclib.net/api/get/31229274",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/sunny__32_/n/nbdcb3b21d64f",
+      "note": "5th 个人手记，用于区分同曲的接声和个人玩法。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-585_ペンタトニック.m4a",
+      "note": "核对序唱换声、前奏后半和间奏鼓组，预副歌撤去伴唱。九组数词的快挥、句尾抬棒及器乐里跳均为练习编排。"
+    }
+  ]
+}

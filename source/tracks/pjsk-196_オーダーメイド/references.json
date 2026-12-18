@@ -1,0 +1,20 @@
+{
+  "songId": "pjsk-196",
+  "date": "2026-12-18",
+  "recording": "https://music.163.com/song?id=2057797338",
+  "lyrics": "https://lrclib.net/api/get/16759735",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/sunny__32_/n/nbdcb3b21d64f",
+      "note": "5th 个人手记，用于区分同曲的接声和个人玩法。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-196_オーダーメイド.m4a",
+      "note": "以钢琴和换气定长句，主歌整句抬棒，副歌半句串联，弱副歌恢复长弧。间奏中段跟鼓前挥，最后独唱随原声收势。"
+    }
+  ]
+}

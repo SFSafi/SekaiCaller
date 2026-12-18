@@ -146,13 +146,14 @@ export function editorApi(root = new URL('../', import.meta.url)) {
           if (saving && req.headers.origin && req.headers.origin !== 'http://' + req.headers.host) throw reject(403, '请在调谱工具页内保存')
           const payload = saving ? await body(req) : null
           const data = readTrackSheet(track, track.stem, root)
+          const sections = data.review.sections ?? data.draft.sections
           if (!saving) return send(res, 200, {
-            id, duration: track.duration, revision: data.revision, lines: data.lines, sections: data.draft.sections,
+            id, duration: track.duration, revision: data.revision, lines: data.lines, sections,
             rows: resolveReview(data.draft, data.review, data.refs).rows,
           })
           if (payload?.revision !== data.revision) throw reject(409, '谱面文件已在别处更新。请先复制或记下你的改动，再刷新加载新版本。')
           const rows = checkRows(payload.rows, data.draft)
-          const issues = sheetIssues({ sections: data.draft.sections, cues: rows.map(r => r.cue) }, data.lines, track.duration, calls)
+          const issues = sheetIssues({ sections, cues: rows.map(r => r.cue) }, data.lines, track.duration, calls)
             .map(({ index, message }) => ({ id: rows[index]?.id, message }))
           if (issues.length) return send(res, 422, { issues })
           const note = typeof payload.note === 'string' ? payload.note.trim().replace(/\s+/g, ' ').slice(0, 240) : ''

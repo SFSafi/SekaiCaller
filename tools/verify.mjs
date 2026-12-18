@@ -64,7 +64,7 @@ for(const id of available){
   files.push(f)
   const {draft,reviewed,lines,duration,source:deployed}=JSON.parse(read('dist/'+f))
   const revision=JSON.parse(read('source/tracks/'+encodeURIComponent(assetStem(songsById.get(id)))+'/review.json'))
-  assert.equal(Boolean(reviewed),Boolean(revision.changes.length||revision.additions?.length),id+' 修订谱面输出不符')
+  assert.equal(Boolean(reviewed),Boolean(revision.sections||revision.changes.length||revision.additions?.length),id+' 修订谱面输出不符')
   for(const sheet of [draft,reviewed].filter(Boolean)){
     for(const locale of site.locales.filter(k=>k!==site.defaultLocale)){
       for(const s of sheet.sections)assert(dictionaries[locale].sections[s.name],id+' 缺少段落翻译 '+s.name)
