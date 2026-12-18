@@ -4,7 +4,7 @@ SekaiCaller 是一个《世界计划》（Project SEKAI）演唱会应援练习�
 
 「演唱会」可按系列筛选 COLORFUL LIVE、世界计划交响乐（2021–2026）、世界计划感谢祭（2–6 周年）和 Unit Fan Meeting（2026 年五个组合）。选择场次后可搜索歌名、查看安可和曲单出处。带「练习」标记的歌曲已有可用的 Call 本。
 
-[在线站点](https://old.ichika.cc/SekaiCaller/) · [资产管理](docs/03-assets.md) · [制谱指南](docs/04-callbook.md) · [维护说明](docs/07-maintenance.md)
+[在线站点](https://sekaicaller.ichika.cc/) · [资产管理](docs/03-assets.md) · [制谱指南](docs/04-callbook.md) · [维护说明](docs/07-maintenance.md)
 
 ## 本地练习
 
@@ -16,4 +16,4 @@ SekaiCaller 是一个《世界计划》（Project SEKAI）演唱会应援练习�
 | アイドル新鋭隊 | MORE MORE JUMP！ × 初音ミク | `#song/pjsk-57` |
 | その音が鳴るなら | Leo/need × 巡音ルカ | `#song/pjsk-546` |
 
-点击段落或歌词可跳转，点击标记可提前进入要练的动作。手势看动作次数和拍点，接声按亮起的音节读，跟唱只唱划线部分。谱面用于演前练习，现场以主办方规则为准。新增两首尚未发布。
+点击段落或歌词可跳转，点击标记可提前进入要练的动作。手势看动作次数和拍点，接声按亮起的音节读，跟唱只唱划线部分。谱面用于演前练习，现场以主办方规则为准。

@@ -1,5 +1,10 @@
 {
   "songId": "pjsk-546",
+  "publication": {
+    "date": "2026-12-18",
+    "scope": "SekaiCaller 网站",
+    "decision": "项目负责人在发布前确认已核准本谱及素材公开分发，并要求随站发布。"
+  },
   "date": "2026-12-18",
   "recording": "Leo/need＋巡音ルカ · BRMM-10948 / 01。音乐平台曲目 2737494292，本地全曲 assets/pjsk-546.m4a，256.234 秒，6186141 字节，SHA-256 f1efca0072e28b4873329574b3bcdbd6f052fe07d09cf0c03c2a1a08c24094ae。",
   "lyrics": "https://lrclib.net/api/get/34281132",

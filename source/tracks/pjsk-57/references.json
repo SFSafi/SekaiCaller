@@ -1,5 +1,10 @@
 {
   "songId": "pjsk-57",
+  "publication": {
+    "date": "2026-12-18",
+    "scope": "SekaiCaller 网站",
+    "decision": "项目负责人在发布前确认已核准本谱及素材公开分发，并要求随站发布。"
+  },
   "date": "2026-12-18",
   "recording": "MORE MORE JUMP！＋初音ミク · BRMM-10403 / 01。音乐平台曲目 1854236014，本地全曲 assets/pjsk-57.m4a，229.091 秒，5700288 字节，SHA-256 6860f283e7dbbb5fe6945ea77b277e14fb55a434c1e619e0fa7fc3060535020c。",
   "lyrics": "https://lrclib.net/api/get/24170478",

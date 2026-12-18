@@ -84,6 +84,6 @@
 1. GitHub Pages 的发布来源设为 GitHub Actions，详见 [GitHub 官方工作流说明](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)。[发布工作流](../.github/workflows/pages.yml) 在推送到 `main` 后自动运行。也可在 [Actions](https://github.com/ichika99/SekaiCaller/actions/workflows/pages.yml) 选择 `Run workflow`，指定 `main` 手动发布。
 2. 工作流先执行 `npm test`。默认配置会把登记的音频复制到 `dist/assets/`，校验每首歌的相对路径、字节数和 SHA-256。缺音频、录音不符、谱面校验失败或混入非发布文件都会阻止上传。上一次成功部署的版本仍可访问。
 3. 仅上传 `dist/` 内容，保留同目录结构。不要将仓库根目录、`source/` 或 `offline/` 直接设为发布根目录。构建会重建输出目录，不要手动存放其他文件。
-4. 发布后打开[在线站点](https://old.ichika.cc/SekaiCaller/)，检查封面、播放、拖动和手机布局，确认 `source/tracks/im-mine/references.json` 无法通过站点访问。
+4. 发布后打开[在线站点](https://sekaicaller.ichika.cc/)，检查封面、播放、拖动和手机布局，确认 `source/tracks/im-mine/references.json` 无法通过站点访问。
 
 **可选外部音源**　保留 `source/site.json` 的 `mediaBaseUrl` 为空即可随站发布。将来若迁移至对象存储，可填写支持按字节范围读取的 HTTPS 媒体目录，或在运行构建的环境中显式设置优先级更高的 `MEDIA_BASE_URL`。此时 `dist/` 引用外部地址，需另行检查文件可达性，离线版仍使用仓库全曲。地址会公开，不能包含密钥。当前 Pages 工作流不读取同名仓库变量。
