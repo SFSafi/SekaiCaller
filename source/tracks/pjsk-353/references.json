@@ -44,6 +44,30 @@
         "date": "2026-12-18",
         "status": "checked",
         "result": "日本发行目录 207.700 秒。只核署名与标称时长，不能证明音频起点。"
+      },
+      {
+        "id": "rehearsal-lines",
+        "url": "https://lrclib.net/api/get/5178533",
+        "locator": "syncedLyrics · L01–L52",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "含空标签按原序核查，除 L00 外 22 处提示均匹配行号与时间。未据此改动拍点或认定人声。"
+      },
+      {
+        "id": "rehearsal-media",
+        "url": "https://www.youtube.com/watch?v=huUl78Hihgk",
+        "locator": "视频列表标题和时长、嵌入测试",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "查到同阵容视频，嵌入返回 150。保留平台入口，校时仍按唱片版，不能移用视频片头。"
+      },
+      {
+        "id": "nico-player",
+        "url": "https://www.nicovideo.jp/watch/so42210417",
+        "locator": "プロジェクトセカイ公式 ch2646600 · 目录和嵌入播放测试",
+        "date": "2026-12-18",
+        "status": "unavailable",
+        "result": "查到官方视频条目，嵌入测试未取得可跟随的播放时钟。未核音画，未使用 MV 校时。"
       }
     ]
   }

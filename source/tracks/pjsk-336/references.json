@@ -44,6 +44,22 @@
         "date": "2026-12-18",
         "status": "checked",
         "result": "逐行相同，归为同一份时间资料。不能据此确认媒体起点或人声。"
+      },
+      {
+        "id": "rehearsal-lines",
+        "url": "https://lrclib.net/api/get/12400824",
+        "locator": "syncedLyrics · L01–L77",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "含空标签按原序核查，除 L00 外 35 处提示均匹配行号与时间。未据此改动拍点或认定人声。"
+      },
+      {
+        "id": "rehearsal-media",
+        "url": "https://music.163.com/song?id=2068152904",
+        "locator": "歌曲 2068152904 · 浏览器媒体元数据",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "本机浏览器读到 221.25 秒。仅供本地试配，未逐段听校、未核再分发权限，未改原判。"
       }
     ]
   }

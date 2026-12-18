@@ -8,6 +8,10 @@ const media=(process.env.MEDIA_BASE_URL?.trim()||config.mediaBaseUrl.trim()).rep
 globalThis.window={PJSK_TRACKS:{}}
 await import('../data/catalog.js')
 const {shows,songs,site,dictionaries,available}=window.PJSK_CATALOG
+assert.deepEqual(available,config.tracks.map(t=>t.id))
+assert(!('rehearsals' in window.PJSK_CATALOG))
+assert.equal(read('data/catalog.js'),read('dist/data/catalog.js'),'两种构建必须使用相同曲库')
+assert.deepEqual(readdirSync(local('data/')).filter(f=>f.endsWith('.js')).sort(),['catalog.js',...available.map(id=>id+'.js')].sort())
 const songsById=new Map(songs.map(x=>[x.id,x]))
 assert.equal(songsById.size,songs.length)
 assert.equal(new Set(shows.map(x=>x.id)).size,shows.length)
@@ -48,6 +52,9 @@ for(const id of available){
   const {draft,reviewed,lines,duration,source}=window.PJSK_TRACKS[id]
   if(source?.startsWith('assets/'))assert.equal(readFileSync(local(source)).toString('ascii',4,8),'ftyp')
   for(const sheet of [draft,reviewed].filter(Boolean)){
+    for(const locale of site.locales.filter(k=>k!==site.defaultLocale)){
+      for(const s of sheet.sections)assert(dictionaries[locale].sections[s.name],id+' 缺少段落翻译 '+s.name)
+    }
     for(const spoken of [true,false]){
       const cues=sheet.cues.filter(c=>spoken===['sing','reply','alert'].includes(c.kind))
       cues.sort((a,b)=>a.at-b.at)
@@ -88,11 +95,11 @@ assert.equal(deployedFiles.filter(f=>f.isFile()).length,new Set(files).size)
 for(const name of ['app.js','icons.js','data/catalog.js','index.html']){
   assert(!/iOFCa8N7eZY|references\.json|source\/tracks\//.test(read('dist/'+name)))
 }
-// Compare editorial cues with their local player prompts, without shipping either.
+// Historical worksheets are kept for research only. They never grant practice access.
 const candidates=new Set()
 let timed=0, prompts=0
 for(const {id,title} of songs){
-  const dir='source/tracks/'+id+'/'
+  const dir='source/archive/'+id+'/'
   const hasLrc=existsSync(local(dir+'candidate.lrc'))
   if(!existsSync(local(dir+'candidate.md'))){
     assert(!hasLrc,id+' 有提示但缺少候选谱')
@@ -130,13 +137,5 @@ for(const {id,title} of songs){
   assert.deepEqual(lrc,expected,id+' 提示与工单不同步')
   prompts+=lrc.length
 }
-const frontier=shows.filter(s=>s.id.startsWith('cl5-'))
-const index=read('source/frontier.md')
-for(const show of frontier){
-  for(const {songId} of show.entries){
-    assert(candidates.has(songId)||available.includes(songId),show.id+' 缺谱 '+songId)
-    if(candidates.has(songId))assert(index.includes('tracks/'+songId+'/candidate.md'),songId+' 缺少 5th 入口')
-  }
-}
-console.log('本地候选',timed,'份带时间',prompts,'条提示',candidates.size-timed,'份分段谱')
+console.log('历史工单（不入站）',timed,'份带时间',prompts,'条提示',candidates.size-timed,'份分段记录')
 console.log('校验通过',songs.length,'首',shows.length,'场',shows.reduce((n,s)=>n+s.entries.length,0),'条节目',available.length,'份谱')

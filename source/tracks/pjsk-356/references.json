@@ -44,6 +44,22 @@
         "date": "2026-12-18",
         "status": "checked",
         "result": "日本发行目录 159.333 秒。只核署名与标称时长，不能证明音频起点。"
+      },
+      {
+        "id": "rehearsal-lines",
+        "url": "https://lrclib.net/api/get/11171001",
+        "locator": "syncedLyrics · L01–L35",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "含空标签按原序核查，除 L00 外 15 处提示均匹配行号与时间。未据此改动拍点或认定人声。"
+      },
+      {
+        "id": "rehearsal-media",
+        "url": "https://music.163.com/song?id=2604171223",
+        "locator": "歌曲 2604171223 · 浏览器媒体元数据",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "本机浏览器读到 159.333 秒。仅供本地试配，未逐段听校、未核再分发权限，未改原判。"
       }
     ]
   }

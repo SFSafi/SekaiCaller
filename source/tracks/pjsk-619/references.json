@@ -60,6 +60,22 @@
         "date": "2026-12-18",
         "status": "checked",
         "result": "已核压缩包 CRC，伴奏 298.08 秒。可供对拍，不确定人声起点。"
+      },
+      {
+        "id": "rehearsal-lines",
+        "url": "https://lrclib.net/api/get/18085173",
+        "locator": "syncedLyrics · L01–L83",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "含空标签按原序核查，除 L00 外 24 处提示均匹配行号与时间。未据此改动拍点或认定人声。"
+      },
+      {
+        "id": "rehearsal-media",
+        "url": "https://music.163.com/song?id=29827551",
+        "locator": "歌曲 29827551 · 浏览器媒体元数据",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "本机浏览器读到 299.173 秒。仅供本地试配，未逐段听校、未核再分发权限，未改原判。"
       }
     ]
   }

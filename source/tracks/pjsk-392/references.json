@@ -52,6 +52,22 @@
         "date": "2026-12-18",
         "status": "lead",
         "result": "MP3 158.171 秒，2531204 字节，SHA-256 576135fa2ef0e440e0d7e3c2a4967efba8f2753a9451256bc3d8cc36ebe1ae21。与发行目录差 +1.718 秒。仅核文件与时长，未听校，不能直接采用。"
+      },
+      {
+        "id": "rehearsal-lines",
+        "url": "https://lrclib.net/api/get/23069042",
+        "locator": "syncedLyrics · L01–L36",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "含空标签按原序核查，除 L00 外 14 处提示均匹配行号与时间。未据此改动拍点或认定人声。"
+      },
+      {
+        "id": "rehearsal-media",
+        "url": "https://music.163.com/song?id=2601552185",
+        "locator": "歌曲 2601552185 · 浏览器媒体元数据",
+        "date": "2026-12-18",
+        "status": "checked",
+        "result": "本机浏览器读到 158.145 秒。仅供本地试配，未逐段听校、未核再分发权限，未改原判。"
       }
     ]
   }

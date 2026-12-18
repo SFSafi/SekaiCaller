@@ -14,7 +14,11 @@ const errors=[]
     p.setDefaultTimeout(7000)
     p.on('pageerror',err=>{console.error(err);errors.push(err.message)})
     const click=s=>p.locator(s).first().click()
-    const goto=async r=>{await p.goto(url+'#'+r);await p.waitForSelector(({song:'#lyrics .words',catalog:'#count',guide:'.rhythm',live:'.ticket'})[r]||'#program')}
+    const goto=async r=>{
+      await p.goto(url+'#'+r)
+      await p.waitForSelector(r.startsWith('song')?'#lyrics .words':({catalog:'#count',guide:'.rhythm',live:'.ticket'})[r]||'#program')
+      if(r.startsWith('song/'))await p.waitForSelector('.nowPlaying[href="#'+r+'"]',{state:'attached'})
+    }
     async function snap(name){await p.waitForTimeout(160);await p.screenshot({path:'.work/'+name+'.png'})}
 
     const range=async(selector,n)=>p.locator(selector).evaluate((el,value)=>{
@@ -25,7 +29,12 @@ const errors=[]
     assert.equal(await p.locator('nav [aria-current]').getAttribute('href'),'#catalog')
     assert.equal(await p.locator('audio').getAttribute('src'),null)
     assert(await p.locator('.dock').isHidden())
-    await click('#results .ready')
+    await click('#ready')
+    const ready=await p.evaluate(()=>window.PJSK_CATALOG.available)
+    assert.equal(await p.locator('#results .ready').count(),ready.length)
+    assert.equal(await p.locator('#results .pending').count(),0)
+    await click('#ready')
+    await click('#results .ready[href="#song"]')
     await p.waitForFunction(()=>document.querySelector('audio').duration>232)
     await snap('desk')
     const data=await p.evaluate(()=>({
@@ -91,7 +100,7 @@ const errors=[]
     await p.fill('#q','我是我的');await p.selectOption('#unit','vs');await p.selectOption('#live','colorful-4')
     await click('[data-view=grid]');assert.equal(await p.locator('.tile').count(),1)
     await p.selectOption('#gridSort select','title');await click('[data-do=reverse]')
-    await click('[data-do=reset]');await click('.tile:nth-child(2)');await click('dialog .appearance')
+    await click('[data-do=reset]');await click('.tile:not(:has(.badge))');await click('dialog .appearance')
     await p.waitForSelector('.programRow.focused')
     await click('.backLink');await p.waitForSelector('.ticket')
     assert.equal(await p.locator('.ticket .slots a').count(),await p.evaluate(()=>window.PJSK_CATALOG.shows.length))
@@ -147,6 +156,41 @@ const errors=[]
     await p.waitForSelector('#count');await click('nav [href="#song"]')
     await click('#toggle');await p.waitForFunction(()=>document.querySelector('audio').currentTime>.1)
     console.log('Passed catalog landing, deployed audio & offline playback')
+    for(const id of ready.filter(id=>id!=='im-mine')){
+      await goto('song/'+id)
+      await p.waitForFunction(id=>{
+        const audio=document.querySelector('audio'),track=window.PJSK_TRACKS[id]
+        return track&&audio.getAttribute('src')===track.source&&Math.abs(audio.duration-track.duration)<.02
+      },id)
+      const track=await p.evaluate(id=>window.PJSK_TRACKS[id],id)
+      const sheet=track.reviewed||track.draft
+      assert.equal(await p.locator('.lyric').count(),track.lines.length)
+      assert.equal(await p.locator('[data-cue]').count(),sheet.cues.length)
+      assert.equal(await p.locator('#sections [data-sec]').count(),sheet.sections.length)
+      assert.equal(await p.locator('.sung').count(),sheet.cues.filter(c=>c.kind==='sing').length)
+      assert.equal(await p.locator('#sfxBtn,#miniTrack,.sheetbar,.player').count(),4)
+      assert.equal(await p.locator('#localFile,input[type=file]').count(),0)
+      await click('[data-cue="1"]')
+      await p.waitForFunction(t=>Math.abs(document.querySelector('audio').currentTime-t)<.05,Math.max(0,sheet.cues[1].at-.89))
+      await click('#toggle')
+      await p.waitForSelector('[data-cue="1"]:is([data-state=on],[data-state=beat])')
+      await click('#toggle')
+      await click('#sections [data-sec="3"]')
+      assert(Math.abs(await position()-sheet.sections[3].at)<.05)
+      await range('#progress',sheet.cues.find(c=>c.kind==='clap'||c.kind==='reply'&&c.hits)?.at||30)
+      await snap(id+'-mobile')
+    }
+    const pending=await p.evaluate(()=>window.PJSK_CATALOG.songs.find(s=>!window.PJSK_CATALOG.available.includes(s.id)).id)
+    await p.goto(url+'#song/'+pending)
+    await p.waitForSelector('dialog .pending')
+    assert.equal(await p.locator('#lyrics,dialog .ready').count(),0)
+    await click('dialog [data-do=close]')
+    await goto('live/cl5-tokyo-night')
+    await click('#track-1 .ready')
+    await p.waitForSelector('.origin[href="#live/cl5-tokyo-night/1"]')
+    await click('.origin')
+    await p.waitForSelector('#track-1.focused')
+    const pages=['song',...ready.filter(id=>id!=='im-mine').map(id=>'song/'+id),'catalog','live','live/cl4-tokyo-day','guide']
     for(const locale of ['zh-CN','en']){
       await goto('catalog')
       if(locale==='zh-CN')await click('[data-view=grid]')
@@ -154,16 +198,19 @@ const errors=[]
       for(const [width,height] of [[320,580],[360,740],[375,812],[390,844],[600,810],[601,800],[704,900],[768,1024],[821,815],[844,390],[1024,768],[1440,960]]){
         await p.setViewportSize({width,height})
         let x
-        for(const path of ['song','catalog','live','live/cl4-tokyo-day','guide']){
+        for(const path of pages){
           await goto(path)
-          if(path==='song')await range('#progress',57)
+          const book=path.startsWith('song')
+          if(book)await range('#progress',path==='song/pjsk-57'?43.8:57)
           assert.equal(await p.locator('.dock:visible').count(),1)
-          assert.equal(await p.locator('.nowPlaying').isVisible(),path!=='song')
+          assert.equal(await p.locator('.nowPlaying').isVisible(),!book)
           assert(await p.locator('#keepPlaying').isVisible())
           const result=await p.evaluate(()=>{
             const els=[...document.querySelectorAll('.bar .logo,.bar nav a,.bar .tools')].map(x=>x.getBoundingClientRect())
             const overlaps=els.some((r,i)=>i&&r.left<els[i-1].right)
             const bad=[...document.querySelectorAll('.player,.bar,.list-title,.programHead,.rhythm,.ticket,.sheetbar,.filters,.lyric')].filter(el=>el.scrollWidth>el.clientWidth+1).map(x=>x.className)
+            const meta=document.querySelector('.trackInfo .meta')?.getBoundingClientRect()
+            if(meta?.width&&meta.right>document.querySelector('.trackInfo .icon').getBoundingClientRect().left+1)bad.push('trackInfo')
             const diff=document.documentElement.scrollWidth-document.documentElement.clientWidth
             return {overlaps,bad,diff,h:els.map(r=>r.x),text:/\[object Object\]|undefined/.test(document.body.innerText)}
           })
@@ -172,10 +219,11 @@ const errors=[]
           if(x)assert.deepEqual(h,x,'Header at '+width+' '+path)
           x=h
           if(locale==='en'&&width===375&&['song','catalog'].includes(path))await snap('en'+path)
+          if(book&&locale==='zh-CN'&&width===1440)await snap(path.split('/')[1]||'im-mine')
           if(path==='catalog')assert(await p.locator('.tile').count())
         }
       }
-      console.log(locale,'12 viewports × 5 routes checked')
+      console.log(locale,'12 viewports × '+pages.length+' routes checked')
     }
     assert.deepEqual(errors,[])
   }finally{await b.close()}

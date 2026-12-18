@@ -561,6 +561,17 @@ async function render(){
   }
   const bits=location.hash.slice(1).split('/')
   route=['song','live','guide'].includes(bits[0])?bits[0]:'catalog'
+  // An old link to a withdrawn chart must not open a different song.
+  if(route==='song'&&bits[1]&&!available.includes(bits[1])&&!shows.some(s=>s.id===bits[1])){
+    route='catalog'
+    history.replaceState(null,'','#catalog')
+    document.body.dataset.page=route
+    document.title=L.catalog+' · '+site.name
+    header()
+    catalogView()
+    if(songsById.has(bits[1]))details(songsById.get(bits[1]))
+    return
+  }
   if(route==='song'){
     const named=available.includes(bits[1])
     song=songsById.get(named?bits.splice(1,1)[0]:site.defaultTrack)

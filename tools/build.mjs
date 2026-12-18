@@ -6,6 +6,25 @@ const file = f => new URL(f,root)
 const read = f => fs.readFileSync(file(f),'utf8')
 const json = f => JSON.parse(read('source/'+f+'.json'))
 const sha = v => createHash('sha256').update(v).digest('hex')
+// Read the movie presentation duration, including edit lists, from the M4A header.
+function movieDuration(audio){
+  function box(data,type){
+    for(let i=0;i+8<=data.length;){
+      const size=data.readUInt32BE(i)||data.length-i
+      const extended=size===1
+      const length=extended?Number(data.readBigUInt64BE(i+8)):size
+      const header=extended?16:8
+      assert(length>=header&&i+length<=data.length,'M4A 容器长度异常')
+      if(data.toString('ascii',i+4,i+8)===type)return data.subarray(i+header,i+length)
+      i+=length
+    }
+    throw Error('M4A 缺少 '+type)
+  }
+  const mvhd=box(box(audio,'moov'),'mvhd')
+  assert([0,1].includes(mvhd[0]))
+  const ticks=mvhd[0]?Number(mvhd.readBigUInt64BE(24)):mvhd.readUInt32BE(16)
+  return ticks/mvhd.readUInt32BE(mvhd[0]?20:12)
+}
 const {tracks,mediaBaseUrl,...site} = json('site')
 const catalog = json('catalog')
 const media = (process.env.MEDIA_BASE_URL?.trim() || mediaBaseUrl.trim()).replace(/\/+$/,'')
@@ -34,6 +53,7 @@ function references(id){
     assert.equal(stage.usedExtra,used,id+' 词曲以外的参考使用情况与条目不符')
     for(const item of stage.sources){
       assert(item.id&&!keys.has(item.id)&&item.url&&item.locator&&item.result)
+      assert(/^\d{4}-\d{2}-\d{2}$/.test(item.date??record.date),id+' 无效的核查日期 '+item.id)
       assert(['checked','lead','unavailable'].includes(item.status))
       keys.add(item.id)
     }
@@ -49,6 +69,8 @@ function compile({id,duration}){
   assert.equal(sha(raw.replace(/\r\n/g,'\n')),review.draftSha256,id+' 初稿有变更，请重新校对')
   const lines=read('source/'+dir+'lyrics.lrc').split(/\r?\n/).flatMap(line=>{
     const m=/^\[(\d+):(\d+\.\d+)\]\s*(.*)$/.exec(line.trim())
+    assert(!line.trim()||m&&+m[2]<60,id+' 无效的歌词时间标签')
+    assert(!m||!/^L\d+\s/.test(m[3]),id+' 找句提示不能用作歌词')
     return m&&m[3] ? [{at:Math.round((+m[1]*60+ +m[2])*1000)/1000,text:m[3].trim()}] : []
   })
   assert(lines.length&&lines.every((l,i)=>l.at<duration&&(!i||lines[i-1].at<l.at)))
@@ -59,13 +81,28 @@ function compile({id,duration}){
     assert(change.basis&&Array.isArray(change.refs)&&change.refs.every(k=>refs.has(k)),'无效的修订依据')
     Object.assign(matches[0],change)
   }
-  const anchors=new Set(lines.map(l=>l.at))
+  const anchors=new Map(lines.map(l=>[l.at,l.text]))
   function sheet({sections,cues}){
-    assert(sections.length&&sections.every((s,i,a)=>anchors.has(s.at)&&(!i||a[i-1].at<s.at)))
+    assert(sections.length&&sections.every((s,i,a)=>s.name?.trim()&&anchors.has(s.at)&&(!i||a[i-1].at<s.at)))
+    assert(cues.length,id+' 缺少应援事件')
+    const ends={hand:0,voice:0}
     for(const c of cues){
       assert(anchors.has(c.line),'无效的歌词锚点 '+c.line)
       assert(c.at>=0&&c.at<c.end&&c.end<=duration,JSON.stringify(c))
-      assert(dictionaries[site.defaultLocale].calls[c.kind])
+      assert(Object.hasOwn(dictionaries[site.defaultLocale].calls,c.kind)&&c.label?.trim())
+      const lane=['sing','reply','alert'].includes(c.kind)?'voice':'hand'
+      assert(ends[lane]<=c.at,id+' 同轨重叠或顺序错误 '+c.at)
+      ends[lane]=c.end
+      if(lane==='hand'){
+        assert(Array.isArray(c.hits)&&c.hits.length&&c.hits[0]===c.at,id+' 缺少首拍 '+c.at)
+        const count=c.label.match(/ ×(\d+)$/)
+        if(count&&c.kind!=='ppph')assert.equal(+count[1],c.hits.length,id+' 动作次数不符 '+c.at)
+      }
+      if(c.kind==='reply'&&c.hits)assert.equal(c.label.split(' ').length,c.hits.length,id+' 接声分词与落点不符 '+c.at)
+      if(c.kind==='sing'){
+        const part=c.label.replace(/[!！]$/,'').replace(/ ×\d+$/,'')
+        assert(part&&anchors.get(c.line).includes(part),id+' 跟唱未匹配原句 '+c.at)
+      }
       assert((c.hits||[]).every((t,i,a)=>t>=c.at&&t<c.end&&(!i||a[i-1]<t)),JSON.stringify(c))
     }
     // Select fields explicitly. Editorial notes, sources and patch reasons stay local.
@@ -75,24 +112,26 @@ function compile({id,duration}){
   return {duration,lines,draft:sheet(draft),reviewed:review.changes.length?sheet(reviewed):undefined}
 }
 
-// Draft-only directories also need a complete source log, but never enter compiled.
+// Research records are independent of the archived worksheets.
 for(const dir of fs.readdirSync(file('source/tracks'),{withFileTypes:true})){
-  if(dir.isDirectory() && fs.existsSync(file('source/tracks/'+dir.name+'/candidate.md'))){
+  if(dir.isDirectory()&&!tracks.some(t=>t.id===dir.name)){
     assert(catalog.songs.some(s=>s.id===dir.name),'曲库缺少 '+dir.name)
     references(dir.name)
   }
 }
 const compiled=new Map()
+assert.equal(new Set(tracks.map(t=>t.file)).size,tracks.length,'录音文件名重复')
 for(const t of tracks){
   assert(/^[a-z0-9-]+$/.test(t.id)&&/^[a-z0-9_-]+\.m4a$/.test(t.file))
   assert(catalog.songs.some(s=>s.id===t.id))
-  assert(/^[a-f0-9]{64}$/.test(t.sha256)&&t.bytes>0)
+  assert(/^[a-f0-9]{64}$/.test(t.sha256)&&t.bytes>0&&Number.isFinite(t.duration)&&t.duration>0)
   const path=file('assets/'+t.file)
   t.local=fs.existsSync(path)
   if(t.local){
     const audio=fs.readFileSync(path)
     assert.equal(audio.length,t.bytes,t.id+' 音频大小有误')
     assert.equal(sha(audio),t.sha256,t.id+' 音频校验失败')
+    assert.equal(Math.round(movieDuration(audio)*1000)/1000,t.duration,t.id+' 音轨时长不符')
   }else if(bundleAudio)throw Error('缺少发布所需的全曲 assets/'+t.file)
   compiled.set(t.id,compile(t))
 }
@@ -110,11 +149,23 @@ if(fs.existsSync(file(out))){
 }
 fs.mkdirSync(file(out+'assets/covers/'),{recursive:true})
 for(const f of publicFiles)fs.copyFileSync(file(f),file(out+f))
+// Retire stale generated scripts when a recording is removed from the manifest.
+const expected=new Set(['catalog.js',...tracks.map(t=>t.id+'.js')])
+if(fs.existsSync(file('data/'))){
+  assert(!fs.lstatSync(file('data')).isSymbolicLink())
+  for(const f of fs.readdirSync(file('data/'),{withFileTypes:true})){
+    if(!f.isFile()||!f.name.endsWith('.js')||expected.has(f.name))continue
+    const raw=read('data/'+f.name)
+    assert(raw.startsWith('// Generated by tools/build.mjs')||
+      (f.name==='trial.js'&&raw.startsWith('// Development-only player.')), '未知脚本 data/'+f.name)
+    fs.unlinkSync(file('data/'+f.name))
+  }
+}
 for(const prefix of ['',out]){
   fs.mkdirSync(file(prefix+'data/'),{recursive:true})
   const hitTimeline=fs.existsSync(file('source/hit-timeline.json'))?json('hit-timeline'):null
-    const cueSfx=fs.existsSync(file('source/cue-sfx.json'))?json('cue-sfx'):null
-    const catalogData={...catalog,site,dictionaries,available:tracks.map(t=>t.id),...(hitTimeline?{hitTimeline}:{}),...(cueSfx?{cueSfx}:{})};
+  const cueSfx=fs.existsSync(file('source/cue-sfx.json'))?json('cue-sfx'):null
+  const catalogData={...catalog,site,dictionaries,available:tracks.map(t=>t.id),...(hitTimeline?{hitTimeline}:{}),...(cueSfx?{cueSfx}:{})}
   fs.writeFileSync(file(prefix+'data/catalog.js'),bundle('PJSK_CATALOG',catalogData))
   for(const t of tracks){
     const local='assets/'+t.file

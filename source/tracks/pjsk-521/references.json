@@ -44,6 +44,14 @@
         "date": "2026-12-18",
         "status": "checked",
         "result": "其他版本，仅确认不宜移用。未使用其歌词时间。"
+      },
+      {
+        "id": "game-mv",
+        "url": "https://www.youtube.com/watch?v=4EWCnotH7vI",
+        "locator": "官方 3DMV 标题与列表时长",
+        "status": "checked",
+        "date": "2026-12-18",
+        "result": "仅查目录，约两分钟的游戏版，不能作为目标全曲。本家版另建 pjsk-521-teto，未改本谱。"
       }
     ]
   }
