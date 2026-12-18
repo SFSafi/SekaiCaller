@@ -1,17 +1,14 @@
-const assert=(await import('node:assert/strict')).default
-const {readFileSync,existsSync,readdirSync}=await import('node:fs')
-const {createHash}=await import('node:crypto')
+import assert from 'node:assert/strict'
+import {readFileSync,existsSync,readdirSync} from 'node:fs'
+import {createHash} from 'node:crypto'
 const local=f=>new URL('../'+f,import.meta.url)
 const read=f=>readFileSync(local(f),'utf8')
 const config=JSON.parse(read('source/site.json'))
 const media=(process.env.MEDIA_BASE_URL?.trim()||config.mediaBaseUrl.trim()).replace(/\/+$/,'')
-globalThis.window={PJSK_TRACKS:{}}
-await import('../data/catalog.js')
-const {shows,songs,site,dictionaries,available}=window.PJSK_CATALOG
+const catalog=JSON.parse(read('dist/data/catalog.json'))
+const {shows,songs,site,dictionaries,available}=catalog
 assert.deepEqual(available,config.tracks.map(t=>t.id))
-assert(!('rehearsals' in window.PJSK_CATALOG))
-assert.equal(read('data/catalog.js'),read('dist/data/catalog.js'),'两种构建必须使用相同曲库')
-assert.deepEqual(readdirSync(local('data/')).filter(f=>f.endsWith('.js')).sort(),['catalog.js',...available.map(id=>id+'.js')].sort())
+assert(!('rehearsals' in catalog))
 const songsById=new Map(songs.map(x=>[x.id,x]))
 assert.equal(songsById.size,songs.length)
 assert.equal(new Set(shows.map(x=>x.id)).size,shows.length)
@@ -43,14 +40,14 @@ for(const s of shows){
     if(i&&s.entries[i-1].encore)assert(e.encore)
   })
 }
-const files=['app.js','icons.js','index.html','site.css','assets/mark.svg','data/catalog.js',...songs.map(s=>s.cover)]
+const bundles=Array.from(read('dist/index.html').matchAll(/(?:src|href)="\.\/(assets\/[^"]+\.(?:js|css))"/g),m=>m[1])
+for(const ext of ['.js','.css'])assert(bundles.some(f=>f.endsWith(ext)),'缺少前端入口 '+ext)
+const files=[...bundles,'index.html','assets/mark.svg','data/catalog.json',...songs.map(s=>s.cover)]
 for(const id of available){
   assert(songsById.has(id))
-  const f='data/'+id+'.js'
+  const f='data/'+id+'.json'
   files.push(f)
-  await import('../'+f)
-  const {draft,reviewed,lines,duration,source}=window.PJSK_TRACKS[id]
-  if(source?.startsWith('assets/'))assert.equal(readFileSync(local(source)).toString('ascii',4,8),'ftyp')
+  const {draft,reviewed,lines,duration,source:deployed}=JSON.parse(read('dist/'+f))
   for(const sheet of [draft,reviewed].filter(Boolean)){
     for(const locale of site.locales.filter(k=>k!==site.defaultLocale)){
       for(const s of sheet.sections)assert(dictionaries[locale].sections[s.name],id+' 缺少段落翻译 '+s.name)
@@ -74,15 +71,14 @@ for(const id of available){
       assert(refs.some(([k,i])=>k===show&&i===n))
     }
   }
-  for(const prefix of ['','dist/'])assert(!/"(?:basis|refs|notes|evidence|draftSha256)"|iOFCa8N7eZY/.test(read(prefix+f)))
-  await import('../dist/'+f)
-  const deployed=window.PJSK_TRACKS[id].source
+  assert(!/"(?:basis|refs|notes|evidence|draftSha256)"|iOFCa8N7eZY/.test(read('dist/'+f)))
   const recording=config.tracks.find(t=>t.id===id)
   if(media){
     assert.equal(deployed,media+'/'+recording.file)
   }else{
     assert.equal(deployed,'assets/'+recording.file,id+' 发布版必须使用相对音频地址')
     const bytes=readFileSync(local('dist/'+deployed))
+    assert.equal(bytes.toString('ascii',4,8),'ftyp')
     assert.equal(bytes.length,recording.bytes,id+' 发布音频大小有误')
     assert.equal(createHash('sha256').update(bytes).digest('hex'),recording.sha256,id+' 发布音频校验失败')
     files.push(deployed)
@@ -92,7 +88,7 @@ const deployedFiles=readdirSync(local('dist/'),{recursive:true,withFileTypes:tru
 assert(!deployedFiles.some(f=>f.isSymbolicLink()))
 for(const f of files)assert(existsSync(local('dist/'+f)))
 assert.equal(deployedFiles.filter(f=>f.isFile()).length,new Set(files).size)
-for(const name of ['app.js','icons.js','data/catalog.js','index.html']){
+for(const name of [...bundles,'data/catalog.json','index.html']){
   assert(!/iOFCa8N7eZY|references\.json|source\/tracks\//.test(read('dist/'+name)))
 }
 console.log('校验通过',songs.length,'首',shows.length,'场',shows.reduce((n,s)=>n+s.entries.length,0),'条节目',available.length,'份谱')

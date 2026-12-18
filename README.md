@@ -6,9 +6,17 @@ SekaiCaller 是一个《世界计划》（Project SEKAI）演唱会应援练习�
 
 [在线站点](https://sekaicaller.ichika.cc/) · [资产管理](docs/03-assets.md) · [制谱指南](docs/04-callbook.md) · [维护说明](docs/07-maintenance.md)
 
-## 本地练习
+## 开发与预览
 
-安装 Node.js 22 或更新版本，运行 `npm start`，打开终端显示的地址。使用「仅可练」筛选已配备全曲的 Call 本，其他歌曲显示「待补」。当前源码中的三首均使用同一套页面和播放器。
+站点使用 Vue 3、TypeScript 和 Vite。推荐 Node.js 24。首次克隆后运行 `npm ci`，再用 `npm run dev`（或 `npm start`）启动开发服务，默认地址为 [127.0.0.1:4174](http://127.0.0.1:4174/)。
+
+- `src/` 保存页面、组件、播放器和样式。歌曲、谱面和语言配置仍在 `source/`，音频和封面在 `assets/`。
+- `npm test` 执行类型检查、生产构建和内容校验。运行 `npm run preview` 可预览生成的静态站点。
+- 部署只上传 `dist/` 的内容。站点支持子目录托管，线上无需 Node.js 服务。
+
+## 使用 Call 本
+
+使用「仅可练」筛选已配备全曲的 Call 本，其他歌曲显示「待补」。当前三首歌共用同一套页面和播放器。
 
 | 曲名 | 演唱 | 站内路径 |
 | --- | --- | --- |

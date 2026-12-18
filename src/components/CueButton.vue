@@ -1,0 +1,47 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { calls, time } from '../catalog'
+import { position, seek } from '../player'
+import type { Cue } from '../types'
+
+import Icon from './Icon.vue'
+const {
+  cue: c,
+  index,
+  name,
+  vocal,
+} = defineProps<{ cue: Cue; index: number; name: string; vocal: boolean }>()
+const active = computed(() => position.value >= c.at && position.value < c.end)
+const state = computed(() => {
+  const t = position.value
+  if (!active.value) return t >= c.at - 0.89 && t < c.at ? 'soon' : ''
+  return c.hits?.some((h) => h <= t && t < h + 0.12) ? 'beat' : 'on'
+})
+const syllable = computed(() =>
+  c.kind === 'reply' && c.hits
+    ? active.value
+      ? c.hits.findLastIndex((h) => h <= position.value)
+      : -1
+    : undefined,
+)
+</script>
+<template>
+  <button
+    :data-cue="index"
+    :data-state="state"
+    :data-syllable="syllable"
+    :title="time(c.at) + ' · ' + name"
+    class="cue"
+    :class="c.kind"
+    @click="seek(c.at - 0.89)"
+  >
+    <Icon :name="c.kind" :size="16" />{{ vocal ? calls[c.kind][0] : name
+    }}<strong v-if="vocal && c.kind !== 'sing'" lang="ja"
+      ><template v-if="c.hits"
+        ><template v-for="(word, i) in c.label.split(' ')" :key="i"
+          >{{ i ? ' ' : '' }}<em :class="{ saying: i === syllable }">{{ word }}</em></template
+        ></template
+      ><template v-else>{{ c.label }}</template></strong
+    >
+  </button>
+</template>

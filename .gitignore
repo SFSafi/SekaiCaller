@@ -16,8 +16,7 @@ media/
 *.zip
 *.log
 .env*
-data/
-dist/
-offline/
+/.generated/
+/dist/
 .DS_Store
 Thumbs.db

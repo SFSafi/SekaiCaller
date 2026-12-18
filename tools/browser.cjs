@@ -1,11 +1,10 @@
-// Optional visual and interaction tests. Run after npm test and npm run offline.
+// Run after npm test with the static preview server running.
 const fs=require('node:fs')
 fs.mkdirSync('.work',{recursive:true})
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
-const {pathToFileURL}=require('node:url')
-const local=path=>pathToFileURL(require('node:path').resolve(path)).href
-const url=local('index.html')
+const url=process.env.SITE_URL||'http://127.0.0.1:4184/'
+const catalog=require('../dist/data/catalog.json')
 const {defaultTrack,tracks}=require('../source/site.json')
 const defaultAudio=tracks.find(t=>t.id===defaultTrack)
 const defaultLink='[href="#song/'+defaultTrack+'"]'
@@ -13,7 +12,7 @@ const errors=[]
 ;(async()=>{
   const b=await chromium.launch({headless:true,executablePath:process.env.BROWSER_PATH||undefined,args:['--disable-background-networking','--disable-extensions','--no-first-run']})
   try{
-    const p=await b.newPage({viewport:{width:1440,height:960},offline:true})
+    const p=await b.newPage({viewport:{width:1440,height:960}})
     p.setDefaultTimeout(7000)
     p.on('pageerror',err=>{console.error(err);errors.push(err.message)})
     const click=s=>p.locator(s).first().click()
@@ -33,7 +32,7 @@ const errors=[]
     assert.equal(await p.locator('audio').getAttribute('src'),null)
     assert(await p.locator('.dock').isHidden())
     await click('#ready')
-    const ready=await p.evaluate(()=>window.PJSK_CATALOG.available)
+    const ready=catalog.available
     assert.equal(await p.locator('#results .ready').count(),ready.length)
     assert.equal(await p.locator('#results .pending').count(),0)
     await click('#ready')
@@ -106,7 +105,7 @@ const errors=[]
     await click('[data-do=reset]');await click('.tile:not(:has(.badge))');await click('dialog .appearance')
     await p.waitForSelector('.programRow.focused')
     await click('.backLink');await p.waitForSelector('.ticket')
-    assert.equal(await p.locator('.ticket .slots a').count(),await p.evaluate(()=>window.PJSK_CATALOG.shows.length))
+    assert.equal(await p.locator('.ticket .slots a').count(),catalog.shows.length)
     await p.selectOption('#liveSeries','symphony')
     await click('[href="#live/symphony-20240720-day"]')
     assert.equal(await p.locator('.programHead a').getAttribute('href'),'https://prsk3usi9s.vercel.app/lives/symphony2024-2')
@@ -148,24 +147,40 @@ const errors=[]
     await goto('guide');await snap('mobileguide')
     assert(await paused())
     await click('#keepPlaying')
-    await p.goto(local('dist/index.html'))
+    await p.goto(url)
     await p.waitForSelector('#count');await click('nav '+defaultLink)
     await p.waitForFunction(duration=>Math.abs(document.querySelector('audio').duration-duration)<.1,defaultAudio.duration)
     assert.equal(await p.locator('audio').getAttribute('src'),'assets/'+defaultAudio.file)
     await click('#toggle');await p.waitForFunction(()=>document.querySelector('audio').currentTime>.1)
     await click('#toggle')
     assert(await p.locator('#fileHint').isHidden())
-    await p.goto(local('offline/index.html'))
-    await p.waitForSelector('#count');await click('nav '+defaultLink)
-    await click('#toggle');await p.waitForFunction(()=>document.querySelector('audio').currentTime>.1)
-    console.log('Passed catalog landing, deployed audio & offline playback')
+    await click('[data-do=jumpMenu]')
+    await click('dialog [data-sec="2"]')
+    await p.waitForSelector('#sections [data-sec="2"].selected')
+    const beforeSeek=await position()
+    const timeline=await p.locator('#miniTrack').boundingBox()
+    await p.mouse.click(timeline.x+timeline.width*.8,timeline.y+timeline.height/2)
+    await p.waitForFunction(t=>document.querySelector('audio').currentTime>t+1,beforeSeek)
+    await click('#sfxBtn')
+    await p.selectOption('#sfxMode','hands')
+    await range('#sfxVolume',42)
+    assert.equal(await p.innerText('#sfxLevel'),'42%')
+    const lead=await p.innerText('#sfxLeadVal')
+    await click('[data-do=sfxMore]')
+    assert.notEqual(await p.innerText('#sfxLeadVal'),lead)
+    await click('[data-do=sfxLess]')
+    await click('[data-do=testSfx]')
+    await click('dialog [data-do=close]')
+    await p.goto(url+'#song/im-mine')
+    await p.waitForURL(url+'#song/'+defaultTrack)
+    console.log('Passed catalog landing and deployed audio')
     for(const id of ready.filter(id=>id!==defaultTrack)){
       await goto('song/'+id)
-      await p.waitForFunction(id=>{
-        const audio=document.querySelector('audio'),track=window.PJSK_TRACKS[id]
+      const track=require('../dist/data/'+id+'.json')
+      await p.waitForFunction(track=>{
+        const audio=document.querySelector('audio')
         return track&&audio.getAttribute('src')===track.source&&Math.abs(audio.duration-track.duration)<.02
-      },id)
-      const track=await p.evaluate(id=>window.PJSK_TRACKS[id],id)
+      },track)
       const sheet=track.reviewed||track.draft
       assert.equal(await p.locator('.lyric').count(),track.lines.length)
       assert.equal(await p.locator('[data-cue]').count(),sheet.cues.length)
@@ -183,7 +198,7 @@ const errors=[]
       await range('#progress',sheet.cues.find(c=>c.kind==='clap'||c.kind==='reply'&&c.hits)?.at||30)
       await snap(id+'-mobile')
     }
-    const pending=await p.evaluate(()=>window.PJSK_CATALOG.songs.find(s=>!window.PJSK_CATALOG.available.includes(s.id)).id)
+    const pending=catalog.songs.find(s=>!catalog.available.includes(s.id)).id
     await p.goto(url+'#song/'+pending)
     await p.waitForSelector('dialog .pending')
     assert.equal(await p.locator('#lyrics,dialog .ready').count(),0)

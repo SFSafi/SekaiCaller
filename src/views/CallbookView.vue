@@ -1,0 +1,247 @@
+<script setup lang="ts">
+import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
+import { calls, format, fmtShow, L, showInfo, teams, time } from '../catalog'
+import { current, failed, gotoSection, playing, position, section, seek, seekRevision, song } from '../player'
+import type { Cue, Sheet, Show, Track } from '../types'
+import Icon from '../components/Icon.vue'
+import IconButton from '../components/IconButton.vue'
+import CueButton from '../components/CueButton.vue'
+
+const { track, sheet, origin, no } = defineProps<{ track: Track; sheet: Sheet; origin?: Show; no: number }>()
+defineEmits<{ details: []; sections: [] }>()
+const lyrics = ref<HTMLElement>(),
+  nav = ref<HTMLElement>(),
+  follow = ref(true)
+const label = (i: number) => L.sections[sheet.sections[i].name] || sheet.sections[i].name
+const vocal = (c: Cue) => ['reply', 'sing', 'alert'].includes(c.kind)
+function cueName(c: Cue) {
+  if (vocal(c)) return c.label
+  return (c.kind === 'clap' ? 'Clap' : calls[c.kind][0]) + (c.label.match(/ ×\d+$/)?.[0] || '')
+}
+function highlight(text: string, sing?: Cue) {
+  const part = sing?.label.replace(/[!！]$/, '').replace(/ ×\d+$/, '')
+  const p = part ? text.indexOf(part) : -1
+  const end = p + (part?.length ?? 0) * (sing?.label.includes('×') ? (sing.hits?.length ?? 1) : 1)
+  return (p < 0 ? [text] : [text.slice(0, p), text.slice(p, end), text.slice(end)]).flatMap((s, i) =>
+    s
+      .split(/(Ω)/)
+      .filter(Boolean)
+      .map((value) => ({ value, sung: i === 1 })),
+  )
+}
+interface Rail {
+  kind: string
+  index: number
+  voice: boolean
+  edge: string
+  title: string
+}
+const rows = computed(() => {
+  const lines = track.lines
+  const rails = lines.map(() => [] as Rail[])
+  sheet.cues.forEach((c, index) => {
+    const first = lines.findIndex((l) => l.at === c.line)
+    // Ignore a short release into the next line unless a beat lands there.
+    const last = lines.findLastIndex(
+      (l) => l.at < c.end && (c.end - l.at >= 0.32 || c.hits?.some((h) => h >= l.at)),
+    )
+    if (last <= first) return
+    const title = format('continuous', cueName(c)) + ' · ' + time(c.at) + ' – ' + time(c.end)
+    for (let i = first; i <= last; i++) {
+      rails[i].push({
+        kind: c.kind,
+        index,
+        voice: vocal(c),
+        edge: i === first ? 'start' : i === last ? 'stop' : 'mid',
+        title,
+      })
+    }
+  })
+  return lines.map((l, i) => {
+    const cues = sheet.cues.filter((c) => c.line === l.at)
+    return {
+      at: l.at,
+      sec: sheet.sections.findIndex((s) => s.at === l.at),
+      rails: rails[i],
+      parts: highlight(
+        l.text,
+        cues.find((c) => c.kind === 'sing'),
+      ),
+      cues: cues.map((c) => ({ cue: c, index: sheet.cues.indexOf(c), name: cueName(c), vocal: vocal(c) })),
+    }
+  })
+})
+const hand = computed(() => {
+  const t = position.value
+  if (playing.value || t > 0) return sheet.cues.find((c) => !vocal(c) && t >= c.at - 0.45 && t < c.end)
+})
+const count = computed(() => hand.value?.hits?.filter((h) => h <= position.value).length ?? 0)
+function behavior(instant: boolean): ScrollBehavior {
+  return instant || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+}
+function resumeFollow() {
+  follow.value = true
+  center()
+}
+function center(instant = false) {
+  const box = lyrics.value,
+    row = box?.querySelector<HTMLElement>('.current')
+  if (!follow.value || !row || !box) return
+  box.scrollTo({
+    top: Math.max(0, row.offsetTop - box.clientHeight * 0.34 + row.clientHeight / 2),
+    behavior: behavior(instant),
+  })
+}
+function centerNav(instant = false) {
+  const box = nav.value,
+    el = box?.querySelector<HTMLElement>('.selected')
+  if (!box || !el) return
+  if (box.scrollWidth > box.clientWidth + 3) {
+    box.scrollTo({
+      left: el.offsetLeft - box.clientWidth / 2 + el.offsetWidth / 2,
+      behavior: behavior(instant),
+    })
+  } else if (
+    el.offsetTop < box.scrollTop ||
+    el.offsetTop + el.offsetHeight > box.scrollTop + box.clientHeight
+  ) {
+    box.scrollTo({ top: el.offsetTop - box.clientHeight * 0.4, behavior: behavior(instant) })
+  }
+}
+function align() {
+  center(true)
+  centerNav(true)
+}
+function key(e: KeyboardEvent) {
+  if (['PageDown', 'PageUp', 'Home', 'End', 'ArrowUp', 'ArrowDown'].includes(e.key)) follow.value = false
+}
+watch(current, () => center(), { flush: 'post' })
+watch(section, () => centerNav(), { flush: 'post' })
+watch(
+  seekRevision,
+  () => {
+    follow.value = true
+    align()
+  },
+  { flush: 'post' },
+)
+onMounted(() => {
+  align()
+  window.addEventListener('resize', align)
+})
+onBeforeUnmount(() => window.removeEventListener('resize', align))
+</script>
+<template>
+  <section class="songView" :class="{ playing }">
+    <aside class="outline">
+      <div class="trackInfo">
+        <div class="art"><img class="cover" :src="song.cover" alt="" /></div>
+        <div class="meta">
+          <h1 lang="ja">{{ song.title }}</h1>
+          <div class="credit">
+            {{ song.artist }} <span>·</span> {{ song.units.map((k) => teams[k]).join(' / ') }}
+          </div>
+          <a
+            v-if="origin"
+            class="origin"
+            :aria-label="fmtShow(origin) + ' ' + showInfo(origin)"
+            :href="'#live/' + origin.id + '/' + no"
+            ><Icon name="back" :size="14" /><span>{{
+              origin.name + ' ' + (L[origin.slot] || origin.slot)
+            }}</span>
+            #{{ no }}</a
+          >
+        </div>
+        <IconButton action="details" icon="info" :label="L.info" @click="$emit('details')" />
+      </div>
+      <div class="navtitle">
+        <h2>{{ L.sectionTitle }}</h2>
+        <small>{{ sheet.sections.length }}</small>
+      </div>
+      <div id="sections" ref="nav">
+        <button
+          v-for="(s, i) in sheet.sections"
+          :key="i"
+          :data-sec="i"
+          :class="{ selected: section === i }"
+          @click="gotoSection(i)"
+        >
+          <i></i><span>{{ label(i) }}</span
+          ><time>{{ time(s.at) }}</time>
+        </button>
+      </div>
+    </aside>
+    <section class="sheet paper">
+      <div class="sheetbar">
+        <h2>{{ L.lyrics }}</h2>
+        <button class="subhead" data-do="jumpMenu" @click="$emit('sections')">
+          <span id="sectionName">{{ label(section) }}</span
+          ><Icon name="down" :size="14" />
+        </button>
+        <div id="beat" aria-hidden="true">
+          <template v-if="hand"
+            ><Icon :name="hand.kind" :size="16" /> {{ calls[hand.kind][0] }}
+            <b>{{ count }}/{{ hand.hits?.length }}</b></template
+          >
+        </div>
+      </div>
+      <div id="fileHint" role="status" :hidden="!failed">{{ L.missing }}</div>
+      <div
+        id="lyrics"
+        ref="lyrics"
+        tabindex="0"
+        :aria-label="L.synced"
+        @wheel.passive="follow = false"
+        @touchmove.passive="follow = false"
+        @pointerdown="lyrics && $event.offsetX >= lyrics.clientWidth && (follow = false)"
+        @keydown="key"
+      >
+        <template v-for="(row, i) in rows" :key="i">
+          <button v-if="row.sec !== -1" class="divider" :data-sec="row.sec" @click="gotoSection(row.sec)">
+            <b>{{ String(row.sec + 1).padStart(2, '0') }}</b
+            >{{ label(row.sec) }}<i></i>
+          </button>
+          <div class="lyric" :class="{ hasSpan: row.rails.length, current: current === i }">
+            <span
+              v-for="r in row.rails"
+              :key="r.index"
+              class="rail"
+              :class="[r.kind, r.edge, { voice: r.voice }]"
+              :data-span="r.index"
+              role="img"
+              :title="r.title"
+              :aria-label="r.title"
+              ><Icon v-if="r.edge !== 'start'" :name="r.kind" :size="13"
+            /></span>
+            <button
+              class="words"
+              :data-line="i"
+              :title="format('jumpTo', time(row.at))"
+              @click="seek(row.at)"
+            >
+              <time>{{ time(row.at) }}</time
+              ><span lang="ja"
+                ><template v-for="(p, j) in row.parts" :key="j"
+                  ><span v-if="p.sung || p.value === 'Ω'" :class="{ sung: p.sung, greek: p.value === 'Ω' }">{{
+                    p.value
+                  }}</span
+                  ><template v-else>{{ p.value }}</template></template
+                ></span
+              >
+            </button>
+            <div class="marks"><CueButton v-for="cue in row.cues" :key="cue.index" v-bind="cue" /></div>
+          </div>
+        </template>
+        <div class="endspace"></div>
+      </div>
+      <button
+        id="return"
+        :class="{ gone: follow }"
+        data-do="follow"
+        @click="resumeFollow"
+      >
+        <Icon name="locate" :size="17" />{{ L.follow }}
+      </button>
+    </section>
+  </section>
+</template>
