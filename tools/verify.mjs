@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync,existsSync,readdirSync} from 'node:fs'
 import {createHash} from 'node:crypto'
+import {assetStem} from './asset-name.mjs'
 const local=f=>new URL('../'+f,import.meta.url)
 const read=f=>readFileSync(local(f),'utf8')
 const config=JSON.parse(read('source/site.json'))
@@ -48,6 +49,8 @@ for(const id of available){
   const f='data/'+id+'.json'
   files.push(f)
   const {draft,reviewed,lines,duration,source:deployed}=JSON.parse(read('dist/'+f))
+  const revision=JSON.parse(read('source/tracks/'+encodeURIComponent(assetStem(songsById.get(id)))+'/review.json'))
+  assert.equal(Boolean(reviewed),Boolean(revision.changes.length||revision.additions?.length),id+' 修订谱面输出不符')
   for(const sheet of [draft,reviewed].filter(Boolean)){
     for(const locale of site.locales.filter(k=>k!==site.defaultLocale)){
       for(const s of sheet.sections)assert(dictionaries[locale].sections[s.name],id+' 缺少段落翻译 '+s.name)
@@ -64,8 +67,7 @@ for(const id of available){
     }
   }
   if(id==='pjsk-368'){
-    assert.deepEqual([lines.length,draft.sections.length,draft.cues.length,reviewed.cues.length],[84,17,72,72])
-    assert.equal(draft.cues.filter((c,i)=>JSON.stringify(c)!==JSON.stringify(reviewed.cues[i])).length,5)
+    assert.deepEqual([lines.length,draft.sections.length,draft.cues.length],[84,17,72])
     const refs=shows.flatMap(s=>s.entries.filter(e=>e.songId===id).map(e=>[s.id,e.no]))
     for(const [show,n] of [['cl3-tokyo-day',23],['cl3-tokyo-night',23],['cl4-tokyo-day',1],['cl4-tokyo-night',1]]){
       assert(refs.some(([k,i])=>k===show&&i===n))

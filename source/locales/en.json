@@ -141,17 +141,25 @@
   "timesShort": "Counts",
   "dance": "Beat",
   "calls": {
+    "tap": [
+      "Tap",
+      "Make a small forward stroke on each mark and let your wrist return naturally. In fast songs the marks may fall every other beat."
+    ],
     "hit": [
       "Ura hit",
       "On beats 1 and 3 pull back. Push forward on 2 and 4. Count the pushes. A gesture alone needs no chant."
     ],
     "jump": [
       "Ura lift",
-      "On the same beats as an ura hit, lift instead of pushing. Keep your feet planted and follow separate vocal cues."
+      "Lift on the same beats as an ura hit, in time with repeated “ハイ” calls. You can keep your feet planted. Follow the pink cues where chanting is allowed."
     ],
     "wave": [
       "Wave",
-      "Sweep gently from side to side. Change direction on each marked beat and keep long sweeps even."
+      "Sweep from side to side in front of you. Change direction on each marked beat. Left and right count as two sweeps."
+    ],
+    "raise": [
+      "Rise",
+      "Start low on each mark and slowly raise your light stick with the phrase. Lower it gently as the phrase ends."
     ],
     "clap": [
       "Clap",
@@ -159,7 +167,7 @@
     ],
     "ppph": [
       "PPPH",
-      "Clap three times, then call “Hyu” and lift. This example claps on 1, 3 and 3&, with the response on 4."
+      "Clap on 1, 3 and 3&, then lift on 4 to finish one round. Follow the pink cue for the call, such as “ハイ”. Look for three dots and a diamond."
     ],
     "alert": [
       "Lead-in",
@@ -171,7 +179,7 @@
     ],
     "reply": [
       "Reply",
-      "Wait for the gap after the lead. Call the marked words, following the highlights for multi-part replies."
+      "Follow the highlighted words. Answer in the gap or join a chant on the recording in unison. Say each word once."
     ]
   }
 }

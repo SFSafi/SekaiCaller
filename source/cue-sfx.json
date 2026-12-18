@@ -24,6 +24,9 @@
     { "type": "tone", "wave": "triangle", "f1": 988, "f2": 988, "dur": 0.08, "gain": 0.68 }
   ],
   "voices": {
+    "tap": [
+      { "type": "tone", "wave": "triangle", "f1": 840, "f2": 440, "dur": 0.065, "gain": 0.75 }
+    ],
     "clap": [
       { "type": "noise", "freq": 1600, "q": 0.8, "dur": 0.075, "gain": 1.4 },
       { "type": "noise", "delay": 0.012, "freq": 2400, "q": 1.0, "dur": 0.065, "gain": 1.1 },
@@ -39,6 +42,9 @@
     ],
     "wave": [
       { "type": "tone", "wave": "triangle", "f1": 680, "f2": 520, "dur": 0.085, "gain": 0.65 }
+    ],
+    "raise": [
+      { "type": "tone", "wave": "sine", "f1": 480, "f2": 960, "dur": 0.24, "gain": 0.48 }
     ],
     "ppph": [
       { "type": "tone", "wave": "triangle", "f1": 1100, "f2": 1650, "dur": 0.085, "gain": 0.95 }

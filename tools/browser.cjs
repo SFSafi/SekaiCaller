@@ -45,7 +45,9 @@ const errors=[]
       ends:document.querySelectorAll('.rail.stop').length,duration:document.querySelector('audio').duration
     }))
     console.log(data)
-    assert.equal(data.lyrics,84);assert.equal(data.markers,72);assert.equal(data.rails,data.ends);assert(data.other>32)
+    const first=require('../dist/data/'+defaultTrack+'.json')
+    assert.equal(data.lyrics,first.lines.length);assert.equal(data.markers,(first.reviewed||first.draft).cues.length)
+    assert.equal(data.rails,data.ends);assert(data.other>32)
     assert.equal(await p.locator('.sheetbar button').count(),1)
     assert.equal(await p.locator('#find,#switchCalls,#loop,[data-do=settings],#sheetPick,#localFile').count(),0)
     assert(await p.locator('.rail:visible').count())

@@ -75,7 +75,12 @@ const hand = computed(() => {
   const t = position.value
   if (playing.value || t > 0) return sheet.cues.find((c) => !vocal(c) && t >= c.at - 0.45 && t < c.end)
 })
-const count = computed(() => hand.value?.hits?.filter((h) => h <= position.value).length ?? 0)
+const count = computed(() => {
+  const steps = hand.value?.hits ?? []
+  const size = hand.value?.kind === 'ppph' ? 4 : 1
+  const done = steps.filter((h) => h <= position.value).length
+  return Math.floor(done / size) + '/' + steps.length / size
+})
 function behavior(instant: boolean): ScrollBehavior {
   return instant || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
 }
@@ -181,7 +186,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', align))
         <div id="beat" aria-hidden="true">
           <template v-if="hand"
             ><Icon :name="hand.kind" :size="16" /> {{ calls[hand.kind][0] }}
-            <b>{{ count }}/{{ hand.hits?.length }}</b></template
+            <b>{{ count }}</b></template
           >
         </div>
       </div>

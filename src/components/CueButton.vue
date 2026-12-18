@@ -12,6 +12,11 @@ const {
   vocal,
 } = defineProps<{ cue: Cue; index: number; name: string; vocal: boolean }>()
 const active = computed(() => position.value >= c.at && position.value < c.end)
+const repeated = computed(() => {
+  if (c.kind !== 'reply' || !c.hits || c.hits.length <= 6) return
+  const words = c.label.split(' ')
+  if (words.every((word) => word === words[0])) return words[0]
+})
 const state = computed(() => {
   const t = position.value
   if (!active.value) return t >= c.at - 0.89 && t < c.at ? 'soon' : ''
@@ -37,7 +42,10 @@ const syllable = computed(() =>
   >
     <Icon :name="c.kind" :size="16" />{{ vocal ? calls[c.kind][0] : name
     }}<strong v-if="vocal && c.kind !== 'sing'" lang="ja"
-      ><template v-if="c.hits"
+      ><template v-if="repeated && c.hits"
+        ><em :class="{ saying: state === 'beat' }">{{ repeated }}</em>
+        {{ active ? (syllable ?? -1) + 1 + '/' : '×' }}{{ c.hits.length }}</template
+      ><template v-else-if="c.hits"
         ><template v-for="(word, i) in c.label.split(' ')" :key="i"
           >{{ i ? ' ' : '' }}<em :class="{ saying: i === syllable }">{{ word }}</em></template
         ></template

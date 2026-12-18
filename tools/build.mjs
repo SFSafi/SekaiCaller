@@ -1,4 +1,5 @@
 import {assetStem} from './asset-name.mjs'
+import {compileTrack} from './sheets.mjs'
 import fs from 'node:fs'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
@@ -42,70 +43,6 @@ export function buildContent(){
   assert(Object.values(site.pageSize).every(n=>Number.isInteger(n)&&n>0))
   assert(site.locales.every(k=>/^[a-zA-Z0-9-]+$/.test(k)))
 
-  function references(id,dir){
-    const record=json(dir+'references')
-    assert.equal(record.songId,id)
-    assert(record.lyrics?.trim()&&record.recording?.trim()&&/^\d{4}-\d{2}-\d{2}$/.test(record.date))
-    const keys=new Set()
-    assert(Array.isArray(record.draft)&&Array.isArray(record.check),id+' 缺少初制或复核来源列表')
-    for(const item of [...record.draft,...record.check]){
-      assert(item.id?.trim()&&!keys.has(item.id)&&item.url?.trim()&&item.note?.trim(),id+' 来源缺项或 ID 重复')
-      keys.add(item.id)
-    }
-    return keys
-  }
-  function compile({id,duration},stem){
-    const dir='tracks/'+stem+'/'
-    const refs=references(id,dir)
-    const raw=read('source/'+dir+'blind.json')
-    const draft=JSON.parse(raw)
-    const review=json(dir+'review')
-    assert.equal(sha(raw.replace(/\r\n/g,'\n')),review.draftSha256,id+' 初稿有变更，请重新校对')
-    const lines=read('source/'+dir+'lyrics.lrc').split(/\r?\n/).flatMap(line=>{
-      const m=/^\[(\d+):(\d+\.\d+)\]\s*(.*)$/.exec(line.trim())
-      assert(!line.trim()||m&&+m[2]<60,id+' 无效的歌词时间标签')
-      assert(!m||!/^L\d+\s/.test(m[3]),id+' 找句提示不能用作歌词')
-      return m&&m[3] ? [{at:Math.round((+m[1]*60+ +m[2])*1000)/1000,text:m[3].trim()}] : []
-    })
-    assert(lines.length&&lines.every((l,i)=>l.at<duration&&(!i||lines[i-1].at<l.at)))
-    const reviewed=structuredClone(draft)
-    for(const change of review.changes){
-      const matches=reviewed.cues.filter(c=>c.at===change.at&&c.kind===change.kind)
-      assert.equal(matches.length,1,'修订未匹配唯一事件')
-      assert(change.basis&&Array.isArray(change.refs)&&change.refs.every(k=>refs.has(k)),'无效的修订依据')
-      Object.assign(matches[0],change)
-    }
-    const anchors=new Map(lines.map(l=>[l.at,l.text]))
-    function sheet({sections,cues}){
-      assert(sections.length&&sections.every((s,i,a)=>s.name?.trim()&&anchors.has(s.at)&&(!i||a[i-1].at<s.at)))
-      assert(cues.length,id+' 缺少应援事件')
-      const ends={hand:0,voice:0}
-      for(const c of cues){
-        assert(anchors.has(c.line),'无效的歌词锚点 '+c.line)
-        assert(c.at>=0&&c.at<c.end&&c.end<=duration,JSON.stringify(c))
-        assert(Object.hasOwn(dictionaries[site.defaultLocale].calls,c.kind)&&c.label?.trim())
-        const lane=['sing','reply','alert'].includes(c.kind)?'voice':'hand'
-        assert(ends[lane]<=c.at,id+' 同轨重叠或顺序错误 '+c.at)
-        ends[lane]=c.end
-        if(lane==='hand'){
-          assert(Array.isArray(c.hits)&&c.hits.length&&c.hits[0]===c.at,id+' 缺少首拍 '+c.at)
-          const count=c.label.match(/ ×(\d+)$/)
-          if(count&&c.kind!=='ppph')assert.equal(+count[1],c.hits.length,id+' 动作次数不符 '+c.at)
-        }
-        if(c.kind==='reply'&&c.hits)assert.equal(c.label.split(' ').length,c.hits.length,id+' 接声分词与落点不符 '+c.at)
-        if(c.kind==='sing'){
-          const part=c.label.replace(/[!！]$/,'').replace(/ ×\d+$/,'')
-          assert(part&&anchors.get(c.line).includes(part),id+' 跟唱未匹配原句 '+c.at)
-        }
-        assert((c.hits||[]).every((t,i,a)=>t>=c.at&&t<c.end&&(!i||a[i-1]<t)),JSON.stringify(c))
-      }
-      // Select fields explicitly. Editorial notes, sources and patch reasons stay local.
-      return {sections:sections.map(({at,name})=>({at,name})),
-        cues:cues.map(({at,kind,label,line,end,hits})=>({at,kind,label,line,end,hits}))}
-    }
-    return {duration,lines,draft:sheet(draft),reviewed:review.changes.length?sheet(reviewed):undefined}
-  }
-
   // A game ID identifies the song across the catalog, setlists and practice files.
   const stems=new Map()
   for(const song of catalog.songs){
@@ -133,7 +70,7 @@ export function buildContent(){
       assert.equal(sha(audio),t.sha256,t.id+' 音频校验失败')
       assert.equal(Math.round(movieDuration(audio)*1000)/1000,t.duration,t.id+' 音轨时长不符')
     }else if(bundleAudio)throw Error('缺少发布所需的全曲 assets/'+t.file)
-    compiled.set(t.id,compile(t,stem))
+    compiled.set(t.id,compileTrack(t,stem,dictionaries[site.defaultLocale].calls))
   }
   const out=file('.generated/')
   if(fs.existsSync(out)){

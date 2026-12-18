@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict'
+import { createHash, randomUUID } from 'node:crypto'
+import { once } from 'node:events'
+import { mkdtempSync, mkdirSync, readFileSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import { pathToFileURL } from 'node:url'
+import { editorApi } from './editor.mjs'
+import { compileTrack } from './sheets.mjs'
+
+test('手工保存沿用冻结锚点和原引用，新增事件可编译，冲突不覆盖文件', async t => {
+  const folder = mkdtempSync(join(tmpdir(), 'sekaicaller-editor-'))
+  const root = pathToFileURL(folder + '/')
+  const dirs = ['source', 'source/locales', 'source/tracks', 'source/tracks/pjsk-1_Fixture']
+  const written = []
+  t.after(() => {
+    for (const file of written.reverse()) unlinkSync(file)
+    for (const dir of dirs.toReversed()) rmdirSync(new URL(dir, root))
+    rmdirSync(root)
+  })
+  for (const dir of dirs) mkdirSync(new URL(dir, root))
+  const write = (path, content) => {
+    const file = new URL(path, root)
+    writeFileSync(file, typeof content === 'string' ? content : JSON.stringify(content))
+    written.push(file)
+    return file
+  }
+  const track = { id: 'pjsk-1', file: 'pjsk-1_Fixture.m4a', duration: 12 }
+  const calls = { wave: ['横挥', '测试'], reply: ['回应', '测试'] }
+  write('source/site.json', { defaultTrack: track.id, defaultLocale: 'zh-CN', tracks: [track] })
+  write('source/catalog.json', { songs: [{ id: track.id, title: 'Fixture' }] })
+  write('source/locales/zh-CN.json', { calls })
+  const dir = dirs.at(-1) + '/'
+  const raw = JSON.stringify({
+    sections: [{ at: 0, name: '起段' }],
+    cues: [
+      { kind: 'wave', label: '横挥 ×2', line: 0, at: 1, end: 3, hits: [1, 2] },
+      { kind: 'reply', label: 'ハイ', line: 4, at: 4, end: 4.5 },
+    ],
+  }) + '\n'
+  const blindFile = write(dir + 'blind.json', raw)
+  write(dir + 'lyrics.lrc', '[00:00.000] First\n[00:04.000] Second\n')
+  write(dir + 'references.json', {
+    songId: track.id, date: '2026-01-01', lyrics: 'fixture', recording: 'fixture',
+    draft: [], check: [{ id: 'known', url: 'https://example.com/', note: 'fixture' }],
+  })
+  const draftSha256 = createHash('sha256').update(raw).digest('hex')
+  const reviewFile = write(dir + 'review.json', {
+    draftSha256, changes: [{ at: 1, kind: 'wave', hits: [1, 2.1], basis: '原复核依据', refs: ['known'] }],
+  })
+
+  let handler
+  editorApi(root).configureServer({ middlewares: { use(fn) { handler = fn } } })
+  const server = createServer((req, res) => handler(req, res, () => res.writeHead(404).end()))
+  t.after(() => server.close())
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const url = 'http://127.0.0.1:' + server.address().port + '/__editor/tracks/' + track.id
+  const initial = await (await fetch(url)).json()
+  const moved = { id: initial.rows[0].id, cue: { ...initial.rows[0].cue, at: 1.01, end: 3.01, hits: [1.01, 2.11] } }
+  const addition = { id: 'added:' + randomUUID(), cue: { kind: 'reply', label: 'ハイ', line: 0, at: 2.11, end: 2.4 } }
+  const put = (revision, rows) => fetch(url, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ revision, rows, note: '对准鼓声' }),
+  })
+  const response = await put(initial.revision, [moved, addition])
+  const { revision, error } = await response.json()
+  assert.equal(response.status, 200, error)
+  assert.notEqual(revision, initial.revision)
+  const saved = readFileSync(reviewFile, 'utf8')
+  const review = JSON.parse(saved)
+  assert.equal(readFileSync(blindFile, 'utf8'), raw)
+  assert.equal(review.draftSha256, draftSha256)
+  assert.deepEqual(review.changes[0].refs, ['known'])
+  assert.equal(review.changes[0].at, 1)
+  assert.match(review.changes[0].basis, /原复核依据\n手工调谱：对准鼓声/)
+  assert.equal(review.changes[1].remove, true)
+  assert.deepEqual(compileTrack(track, 'pjsk-1_Fixture', calls, root).reviewed.cues, [moved.cue, addition.cue])
+  assert.equal((await put(initial.revision, initial.rows)).status, 409)
+  const overlap = { id: 'added:' + randomUUID(), cue: { kind: 'wave', line: 0, label: '横挥', at: 2, end: 3, hits: [2] } }
+  const invalid = await put(revision, [moved, addition, overlap])
+  assert.equal(invalid.status, 422)
+  assert.match((await invalid.json()).issues[0].message, /同轨/)
+  assert.equal(readFileSync(reviewFile, 'utf8'), saved)
+})

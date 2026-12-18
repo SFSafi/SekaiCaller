@@ -1,0 +1,38 @@
+export const vocalKinds = ['sing', 'reply', 'alert']
+const timestamp = n => Number.isFinite(n) && n === Math.round(n * 1000) / 1000
+
+export function sheetIssues({ sections, cues }, lines, duration, calls) {
+  const anchors = new Map(lines.map(l => [l.at, l.text]))
+  const issues = []
+  if (!sections.length || !sections.every((s, i, a) => s.name?.trim() && anchors.has(s.at) && (!i || a[i - 1].at < s.at))) issues.push({ message: '段落的歌词锚点或顺序无效' })
+  if (!cues.length) issues.push({ message: '至少保留一个 Call' })
+  const ends = { hand: 0, voice: 0 }
+  for (const [index, c] of cues.entries()) {
+    const fail = message => issues.push({ index, message })
+    const label = typeof c.label === 'string' ? c.label : ''
+    if (!anchors.has(c.line)) fail('没有对应的歌词行')
+    if (!timestamp(c.at) || !timestamp(c.end) || c.at < 0 || c.at >= c.end || c.end > duration) fail('起止时间超出歌曲范围，或结束不晚于开始')
+    if (!Object.hasOwn(calls, c.kind) || !label.trim()) fail('请选择动作，并填写标记或喊词')
+    const voice = vocalKinds.includes(c.kind)
+    const lane = voice ? 'voice' : 'hand'
+    if (ends[lane] > c.at) fail('和前一个同轨 Call 重叠')
+    if (Number.isFinite(c.end)) ends[lane] = Math.max(ends[lane], c.end)
+    const hits = c.hits ?? []
+    if (!Array.isArray(hits) || !hits.every((t, i) => timestamp(t) && t >= c.at && t < c.end && (!i || hits[i - 1] < t))) {
+      fail('落点必须按顺序排列，并且位于起点和收尾之间')
+      continue
+    }
+    if (!voice) {
+      if (!hits.length || hits[0] !== c.at) fail('手部动作的第一个落点必须等于起点')
+      const count = label.match(/ ×(\d+)$/)
+      if (c.kind === 'ppph' && !(count && +count[1] * 4 === hits.length)) fail('PPPH 每轮要有三掌和一次上击，标记末尾写「 ×轮数」')
+      if (c.kind !== 'ppph' && count && +count[1] !== hits.length) fail('标记上的次数与落点数量不符')
+    }
+    if (c.kind === 'reply' && c.hits && label.split(' ').length !== hits.length) fail('回应的每组喊词对应一个落点，请用空格分开')
+    if (c.kind === 'sing') {
+      const part = label.replace(/[!！]$/, '').replace(/ ×\d+$/, '')
+      if (!part || !anchors.get(c.line)?.includes(part)) fail('跟唱词必须来自选中的歌词行')
+    }
+  }
+  return issues
+}

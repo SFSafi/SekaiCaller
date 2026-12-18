@@ -136,6 +136,11 @@ export function toggleKeep() {
 }
 export const hits = computed(() =>
   (sheet.value?.cues ?? [])
-    .flatMap((c) => (c.hits?.length ? c.hits : [c.at]).map((t) => ({ t, kind: c.kind })))
+    .flatMap((c) =>
+      (c.hits?.length ? c.hits : [c.at]).map((t, i) => ({
+        t,
+        kind: c.kind === 'ppph' && i % 4 !== 3 ? 'clap' : c.kind,
+      })),
+    )
     .sort((a, b) => a.t - b.t),
 )

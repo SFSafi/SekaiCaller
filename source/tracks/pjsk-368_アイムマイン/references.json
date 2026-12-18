@@ -1,6 +1,6 @@
 {
   "songId": "pjsk-368",
-  "date": "2026-12-17",
+  "date": "2026-12-18",
   "recording": "https://www.nicovideo.jp/watch/sm42848749",
   "lyrics": "https://lrclib.net/api/get/15159989",
   "draft": [],
@@ -19,6 +19,11 @@
       "id": "offvocal",
       "url": "https://halyosy.com/downloads",
       "note": "作者伴奏约 03:19，用于核对末次 A 的收声。"
+    },
+    {
+      "id": "signal",
+      "url": "assets/pjsk-368_アイムマイン.m4a",
+      "note": "复听序唱、两次抱き締めて、桥段与弱副歌的声部变化，并核对两轮电学单位接词和里拍。"
     }
   ]
 }
