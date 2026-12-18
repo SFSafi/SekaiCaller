@@ -60,17 +60,14 @@ export interface Track {
   draft: Sheet
   reviewed?: Sheet
 }
-export interface Voice {
-  type: string
+export type Voice = {
   delay?: number
   gain: number
   dur: number
-  freq?: number
-  q?: number
-  f1?: number
-  f2?: number
-  wave?: OscillatorType
-}
+} & (
+  | { type: 'noise'; freq: number; q: number }
+  | { type: 'tone'; f1: number; f2: number; wave: OscillatorType; attack?: number }
+)
 export interface Hit {
   lane: string
   color: string
@@ -108,14 +105,12 @@ export interface Catalog {
     kinds: Record<string, Partial<Hit>>
   }
   cueSfx: {
-    defaults: { mode: string; volume: number; offsetMs: number }
+    defaults: { cues: Record<string, { visible: boolean; sound: boolean | null }>; mode: string; volume: number; offsetMs: number }
     offsetRangeMs: [number, number]
     offsetStepMs: number
     lookaheadSec: number
     vocalKinds: string[]
     compressor: DynamicsCompressorOptions
-    testSequence: { kind: string; delay: number }[]
-    defaultVoice: Voice[]
     voices: Record<string, Voice[]>
   }
 }

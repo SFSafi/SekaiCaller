@@ -8,6 +8,8 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { pathToFileURL } from 'node:url'
 import { editorApi } from './editor.mjs'
+import { sheetIssues, alertLabel } from '../src/editor/sheet-rules.mjs'
+import { cueRuns } from '../src/cueRuns.mjs'
 import { compileTrack } from './sheets.mjs'
 
 test('手工保存沿用冻结锚点和原引用，新增事件可编译，冲突不覆盖文件', async t => {
@@ -28,7 +30,7 @@ test('手工保存沿用冻结锚点和原引用，新增事件可编译，冲�
     return file
   }
   const track = { id: 'pjsk-1', file: 'pjsk-1_Fixture.m4a', duration: 12 }
-  const calls = { wave: ['横挥', '测试'], reply: ['回应', '测试'] }
+  const calls = { wave: ['雨刷', '测试'], reply: ['回应', '测试'] }
   write('source/site.json', { defaultTrack: track.id, defaultLocale: 'zh-CN', tracks: [track] })
   write('source/catalog.json', { songs: [{ id: track.id, title: 'Fixture' }] })
   write('source/locales/zh-CN.json', { calls })
@@ -36,7 +38,7 @@ test('手工保存沿用冻结锚点和原引用，新增事件可编译，冲�
   const raw = JSON.stringify({
     sections: [{ at: 0, name: '起段' }],
     cues: [
-      { kind: 'wave', label: '横挥 ×2', line: 0, at: 1, end: 3, hits: [1, 2] },
+      { kind: 'wave', label: '雨刷 ×2', line: 0, at: 1, end: 3, hits: [1, 2] },
       { kind: 'reply', label: 'ハイ', line: 4, at: 4, end: 4.5 },
     ],
   }) + '\n'
@@ -79,9 +81,34 @@ test('手工保存沿用冻结锚点和原引用，新增事件可编译，冲�
   assert.equal(review.changes[1].remove, true)
   assert.deepEqual(compileTrack(track, 'pjsk-1_Fixture', calls, root).reviewed.cues, [moved.cue, addition.cue])
   assert.equal((await put(initial.revision, initial.rows)).status, 409)
-  const overlap = { id: 'added:' + randomUUID(), cue: { kind: 'wave', line: 0, label: '横挥', at: 2, end: 3, hits: [2] } }
+  const overlap = { id: 'added:' + randomUUID(), cue: { kind: 'wave', line: 0, label: '雨刷', at: 2, end: 3, hits: [2] } }
   const invalid = await put(revision, [moved, addition, overlap])
   assert.equal(invalid.status, 422)
   assert.match((await invalid.json()).issues[0].message, /同轨/)
   assert.equal(readFileSync(reviewFile, 'utf8'), saved)
+})
+
+test('完整警报含起喊、Se-no 和两长四短，逐声标八个落点', () => {
+  const issues = (label, hits) => sheetIssues({
+    sections: [{ at: 0, name: 'B' }],
+    cues: [{ at: 0, end: 5, line: 0, kind: 'alert', label, hits }],
+  }, [{ at: 0, text: '♪' }], 5, { alert: ['警报', '领喊'] })
+  const points = [0, 1.2, 1.8, 2.4, 3, 3.3, 3.6, 3.9]
+  assert.deepEqual(issues(alertLabel, points), [])
+  assert(issues('せーの', points).length)
+  assert(issues(alertLabel, points.slice(0, 7)).length)
+  assert(issues(alertLabel, [0.1, ...points.slice(1)]).length)
+})
+
+test('连续同型动作只标一次，跨过回应，停拍或换势后重标，原始落点不变', () => {
+  const move = (at, kind = 'tap') => ({ kind, line: at, at, end: at + 1.2, label: '动作 ×2', hits: [at, at + 1] })
+  const reply = { kind: 'reply', at: 1, line: 0, end: 2, label: '応援' }
+  const original = [move(0), reply, move(2), move(6), move(8, 'hit'), move(10, 'raise'), move(11.2, 'raise')]
+  const copy = structuredClone(original)
+  const runs = cueRuns(original)
+  assert.deepEqual(runs.map(c => c.kind), ['tap', 'reply', 'tap', 'hit', 'raise'])
+  assert.deepEqual(runs[0].hits, [0, 1, 2, 3])
+  assert.equal(runs[0].end, 3.2)
+  assert.equal(runs[0].label, '动作')
+  assert.deepEqual(original, copy)
 })

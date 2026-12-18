@@ -1,4 +1,5 @@
 export const vocalKinds = ['sing', 'reply', 'alert']
+export const alertLabel = 'Hai Se-no Hai-Hai-HaiHaiHaiHai'
 const timestamp = n => Number.isFinite(n) && n === Math.round(n * 1000) / 1000
 
 export function sheetIssues({ sections, cues }, lines, duration, calls) {
@@ -28,6 +29,8 @@ export function sheetIssues({ sections, cues }, lines, duration, calls) {
       if (c.kind === 'ppph' && !(count && +count[1] * 4 === hits.length)) fail('PPPH 每轮要有三掌和一次上击，标记末尾写「 ×轮数」')
       if (c.kind !== 'ppph' && count && +count[1] !== hits.length) fail('标记上的次数与落点数量不符')
     }
+    if (c.kind === 'alert' && (label !== alertLabel || hits.length !== 8 || hits[0] !== c.at))
+      fail('警报须从起点开始标八个落点，喊词为 ' + alertLabel)
     if (c.kind === 'reply' && c.hits && label.split(' ').length !== hits.length) fail('回应的每组喊词对应一个落点，请用空格分开')
     if (c.kind === 'sing') {
       const part = label.replace(/[!！]$/, '').replace(/ ×\d+$/, '')

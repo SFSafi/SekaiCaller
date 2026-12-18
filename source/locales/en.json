@@ -1,9 +1,9 @@
 {
   "language": "English",
-  "sfx": "Cue SFX",
+  "sfx": "Cue settings",
   "sfxOff": "Off",
   "sfxHands": "Hands only",
-  "sfxAll": "All cues",
+  "sfxAll": "As selected",
   "sfxVol": "SFX volume",
   "sfxLead": "SFX lead",
   "sfxTest": "Test",
@@ -128,7 +128,7 @@
   "pattern": "Pattern",
   "example": "4/4 examples",
   "times": "Clap ×4 means four claps. PPPH ×4 means four complete patterns.",
-  "rail": "Keep the motion going along the line on the right. Stop at the dot.",
+  "rail": "A continuous motion is marked once. Follow the beat strip until the line on the right ends in a dot.",
   "voices": "Pink cues are vocal. Sing the underlined words. Hand and voice cues can overlap.",
   "guideNote": "Each number is one beat. & falls halfway between beats. Act on the lit steps and lift on ↑.",
   "etiquette1": "Check the event rules. Stay quiet or seated where required.",
@@ -141,37 +141,33 @@
   "timesShort": "Counts",
   "dance": "Beat",
   "calls": {
-    "tap": [
-      "Tap",
-      "Make a small forward stroke on each mark and let your wrist return naturally. In fast songs the marks may fall every other beat."
-    ],
     "hit": [
       "Ura hit",
-      "On beats 1 and 3 pull back. Push forward on 2 and 4. Count the pushes. A gesture alone needs no chant."
+      "Use sparingly with a clear backbeat. Pull back on 1 and 3 and push forward on 2 and 4."
     ],
     "jump": [
       "Ura lift",
-      "Lift on the same beats as an ura hit, in time with repeated “ハイ” calls. You can keep your feet planted. Follow the pink cues where chanting is allowed."
+      "Common in fast intros, breaks and outros. Say Hai on each lift, even without a reply mark. You can keep your feet planted."
     ],
-    "wave": [
-      "Wave",
-      "Sweep from side to side in front of you. Change direction on each marked beat. Left and right count as two sweeps."
+    "tap": [
+      "Forward swing",
+      "The usual stroke. Swing forward on each mark and return naturally. Fast songs may use half time."
+    ],
+    "fast": [
+      "Fast swing",
+      "Use smaller, quicker forward strokes to follow the closely spaced marks in fast passages."
     ],
     "raise": [
       "Rise",
       "Start low on each mark and slowly raise your light stick with the phrase. Lower it gently as the phrase ends."
     ],
-    "clap": [
-      "Clap",
-      "Clap once on each lit step. Listen to the drums first. Two claps may be only half a beat apart."
-    ],
     "ppph": [
       "PPPH",
-      "Clap on 1, 3 and 3&, then lift on 4 to finish one round. Follow the pink cue for the call, such as “ハイ”. Look for three dots and a diamond."
+      "Often leads from a calmer pre-chorus into a big chorus. Sustain a soft Wu as you clap on 1, 3 and 3&, then lift and shout Hai on 4."
     ],
     "alert": [
       "Lead-in",
-      "A call warns of the next move. Get ready on “せーの” and enter on cue. A GT example has two long calls and four short ones in eight beats."
+      "Hai　Se-no　Hai-Hai-HaiHaiHaiHai. Two long calls and four short calls follow Se-no, usually before PPPH. Hidden by default."
     ],
     "sing": [
       "Sing along",
@@ -180,6 +176,29 @@
     "reply": [
       "Reply",
       "Follow the highlighted words. Answer in the gap or join a chant on the recording in unison. Say each word once."
+    ],
+    "clap": [
+      "Clap",
+      "Clap once per mark. Follow the exact spacing, including quick pairs."
+    ],
+    "choreo": [
+      "Choreography",
+      "Mirror the moves demonstrated on stage, keeping clear of others."
+    ],
+    "wave": [
+      "Wiper",
+      "When prompted on stage, sweep from side to side. Change direction at each mark. Left and right count as two."
+    ],
+    "special": [
+      "Custom",
+      "Follow the short note for this song and watch the performers for guidance."
     ]
-  }
+  },
+  "sfxMode": "Cue audio",
+  "sfxShow": "Show",
+  "sfxSound": "Sound",
+  "sfxKind": "Cue",
+  "sfxSilent": "No sound",
+  "sfxReset": "Reset cues",
+  "sfxHint": "Hidden cues stay silent and remember your sound choice."
 }

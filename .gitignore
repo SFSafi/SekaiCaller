@@ -6,6 +6,7 @@ assets/song-tmp/
 media/
 *.mp3
 *.wav
+!/assets/sfx/*.wav
 *.flac
 *.mp4
 *.mkv

@@ -2,7 +2,7 @@
 import { onUnmounted, ref } from 'vue'
 import { L, calls } from '../catalog'
 import Icon from '../components/Icon.vue'
-const patterns = { tap: 'x.x.x.x.', hit: '..x...x.', jump: '..↑...↑.', clap: 'x..xx...', ppph: 'x...xx↑.' }
+const patterns = { tap: 'x.x.x.x.', fast: 'xxxxxxxx', hit: '..x...x.', jump: '..↑...↑.', clap: 'x..xx...', ppph: 'x...xx↑.' }
 const steps = ['1', '&', '2', '&', '3', '&', '4', '&']
 const reading = [
   ['timesShort', 'times', 'repeat'],

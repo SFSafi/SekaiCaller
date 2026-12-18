@@ -1,18 +1,19 @@
 <script setup lang="ts">
-import { L } from '../catalog'
-import { mode, vol, sfxOffset, bumpLead, testSfx } from '../useCueSfx'
+import Icon from './Icon.vue'
+import { cueSettings, resetCues } from '../cueSettings'
+import { L, calls } from '../catalog'
+import { mode, vol, sfxOffset, bumpLead, testSfx, audible } from '../useCueSfx'
 </script>
 <template>
   <div class="sfxPanel">
     <div class="sfxRow">
-      <span>{{ L.sfx }}</span>
+      <span>{{ L.sfxMode }}</span>
       <div class="sfxCtrl">
-        <select id="sfxMode" v-model="mode" :aria-label="L.sfx">
+        <select id="sfxMode" v-model="mode" :aria-label="L.sfxMode">
           <option value="off">{{ L.sfxOff }}</option>
           <option value="hands">{{ L.sfxHands }}</option>
           <option value="all">{{ L.sfxAll }}</option>
         </select>
-        <button type="button" class="sfxTest" data-do="testSfx" @click="testSfx">{{ L.sfxTest }}</button>
       </div>
     </div>
     <div class="sfxRow">
@@ -41,6 +42,31 @@ import { mode, vol, sfxOffset, bumpLead, testSfx } from '../useCueSfx'
         <button type="button" class="sfxStep" data-do="sfxMore" :aria-label="L.sfxMore" @click="bumpLead(1)">
           +
         </button>
+      </div>
+    </div>
+    <div class="sfxHint">
+      <span>{{ L.sfxHint }}</span>
+      <button type="button" @click="resetCues">{{ L.sfxReset }}</button>
+    </div>
+    <div class="cueOptions">
+      <div class="cueOption headings">
+        <span>{{ L.sfxKind }}</span><span>{{ L.sfxShow }}</span>
+        <span>{{ L.sfxSound }}</span><span>{{ L.sfxTest }}</span>
+      </div>
+      <div v-for="(item, key) in cueSettings" :key="key" class="cueOption" :data-kind="key">
+        <span class="cue" :class="key"><Icon :name="key" :size="16" />{{ calls[key][0] }}</span>
+        <button
+          v-for="field in (['visible', 'sound'] as const)" :key="field"
+          v-show="item[field] !== null" type="button" role="switch"
+          :aria-checked="!!item[field]"
+          :aria-label="calls[key][0] + ' · ' + (field === 'visible' ? L.sfxShow : L.sfxSound)"
+          :class="{ dormant: field === 'sound' && !item.visible }"
+          @click="item[field] = !item[field]"
+        ></button>
+        <span v-if="item.sound === null" class="silent">{{ L.sfxSilent }}</span>
+        <button v-else type="button" class="sfxPreview" data-do="testSfx"
+          :aria-label="L.sfxTest + ' · ' + calls[key][0]" :disabled="!audible(key)"
+          @click="testSfx(key)"><Icon name="play" :size="14" /></button>
       </div>
     </div>
   </div>

@@ -1,12 +1,16 @@
 import { computed, ref, shallowRef } from 'vue'
 import { clamp, getData, loadPref, pref, site, songsById } from './catalog'
+import { cueSettings } from './cueSettings'
 import type { Song, Track } from './types'
 
 // One media element survives navigation. Its clock drives lyrics, sound and timeline.
 export const audio = document.querySelector<HTMLAudioElement>('#audio')!
 export const song = shallowRef(songsById.get(site.defaultTrack)!)
 export const track = shallowRef<Track>()
-export const sheet = computed(() => track.value?.reviewed ?? track.value?.draft)
+export const sheet = computed(() => {
+  const data = track.value?.reviewed ?? track.value?.draft
+  if (data) return { sections: data.sections, cues: data.cues.filter(c => cueSettings[c.kind].visible) }
+})
 export const playing = ref(false),
   failed = ref(false),
   toast = ref('')
@@ -137,9 +141,10 @@ export function toggleKeep() {
 export const hits = computed(() =>
   (sheet.value?.cues ?? [])
     .flatMap((c) =>
-      (c.hits?.length ? c.hits : [c.at]).map((t, i) => ({
-        t,
-        kind: c.kind === 'ppph' && i % 4 !== 3 ? 'clap' : c.kind,
+      (c.hits?.length ? c.hits : [c.at]).map((t, i, times) => ({
+        t, kind: c.kind, index: i,
+        spacing: Math.min(t - (times[i - 1] ?? -Infinity), (times[i + 1] ?? Infinity) - t),
+        span: (times[i + (c.kind === 'ppph' && i % 4 === 0 ? 3 : 1)] ?? c.end) - t,
       })),
     )
     .sort((a, b) => a.t - b.t),

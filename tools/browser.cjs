@@ -9,6 +9,7 @@ const {defaultTrack,tracks}=require('../source/site.json')
 const defaultAudio=tracks.find(t=>t.id===defaultTrack)
 const defaultLink='[href="#song/'+defaultTrack+'"]'
 const errors=[]
+const {cueRuns}=require('../src/cueRuns.mjs')
 ;(async()=>{
   const b=await chromium.launch({headless:true,executablePath:process.env.BROWSER_PATH||undefined,args:['--disable-background-networking','--disable-extensions','--no-first-run']})
   try{
@@ -46,7 +47,7 @@ const errors=[]
     }))
     console.log(data)
     const first=require('../dist/data/'+defaultTrack+'.json')
-    assert.equal(data.lyrics,first.lines.length);assert.equal(data.markers,(first.reviewed||first.draft).cues.length)
+    assert.equal(data.lyrics,first.lines.length);assert.equal(data.markers,cueRuns((first.reviewed||first.draft).cues.filter(c=>catalog.cueSfx.defaults.cues[c.kind].visible)).length)
     assert.equal(data.rails,data.ends);assert(data.other>32)
     assert.equal(await p.locator('.sheetbar button').count(),1)
     assert.equal(await p.locator('#find,#switchCalls,#loop,[data-do=settings],#sheetPick,#localFile').count(),0)
@@ -164,6 +165,17 @@ const errors=[]
     await p.mouse.click(timeline.x+timeline.width*.8,timeline.y+timeline.height/2)
     await p.waitForFunction(t=>document.querySelector('audio').currentTime>t+1,beforeSeek)
     await click('#sfxBtn')
+    assert.equal(await p.locator('.cueOption[data-kind]').count(),13)
+    const alert = p.locator('[data-kind=alert]')
+    assert.equal(await alert.getByRole('switch').first().getAttribute('aria-checked'),'false')
+    assert.equal(await alert.getByRole('switch').last().getAttribute('aria-checked'),'true')
+    assert(await alert.locator('.sfxPreview').isDisabled())
+    await alert.getByRole('switch').first().click()
+    assert(await alert.locator('.sfxPreview').isEnabled())
+    await click('[data-kind=sing] [role=switch]')
+    assert.equal(await p.locator('#lyrics .sing,#lyrics .sung').count(),0)
+    await click('.sfxHint button')
+    assert(await p.locator('#lyrics .sung').count())
     await p.selectOption('#sfxMode','hands')
     await range('#sfxVolume',42)
     assert.equal(await p.innerText('#sfxLevel'),'42%')
@@ -184,6 +196,7 @@ const errors=[]
         return track&&audio.getAttribute('src')===track.source&&Math.abs(audio.duration-track.duration)<.02
       },track)
       const sheet=track.reviewed||track.draft
+      sheet.cues=cueRuns(sheet.cues.filter(c=>catalog.cueSfx.defaults.cues[c.kind].visible))
       assert.equal(await p.locator('.lyric').count(),track.lines.length)
       assert.equal(await p.locator('[data-cue]').count(),sheet.cues.length)
       assert.equal(await p.locator('#sections [data-sec]').count(),sheet.sections.length)

@@ -23,7 +23,7 @@ const state = computed(() => {
   return c.hits?.some((h) => h <= t && t < h + 0.12) ? 'beat' : 'on'
 })
 const syllable = computed(() =>
-  c.kind === 'reply' && c.hits
+  (c.kind === 'reply' || c.kind === 'alert') && c.hits
     ? active.value
       ? c.hits.findLastIndex((h) => h <= position.value)
       : -1
@@ -42,7 +42,12 @@ const syllable = computed(() =>
   >
     <Icon :name="c.kind" :size="16" />{{ vocal ? calls[c.kind][0] : name
     }}<strong v-if="vocal && c.kind !== 'sing'" lang="ja"
-      ><template v-if="repeated && c.hits"
+      ><template v-if="c.kind === 'alert'">
+        <template v-for="(word, i) in ['Hai', 'Se-no', 'Hai', 'Hai', 'Hai', 'Hai', 'Hai', 'Hai']" :key="i"
+          >{{ ['', '　', '　', '-', '-'][i] }}<em :class="{ saying: i === syllable }">{{ word }}</em></template
+        >
+      </template>
+      <template v-else-if="repeated && c.hits"
         ><em :class="{ saying: state === 'beat' }">{{ repeated }}</em>
         {{ active ? (syllable ?? -1) + 1 + '/' : '×' }}{{ c.hits.length }}</template
       ><template v-else-if="c.hits"

@@ -4,7 +4,7 @@ import type { Cue, Line, Section } from '../types'
 import words from '../../source/locales/editor/zh-CN.json'
 import Glyph from './Glyph.vue'
 import Waveform from './Waveform.vue'
-import { sheetIssues, vocalKinds } from './sheet-rules.mjs'
+import { alertLabel, sheetIssues, vocalKinds } from './sheet-rules.mjs'
 import { clamp, clock, roundTime, useAudio, type Loop } from './useAudio'
 
 type Row = { id: string; cue: Cue }
@@ -252,8 +252,8 @@ function setKind(kind: string) {
   const c = selected.value?.cue
   if (!c || c.kind === kind) return
   const hand = !voices.has(kind)
-  const hits = hand ? [...new Set([c.at, ...(c.hits ?? [])])] : c.hits
-  const label = hand ? countLabel({ ...c, kind, label: kindName(kind) }, hits!) : voices.has(c.kind) ? c.label : ''
+  const hits = hand || kind === 'alert' ? [...new Set([c.at, ...(c.hits ?? [])])] : c.hits
+  const label = kind === 'alert' ? alertLabel : hand ? countLabel({ ...c, kind, label: kindName(kind) }, hits!) : voices.has(c.kind) ? c.label : ''
   patch({ kind, hits, label })
 }
 function addCue(voice: boolean) {

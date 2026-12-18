@@ -1,6 +1,8 @@
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { clamp, cueSfx as cfg, loadPref, pref } from './catalog'
 import { audio, dragging, fullPlayer, hits, playing, rate, seekRevision } from './player'
+import { cueSettings } from './cueSettings'
+import { loadChants, chantBuffer, type Chant } from './chant'
 
 const def = cfg.defaults
 const vocalSet = new Set(cfg.vocalKinds)
@@ -19,6 +21,11 @@ let ctx: AudioContext | null = null,
   out: DynamicsCompressorNode,
   noise: AudioBuffer
 const active = new Set<AudioScheduledSourceNode>()
+export function audible(kind: string) {
+  const item = cueSettings[kind]
+  return item.visible && item.sound === true && vol.value > 0 && mode.value !== 'off' &&
+    (mode.value === 'all' || !vocalSet.has(kind))
+}
 const ensure = () => {
   const AC =
     window.AudioContext ||
@@ -86,6 +93,7 @@ const tone = (
   d: number,
   g: number,
   tp: OscillatorType = 'triangle',
+  attack = 0.003,
 ) => {
   const o = c.createOscillator(),
     gn = c.createGain()
@@ -93,7 +101,7 @@ const tone = (
   o.frequency.setValueAtTime(f1, t)
   if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(f2, t + d)
   gn.gain.setValueAtTime(1e-4, t)
-  gn.gain.linearRampToValueAtTime(g, t + 0.003)
+  gn.gain.linearRampToValueAtTime(g, t + attack)
   gn.gain.exponentialRampToValueAtTime(1e-4, t + d)
   o.connect(gn)
   gn.connect(out)
@@ -119,26 +127,70 @@ const hitNoise = (c: AudioContext, t: number, f: number, q: number, d: number, g
   n.start(t)
   n.stop(t + d + 0.015)
 }
-const play = (k: string, when: number) => {
-  const c = ensure()
-  if (!c || vol.value <= 0) return
-  const baseT = Math.max(c.currentTime, when ?? c.currentTime)
-  const layers = cfg.voices?.[k] || cfg.defaultVoice || []
-  for (const l of layers) {
-    const t = baseT + (l.delay || 0),
-      g = vol.value * (l.gain ?? 0.7)
-    if (l.type === 'noise') hitNoise(c, t, l.freq ?? 1600, l.q ?? 1, l.dur ?? 0.07, g)
-    else tone(c, t, l.f1 ?? 988, l.f2 ?? l.f1 ?? 988, l.dur ?? 0.08, g, l.wave || 'triangle')
+function chant(c: AudioContext, word: Chant, t: number, span: number) {
+  const sample = chantBuffer(word)
+  if (!sample) return
+  const source = c.createBufferSource()
+  const gain = c.createGain()
+  source.buffer = sample
+  const held = word === 'wu'
+  // Follow the actual PPPH round length. Keep short calls at their original
+  // pitch unless the next accent would cut off the end of the syllable.
+  source.playbackRate.value = held ? sample.duration / span
+    : clamp(sample.duration / span, 1, 1.48)
+  const level = vol.value * (held ? 0.24 : 0.73)
+  gain.gain.setValueAtTime(level, t)
+  gain.gain.setValueAtTime(level, t + Math.max(0, span - 0.055))
+  gain.gain.linearRampToValueAtTime(0, t + span)
+  source.connect(gain).connect(out)
+  trackNode(source)
+  source.start(t)
+  source.stop(t + span)
+}
+
+function play(k: string, index: number, when: number, span: number) {
+  const c = ctx
+  if (!c || !audible(k)) return
+  const baseT = Math.max(c.currentTime, when)
+  if (k === 'ppph') {
+    if (index % 4 === 0) chant(c, 'wu', baseT, span)
+    if (index % 4 === 3) chant(c, 'hai', baseT, span)
+    return
+  }
+  if (k === 'jump' || k === 'alert')
+    return chant(c, k === 'alert' && index === 1 ? 'seno' : 'hai', baseT, span)
+  for (const l of cfg.voices[k === 'fast' ? 'tap' : k] ?? []) {
+    const t = baseT + (l.delay || 0), g = vol.value * l.gain
+    if (l.type === 'noise') hitNoise(c, t, l.freq ?? 1600, l.q ?? 1, l.dur, g)
+    else {
+      const reverse = k === 'wave' && index % 2 === 1
+      tone(c, t, reverse ? l.f2 : l.f1, reverse ? l.f1 : l.f2, l.dur, g, l.wave, l.attack)
+    }
   }
 }
 
-export async function testSfx() {
-  if (vol.value <= 0) vol.value = def.volume
+export async function testSfx(kind: string) {
+  if (!audible(kind)) return
   const c = ensure()
   if (!c) return
-  await nextTick()
-  if (c.state === 'suspended') await c.resume().catch(() => {})
-  for (const item of cfg.testSequence) play(item.kind, c.currentTime + item.delay)
+  stop()
+  if (['ppph', 'jump', 'alert'].includes(kind)) await loadChants()
+  if (!fullPlayer.value || !audible(kind)) return
+  const start = c.currentTime + 0.025
+  const demo: Record<string, number[]> = {
+    alert: [0, 1.2, 1.8, 2.4, 3, 3.3, 3.6, 3.9],
+    ppph: [0, 0.8, 1, 1.2],
+    clap: [0, 0.14, 0.56],
+    wave: [0, 0.44],
+    fast: [0, 0.24, 0.48],
+    tap: [0, 0.48],
+    hit: [0, 0.56],
+  }
+  const times = demo[kind] ?? [0]
+  times.forEach((t, i) => {
+    const next = times[kind === 'ppph' && !i ? 3 : i + 1]
+    play(kind, i, start + t, next === undefined ? 0.4 : next - t)
+  })
 }
 
 export function useCueSfx() {
@@ -148,7 +200,7 @@ export function useCueSfx() {
   function reset() {
     stop()
     lastT = audio.currentTime
-    const target = lastT + Math.max(0, getLead(ctx)) - 0.015
+    const target = lastT + Math.max(0, getLead(ctx) * audio.playbackRate) - 0.015
     const next = hits.value.findIndex((ev) => ev.t >= target)
     idx = next < 0 ? hits.value.length : next
   }
@@ -159,22 +211,24 @@ export function useCueSfx() {
     if (!audio.seeking && c?.state === 'running') {
       if (Math.abs(now - lastT) > 0.15) reset()
       lastT = now
-      const eff = now + getLead(c),
-        events = hits.value,
-        speed = audio.playbackRate
+      const speed = audio.playbackRate,
+        eff = now + getLead(c) * speed,
+        events = hits.value
       while (idx < events.length && events[idx].t < eff - 0.05) idx++
       while (idx < events.length && events[idx].t <= eff + cfg.lookaheadSec * speed) {
         const ev = events[idx++]
-        if (mode.value === 'all' || !vocalSet.has(ev.kind))
-          play(ev.kind, c.currentTime + Math.max(0, (ev.t - eff) / speed))
+        play(ev.kind, ev.index, c.currentTime + Math.max(0, (ev.t - eff) / speed), ev.span / speed)
       }
     }
     frame = requestAnimationFrame(loop)
   }
+  watch(fullPlayer, open => {
+    if (open) void loadChants()
+  }, { immediate: true })
   watch(mode, (v) => pref('sfxMode', v))
   watch(vol, (v) => pref('sfxVolume', v))
   watch(sfxOffset, (v) => pref('sfxOffset', v))
-  watch([fullPlayer, playing, hits, mode, rate, dragging, sfxOffset, seekRevision, vol], () => {
+  watch([fullPlayer, playing, hits, cueSettings, mode, rate, dragging, sfxOffset, seekRevision, vol], () => {
     cancelAnimationFrame(frame)
     stop()
     if (!fullPlayer.value || !playing.value || dragging.value || mode.value === 'off' || !vol.value) return

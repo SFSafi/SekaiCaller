@@ -18,14 +18,18 @@ const ticks = computed(() => {
   return items
 })
 const points = computed(() =>
-  hits.value.map(({ t, kind }, id) => {
-    const spec = { ...cfg.defaultHit, ...cfg.kinds[kind] }
+  hits.value.map(({ t, kind, index, spacing }, id) => {
+    const shape = kind === 'ppph' && index % 4 !== 3 ? 'clap' : kind
+    const spec = { ...cfg.defaultHit, ...cfg.kinds[shape] }
     const scale = mobile.value ? (spec.mobileScale ?? 1.1) : 1
-    const w = Math.round(spec.width * scale),
+    // Leave daylight between the two strikes of a quick double clap.
+    const maxWidth = Math.max(5, Math.floor(spacing * width.value / win.value) - 2)
+    const w = Math.min(Math.round(spec.width * scale), maxWidth),
       h = Math.round(spec.height * scale)
     return {
       id,
       t,
+      tolerance: Math.min(cfg.hitToleranceSec, spacing / 2),
       rotation: spec.rotate ? ' rotate(' + spec.rotate + 'deg)' : '',
       style: {
         width: w + 'px',
@@ -45,7 +49,7 @@ const visible = computed(() => {
   return points.value
     .filter((p) => p.t >= from && p.t <= to)
     .map((p) => {
-      const on = Math.abs(p.t - t) <= cfg.hitToleranceSec
+      const on = Math.abs(p.t - t) < p.tolerance
       return {
         ...p,
         on,

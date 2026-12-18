@@ -83,6 +83,8 @@ export function buildContent(){
   fs.mkdirSync(new URL('assets/covers/',out),{recursive:true})
   const copy=f=>fs.copyFileSync(file(f),new URL(f,out))
   copy('assets/mark.svg')
+  fs.mkdirSync(new URL('assets/sfx/',out),{recursive:true})
+  for(const name of ['hai','seno','wu'])copy('assets/sfx/'+name+'.wav')
   for(const s of catalog.songs)copy(s.cover)
   for(const t of tracks){
     const source=bundleAudio?'assets/'+t.file:media+'/'+t.file

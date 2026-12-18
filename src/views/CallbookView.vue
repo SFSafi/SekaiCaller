@@ -2,6 +2,8 @@
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { calls, format, fmtShow, L, showInfo, teams, time } from '../catalog'
 import { current, failed, gotoSection, playing, position, section, seek, seekRevision, song } from '../player'
+import { vocalKinds } from '../editor/sheet-rules.mjs'
+import { cueRuns } from '../cueRuns.mjs'
 import type { Cue, Sheet, Show, Track } from '../types'
 import Icon from '../components/Icon.vue'
 import IconButton from '../components/IconButton.vue'
@@ -13,10 +15,11 @@ const lyrics = ref<HTMLElement>(),
   nav = ref<HTMLElement>(),
   follow = ref(true)
 const label = (i: number) => L.sections[sheet.sections[i].name] || sheet.sections[i].name
-const vocal = (c: Cue) => ['reply', 'sing', 'alert'].includes(c.kind)
+const vocal = (c: Cue) => vocalKinds.includes(c.kind)
 function cueName(c: Cue) {
   if (vocal(c)) return c.label
-  return (c.kind === 'clap' ? 'Clap' : calls[c.kind][0]) + (c.label.match(/ ×\d+$/)?.[0] || '')
+  if (c.kind === 'special' || c.kind === 'choreo') return c.label
+  return calls[c.kind][0] + (c.label.match(/ ×\d+$/)?.[0] || '')
 }
 function highlight(text: string, sing?: Cue) {
   const part = sing?.label.replace(/[!！]$/, '').replace(/ ×\d+$/, '')
@@ -36,10 +39,11 @@ interface Rail {
   edge: string
   title: string
 }
+const runs = computed(() => cueRuns(sheet.cues))
 const rows = computed(() => {
   const lines = track.lines
   const rails = lines.map(() => [] as Rail[])
-  sheet.cues.forEach((c, index) => {
+  runs.value.forEach((c, index) => {
     const first = lines.findIndex((l) => l.at === c.line)
     // Ignore a short release into the next line unless a beat lands there.
     const last = lines.findLastIndex(
@@ -58,7 +62,7 @@ const rows = computed(() => {
     }
   })
   return lines.map((l, i) => {
-    const cues = sheet.cues.filter((c) => c.line === l.at)
+    const cues = runs.value.filter(c => c.line === l.at).sort((a, b) => Number(vocal(a)) - Number(vocal(b)))
     return {
       at: l.at,
       sec: sheet.sections.findIndex((s) => s.at === l.at),
@@ -67,17 +71,18 @@ const rows = computed(() => {
         l.text,
         cues.find((c) => c.kind === 'sing'),
       ),
-      cues: cues.map((c) => ({ cue: c, index: sheet.cues.indexOf(c), name: cueName(c), vocal: vocal(c) })),
+      cues: cues.map((c) => ({ cue: c, index: runs.value.indexOf(c), name: cueName(c), vocal: vocal(c) })),
     }
   })
 })
 const hand = computed(() => {
   const t = position.value
-  if (playing.value || t > 0) return sheet.cues.find((c) => !vocal(c) && t >= c.at - 0.45 && t < c.end)
+  if (playing.value || t > 0) return runs.value.find((c) => !vocal(c) && t >= c.at - 0.45 && t < c.end)
 })
 const count = computed(() => {
-  const steps = hand.value?.hits ?? []
-  const size = hand.value?.kind === 'ppph' ? 4 : 1
+  if (!hand.value?.label.match(/ ×\d+$/)) return ''
+  const steps = hand.value.hits ?? []
+  const size = hand.value.kind === 'ppph' ? 4 : 1
   const done = steps.filter((h) => h <= position.value).length
   return Math.floor(done / size) + '/' + steps.length / size
 })
@@ -120,6 +125,7 @@ function align() {
 function key(e: KeyboardEvent) {
   if (['PageDown', 'PageUp', 'Home', 'End', 'ArrowUp', 'ArrowDown'].includes(e.key)) follow.value = false
 }
+watch(() => sheet, () => center(true), { flush: 'post' })
 watch(current, () => center(), { flush: 'post' })
 watch(section, () => centerNav(), { flush: 'post' })
 watch(
@@ -186,7 +192,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', align))
         <div id="beat" aria-hidden="true">
           <template v-if="hand"
             ><Icon :name="hand.kind" :size="16" /> {{ calls[hand.kind][0] }}
-            <b>{{ count }}</b></template
+            <b v-if="count">{{ count }}</b></template
           >
         </div>
       </div>
@@ -205,6 +211,8 @@ onBeforeUnmount(() => window.removeEventListener('resize', align))
           <button v-if="row.sec !== -1" class="divider" :data-sec="row.sec" @click="gotoSection(row.sec)">
             <b>{{ String(row.sec + 1).padStart(2, '0') }}</b
             >{{ label(row.sec) }}<i></i>
+            <span v-for="r in row.rails.filter(r => r.edge !== 'start')" :key="r.index"
+              class="rail bridge" :class="[r.kind, { voice: r.voice }]" aria-hidden="true"></span>
           </button>
           <div class="lyric" :class="{ hasSpan: row.rails.length, current: current === i }">
             <span
@@ -216,8 +224,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', align))
               role="img"
               :title="r.title"
               :aria-label="r.title"
-              ><Icon v-if="r.edge !== 'start'" :name="r.kind" :size="13"
-            /></span>
+            ></span>
             <button
               class="words"
               :data-line="i"

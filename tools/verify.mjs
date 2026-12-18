@@ -14,6 +14,13 @@ const songsById=new Map(songs.map(x=>[x.id,x]))
 assert.equal(songsById.size,songs.length)
 assert.equal(new Set(shows.map(x=>x.id)).size,shows.length)
 const base=dictionaries[site.defaultLocale]
+const settings = catalog.cueSfx.defaults.cues
+assert.deepEqual(Object.keys(settings), Object.keys(base.calls))
+assert.deepEqual(Object.keys(catalog.hitTimeline.kinds).sort(), Object.keys(settings).sort())
+for (const [kind, value] of Object.entries(settings)) {
+  assert.equal(value.visible, kind !== 'alert')
+  assert.equal(value.sound, ['sing','reply','special','choreo'].includes(kind) ? null : !['tap','fast','raise'].includes(kind))
+}
 for(const d of Object.values(dictionaries)){
   for(const k of Object.keys(base))assert(d[k],k+' 缺少界面词条')
   assert.deepEqual(Object.keys(d.calls).sort(),Object.keys(base.calls).sort())
@@ -44,6 +51,13 @@ for(const s of shows){
 const bundles=Array.from(read('dist/index.html').matchAll(/(?:src|href)="\.\/(assets\/[^"]+\.(?:js|css))"/g),m=>m[1])
 for(const ext of ['.js','.css'])assert(bundles.some(f=>f.endsWith(ext)),'缺少前端入口 '+ext)
 const files=[...bundles,'index.html','assets/mark.svg','data/catalog.json',...songs.map(s=>s.cover)]
+for (const word of ['hai','seno','wu']) {
+  const path = 'assets/sfx/'+word+'.wav'
+  const wav = readFileSync(local('dist/'+path))
+  assert.equal(wav.toString('ascii',8,12),'WAVE')
+  assert.deepEqual(wav,readFileSync(local(path)))
+  files.push(path)
+}
 for(const id of available){
   assert(songsById.has(id))
   const f='data/'+id+'.json'
@@ -65,6 +79,14 @@ for(const id of available){
         if(!spoken)assert(c.hits?.length)
       }
     }
+  }
+  const cues = (reviewed ?? draft).cues
+  const builtIn = new Set(cues.flatMap(c => c.kind === 'jump' ? c.hits :
+    c.kind === 'ppph' ? c.hits.filter((_,i) => i % 4 === 3) : []))
+  for (const c of cues.filter(c => c.kind === 'reply')) {
+    c.label.split(' ').forEach((word,i) => {
+      if (/^(ハイ|Hai)[!！]?$/i.test(word)) assert(!builtIn.has(c.hits?.[i] ?? c.at), id+' 重复标注 Hai '+c.at)
+    })
   }
   if(id==='pjsk-368'){
     assert.deepEqual([lines.length,draft.sections.length,draft.cues.length],[84,17,72])
