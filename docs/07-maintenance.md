@@ -100,6 +100,8 @@
 
 ### 部署
 
+提交改动默认直接推送 `main`，由 GitHub Actions 发布网站。用户明确指定其他分支或暂不发布时，按当次要求执行。
+
 1. GitHub Pages 的发布来源设为 GitHub Actions，详见 [GitHub 官方工作流说明](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)。[发布工作流](../.github/workflows/pages.yml) 在推送到 `main` 后自动运行。也可在 [Actions](https://github.com/ichika99/SekaiCaller/actions/workflows/pages.yml) 选择 `Run workflow`，指定 `main` 手动发布。
 2. 工作流执行 `npm ci` 安装锁定的依赖，再运行 `npm test`。默认配置会把登记的音频复制到 `dist/assets/`，校验每首歌的相对路径、字节数和 SHA-256。缺音频、录音不符、谱面校验失败或混入非发布文件都会阻止上传。上一次成功部署的版本仍可访问。
 3. 仅上传 `dist/` 内容，保留同目录结构。不要将仓库根目录、`source/` 或 `.generated/` 直接设为发布根目录。构建会重建输出目录，不要手动存放其他文件。

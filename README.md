@@ -44,4 +44,4 @@ SekaiCaller 是一个《世界计划》（Project SEKAI）演唱会应援练习�
 
 ## 制谱与发布
 
-项目负责人已确认所有歌曲资源获准用于本站的非商用用途。制谱时自行在线获取缺少的素材并核对版本，每首完成时只留一份简短的[来源记录](docs/templates/references.json)。新谱抽查首个动作、复杂段和结尾，局部修订只查改动处。每批统一运行一次 `npm test`。发布以 GitHub Pages 部署成功为准，默认不做线上复测。详见[维护说明](docs/07-maintenance.md)。
+项目负责人已确认所有歌曲资源获准用于本站的非商用用途。制谱时自行在线获取缺少的素材并核对版本，每首完成时只留一份简短的[来源记录](docs/templates/references.json)。新谱抽查首个动作、复杂段和结尾，局部修订只查改动处。每批统一运行一次 `npm test`。要求提交改动时，默认推送到 `main` 并等待 GitHub Pages 部署成功。详见[维护说明](docs/07-maintenance.md)。
