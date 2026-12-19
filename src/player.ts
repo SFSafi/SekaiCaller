@@ -1,12 +1,14 @@
 import { computed, ref, shallowRef } from 'vue'
 import { clamp, getData, loadPref, pref, site, songsById } from './catalog'
 import { cueSettings } from './cueSettings'
-import type { Song, Track } from './types'
+import { compileTiming, posToSec, secToBarFloat, secToPos } from './timing.mjs'
+import type { Position, Song, Track } from './types'
 
 // One media element survives navigation. Its clock drives lyrics, sound and timeline.
 export const audio = document.querySelector<HTMLAudioElement>('#audio')!
 export const song = shallowRef(songsById.get(site.defaultTrack)!)
 export const track = shallowRef<Track>()
+export const compiledTiming = computed(() => (track.value?.timing ? compileTiming(track.value.timing) : undefined))
 export const sheet = computed(() => {
   const data = track.value?.reviewed ?? track.value?.draft
   if (data) return { sections: data.sections, cues: data.cues.filter(c => cueSettings[c.kind].visible) }
@@ -31,6 +33,16 @@ const atIndex = (items: { at: number }[], t: number) =>
   )
 export const section = computed(() => atIndex(sheet.value?.sections ?? [], position.value))
 export const current = computed(() => atIndex(track.value?.lines ?? [], position.value))
+export const timingState = computed(() =>
+  compiledTiming.value ? secToBarFloat(position.value, compiledTiming.value) : undefined,
+)
+export const currentPos = computed(() =>
+  compiledTiming.value ? secToPos(position.value, compiledTiming.value) : undefined,
+)
+export const totalBars = computed(() => {
+  if (!compiledTiming.value || duration.value <= 0) return 0
+  return Math.max(1, Math.ceil(secToBarFloat(duration.value, compiledTiming.value).barFloat))
+})
 let pending: number | null = null
 let frame = 0,
   flash = 0
@@ -96,6 +108,10 @@ export function seek(t: number) {
   else pending = t
   position.value = t
   seekRevision.value++
+}
+export function seekPos(pos: Position) {
+  if (!compiledTiming.value) return
+  seek(posToSec(pos, compiledTiming.value))
 }
 export function gotoSection(i: number) {
   if (!sheet.value) return
