@@ -1,3 +1,7 @@
+import type { Position, TimingConfig } from './timing.mjs'
+
+export type { Position, TimingConfig, TempoChange, Meter, CompiledTiming } from './timing.mjs'
+
 export interface Entry {
   songId?: string
   title?: string
@@ -33,13 +37,17 @@ export interface Song {
   keys: string[]
 }
 export type ViewMode = 'list' | 'grid'
+export type Timebase = 'seconds' | 'measure'
 export interface Section {
   at: number
   name: string
+  pos?: Position
+  lineIndex?: number
 }
 export interface Line {
   at: number
   text: string
+  pos?: Position
 }
 export interface Cue {
   at: number
@@ -48,6 +56,10 @@ export interface Cue {
   kind: string
   label: string
   hits?: number[]
+  pos?: Position
+  endPos?: Position
+  hitPos?: Position[]
+  lineIndex?: number
 }
 export interface Sheet {
   sections: Section[]
@@ -56,6 +68,8 @@ export interface Sheet {
 export interface Track {
   duration: number
   source: string
+  timebase?: Timebase
+  timing?: TimingConfig
   specialNoteHtml?: string
   lines: Line[]
   draft: Sheet
