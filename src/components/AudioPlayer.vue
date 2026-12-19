@@ -4,6 +4,8 @@ import { L, time } from '../catalog'
 import {
   song,
   sheet,
+  compiledTiming,
+  totalBars,
   fullPlayer,
   lastSongLink,
   playing,
@@ -23,6 +25,7 @@ import {
   changeRate,
   changeVolume,
 } from '../player'
+import { secToBarFloat } from '../timing.mjs'
 import { mode, vol, useCueSfx } from '../useCueSfx'
 import IconButton from './IconButton.vue'
 import HitTimeline from './HitTimeline.vue'
@@ -32,6 +35,20 @@ useCueSfx()
 const preview = ref(0),
   open = ref(false)
 const now = computed(() => (dragging.value ? preview.value : position.value))
+const nowText = computed(() => {
+  const timing = compiledTiming.value
+  if (!timing) return time(now.value)
+  const st = secToBarFloat(now.value, timing)
+  if (st.beforeStart) return 'M0'
+  const beat = Math.floor(st.frac * st.meter[0] + 1e-6) + 1
+  return `M${st.bar}.${beat}`
+})
+const totalText = computed(() => {
+  const timing = compiledTiming.value
+  if (!timing) return time(Math.round(duration.value))
+  const st = secToBarFloat(now.value, timing)
+  return `M${totalBars.value} · ♩${Math.round(st.bpm)}`
+})
 const percent = computed(() => volume.value + '%')
 function scrub(e: Event) {
   preview.value = (e.target as HTMLInputElement).valueAsNumber
@@ -91,7 +108,7 @@ onBeforeUnmount(() => {
         />
         <IconButton action="next" icon="skip" :label="L.next" @click="gotoSection(section + 1)" />
       </div>
-      <time id="now">{{ time(now) }}</time>
+      <time id="now">{{ nowText }}</time>
       <div class="seek">
         <input
           type="range"
@@ -114,7 +131,7 @@ onBeforeUnmount(() => {
           ></i>
         </div>
       </div>
-      <time id="total">{{ time(Math.round(duration)) }}</time>
+      <time id="total">{{ totalText }}</time>
       <div class="extras">
         <select
           id="rate"
