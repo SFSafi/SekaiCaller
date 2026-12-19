@@ -15,19 +15,20 @@ import {
 } from '../src/timing.mjs'
 
 export const revisionOf = (...parts) => createHash('sha256').update(JSON.stringify(parts)).digest('hex')
-const cueFields = ['line', 'kind', 'label', 'at', 'end', 'hits']
-const measureCueFields = ['lineIndex', 'kind', 'label', 'at', 'end', 'hits']
+const cueFields = ['line', 'kind', 'label', 'romaji', 'at', 'end', 'hits']
+const measureCueFields = ['lineIndex', 'kind', 'label', 'romaji', 'at', 'end', 'hits']
 const additionsId = /^[a-f0-9-]{36}$/
 const roundMs = s => Math.round(s * 1000) / 1000
 
-export const publicCue = ({ line, kind, label, at, end, hits }) => ({
-  line, kind, label, at, end, ...(hits == null ? {} : { hits }),
+export const publicCue = ({ line, kind, label, romaji, at, end, hits }) => ({
+  line, kind, label, ...(romaji ? { romaji } : {}), at, end, ...(hits == null ? {} : { hits }),
 })
 
-export const publicMeasureCue = ({ lineIndex, kind, label, at, end, hits }) => ({
+export const publicMeasureCue = ({ lineIndex, kind, label, romaji, at, end, hits }) => ({
   lineIndex,
   kind,
   label,
+  ...(romaji ? { romaji } : {}),
   at: normalizePos(at),
   end: normalizePos(end),
   ...(hits == null ? {} : { hits: hits.map(normalizePos) }),
@@ -150,6 +151,7 @@ export function compileTrack(track, stem, calls, root) {
             lineIndex: c.lineIndex,
             kind: c.kind,
             label: c.label,
+          ...(c.romaji ? { romaji: c.romaji } : {}),
             at: roundMs(posToSec(pos, compiled)),
             end: roundMs(posToSec(endPos, compiled)),
             pos,
