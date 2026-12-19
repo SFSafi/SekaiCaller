@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { time, hitTimeline as cfg } from '../catalog'
+import { cueSettings, replyRomaji } from '../cueSettings'
 import { compiledTiming, hits, position, seek, sheet} from '../player'
 import { posToSec, secToBarFloat } from '../timing.mjs'
 
@@ -13,14 +14,15 @@ const translate = (t: number) =>
   'translate3d(' + (((t - start.value) * width.value) / win.value).toFixed(1) + 'px,0,0)'
 
 const replyCues = computed(() =>
-  (sheet.value?.cues ?? []).filter((c) => c.kind === 'reply').sort((a, b) => a.at - b.at),
+!cueSettings.reply.visible ? [] :   (sheet.value?.cues ?? []).filter((c) => c.kind === 'reply').sort((a, b) => a.at - b.at),
 )
 const hasReplies = computed(() => replyCues.value.length > 0)
 const activeReply = computed(() => {
 const t = position.value
 const c = replyCues.value.find((r) => t >= r.at - 0.6 && t <= r.end + 0.15)
 if (!c) return null
-const words = c.label.split(' ').filter(Boolean)
+  const text = replyRomaji.value && c.romaji ? c.romaji : c.label
+const words = text.split(' ').filter(Boolean)
 if (c.hits && c.hits.length === words.length) {
 let activeIdx = -1
 for (let i = 0; i < c.hits.length; i++) {
