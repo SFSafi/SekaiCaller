@@ -4,6 +4,7 @@ import { calls, format, fmtShow, L, showInfo, teams, time } from '../catalog'
 import { current, failed, gotoSection, playing, position, section, seek, seekRevision, song } from '../player'
 import { vocalKinds } from '../editor/sheet-rules.mjs'
 import { cueRuns } from '../cueRuns.mjs'
+import { replyRomaji } from '../cueSettings'
 import type { Cue, Sheet, Show, Track } from '../types'
 import Icon from '../components/Icon.vue'
 import IconButton from '../components/IconButton.vue'
@@ -20,6 +21,7 @@ const label = (i: number) => L.sections[sheet.sections[i].name] || sheet.section
 const vocal = (c: Cue) => vocalKinds.includes(c.kind)
 const counted = (c: Cue) => c.kind === 'clap' || c.kind === 'ppph'
 function cueName(c: Cue) {
+  if (c.kind === 'reply' && replyRomaji.value && c.romaji) return c.romaji
   if (vocal(c)) return c.label
   if (c.kind === 'special' || c.kind === 'choreo') return L['move.' + c.label] || c.label
   const times = counted(c) && c.label.match(/ ×\d+$/)
