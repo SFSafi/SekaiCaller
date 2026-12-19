@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { calls, format, fmtShow, L, showInfo, teams, time } from '../catalog'
-import { current, failed, gotoSection, playing, position, section, seek, seekRevision, song } from '../player'
+import { compiledTiming, current, failed, gotoSection, playing, position, section, seek, seekRevision, song } from '../player'
+import { formatPos } from '../timing.mjs'
 import { vocalKinds } from '../editor/sheet-rules.mjs'
 import { cueRuns } from '../cueRuns.mjs'
 import type { Cue, Sheet, Show, Track } from '../types'
@@ -43,7 +44,8 @@ interface Rail {
   edge: string
   title: string
 }
-const runs = computed(() => cueRuns(sheet.cues))
+const runs = computed(() => cueRuns(sheet.cues, compiledTiming.value))
+const posText = (sec: number, pos?: [number, number, number]) => (pos ? formatPos(pos) : time(sec))
 const rows = computed(() => {
   const lines = track.lines
   const rails = lines.map(() => [] as Rail[])
@@ -54,7 +56,7 @@ const rows = computed(() => {
       (l) => l.at < c.end && (c.end - l.at >= 0.32 || c.hits?.some((h) => h >= l.at)),
     )
     if (last <= first) return
-    const title = format('continuous', cueName(c)) + ' · ' + time(c.at) + ' – ' + time(c.end)
+    const title = format('continuous', cueName(c)) + ' · ' + posText(c.at, c.pos) + ' – ' + posText(c.end, c.endPos)
     for (let i = first; i <= last; i++) {
       rails[i].push({
         kind: c.kind,
@@ -69,6 +71,7 @@ const rows = computed(() => {
     const cues = runs.value.filter(c => c.line === l.at).sort((a, b) => Number(vocal(a)) - Number(vocal(b)))
     return {
       at: l.at,
+      pos: l.pos,
       sec: sheet.sections.findIndex((s) => s.at === l.at),
       rails: rails[i],
       parts: highlight(
@@ -183,7 +186,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', align))
           @click="gotoSection(i)"
         >
           <i></i><span>{{ label(i) }}</span
-          ><time>{{ time(s.at) }}</time>
+          ><time>{{ posText(s.at, s.pos) }}</time>
         </button>
       </div>
     </aside>
@@ -239,10 +242,10 @@ onBeforeUnmount(() => window.removeEventListener('resize', align))
             <button
               class="words"
               :data-line="i"
-              :title="format('jumpTo', time(row.at))"
+              :title="format('jumpTo', posText(row.at, row.pos))"
               @click="seek(row.at)"
             >
-              <time>{{ time(row.at) }}</time
+              <time>{{ posText(row.at, row.pos) }}</time
               ><span lang="ja"
                 ><template v-for="(p, j) in row.parts" :key="j"
                   ><span v-if="p.sung || p.value === 'Ω'" :class="{ sung: p.sung, greek: p.value === 'Ω' }">{{
