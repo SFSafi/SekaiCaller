@@ -1,0 +1,38 @@
+{
+  "draftSha256": "b84aa06d686025082a71c4b295e4376d8ca005f5e96b0b8884f5f3d712315265",
+  "changes": [
+    {
+      "at": 150.28,
+      "kind": "reply",
+      "basis": "先让主唱说完第一声 Get up，答句跟着第二声分两音接入。",
+      "refs": [
+        "audio"
+      ],
+      "set": {
+        "hits": [
+          150.45,
+          150.64
+        ],
+        "at": 150.45,
+        "end": 150.88,
+        "label": "Get up!"
+      }
+    }
+  ],
+  "additions": [
+    {
+      "id": "b5d15c54-3ffc-5c17-bc5d-6945044f340a",
+      "basis": "第二轮说唱前只跟开头的一声 ey。",
+      "refs": [
+        "audio"
+      ],
+      "cue": {
+        "line": 106.703,
+        "kind": "sing",
+        "label": "ey",
+        "at": 106.67,
+        "end": 106.96
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "songId": "pjsk-579",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=2667702572",
+  "lyrics": "https://music.163.com/api/song/lyric?id=2667702572&lv=-1",
+  "draft": [
+    {
+      "id": "version",
+      "url": "https://karent.jp/album/4589",
+      "note": "核对剧场版片尾曲五团与六位虚拟歌手合唱版本。"
+    },
+    {
+      "id": "words",
+      "url": "https://lrclib.net/api/get/32624840",
+      "note": "对照两轮英文收句与尾声合唱的额外长音。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-579_Worlders.m4a",
+      "note": "中段两轮各四声 Oh yeah，音阶独立留给原唱。尾声长音后只接一轮，最后按器乐断拍收手。"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "songId": "pjsk-300",
+  "date": "2026-12-19",
+  "recording": "https://www.bilibili.com/video/BV1Kb421J7Nz/",
+  "lyrics": "https://music.163.com/api/song/lyric?id=2094460632&lv=-1",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/sunny__32_/n/nbdcb3b21d64f",
+      "note": "个人手记把拍掌放在第二轮副歌后的过渡和桥段。"
+    },
+    {
+      "id": "words",
+      "url": "https://lrclib.net/api/get/5178540",
+      "note": "交叉核对分句、重复词和各轮唱词，按本曲录音校时。"
+    },
+    {
+      "id": "mv",
+      "url": "https://www.youtube.com/watch?v=cchy8Tl5Oa8",
+      "note": "核对 25時、ナイトコードで。与 KAITO 的完整 2DMV 版本。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-300_ザムザ.m4a",
+      "note": "MV 有片头，全曲按拨弦和首次起唱重新对齐。桥段手拍从 136.457 秒进入，尾段另有一轮标题句。"
+    }
+  ]
+}

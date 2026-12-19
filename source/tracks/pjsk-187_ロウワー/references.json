@@ -1,0 +1,20 @@
+{
+  "songId": "pjsk-187",
+  "date": "2026-12-19",
+  "recording": "https://www.bilibili.com/video/BV1qL4y1q7ky/",
+  "lyrics": "https://music.163.com/api/song/lyric?id=2034870175&lv=-1",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/guttari_sun/n/na81a2a056ac2",
+      "note": "核对当日演唱条目，角色之间的问句保留原声，间奏跟随伴奏反拍。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-187_ロウワー.m4a",
+      "note": "检查序唱铺底、两处间奏强弱拍和末句延长，最后留出混响。"
+    }
+  ]
+}

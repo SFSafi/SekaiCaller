@@ -1,0 +1,25 @@
+{
+  "songId": "pjsk-287",
+  "date": "2026-12-19",
+  "recording": "https://www.bilibili.com/video/BV1rM411d7tw/",
+  "lyrics": "https://lrclib.net/api/get/31753350",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/guttari_sun/n/na81a2a056ac2",
+      "note": "参考现场尾声齐唱的记录，按发行版短末句结束，间奏 Hey 随原唱练习。"
+    },
+    {
+      "id": "guide",
+      "url": "https://note.com/hibi_prsk/n/n6f79cd32c5bc",
+      "note": "对照民间整理的接声范围，按完整录音逐轮取舍和定时。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-287_私は、私達は.m4a",
+      "note": "首段与尾段的 Hey 各以三声、两声结束。对照尾声人声起拍，保留せーの之后的空当。"
+    }
+  ]
+}

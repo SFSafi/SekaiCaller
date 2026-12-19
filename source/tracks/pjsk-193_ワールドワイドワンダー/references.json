@@ -1,0 +1,25 @@
+{
+  "songId": "pjsk-193",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=2043151926",
+  "lyrics": "https://music.163.com/api/song/lyric?id=2043151926&lv=-1",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/guttari_sun/n/na81a2a056ac2",
+      "note": "核对感谢祭第二日曲序与表演分组，定时采用发行全曲。"
+    },
+    {
+      "id": "guide",
+      "url": "https://note.com/hibi_prsk/n/n6f79cd32c5bc",
+      "note": "对照三次 checkmate 之后的接词，第二次换成两声絶好調。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-193_ワールドワイドワンダー.m4a",
+      "note": "听前半句弱起与第二个重音，手轨保持正拍，结尾让开尾响。"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "songId": "pjsk-679",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=3371407137",
+  "lyrics": "https://music.163.com/api/song/lyric?id=3371407137&lv=-1",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/guttari_sun/n/na81a2a056ac2",
+      "note": "核对现场大合唱记录，跟唱标题词和后续日语句，四处 AYA 按录音补齐。"
+    },
+    {
+      "id": "guide",
+      "url": "https://note.com/hibi_prsk/n/n6f79cd32c5bc",
+      "note": "对照民间整理的接声范围，按完整录音逐轮取舍和定时。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-679_CRASH THE PARTY.m4a",
+      "note": "核对三次双语接唱、Party people 与收尾短句，前奏仅按铺底声抬棒。"
+    }
+  ]
+}

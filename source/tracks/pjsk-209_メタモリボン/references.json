@@ -1,0 +1,25 @@
+{
+  "songId": "pjsk-209",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=2043151927",
+  "lyrics": "https://music.163.com/api/song/lyric?id=2043151927&lv=-1",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/guttari_sun/n/na81a2a056ac2",
+      "note": "手记提及会场接声，按原词区分メイキャップ与ペースアップ，弱段减少短答。"
+    },
+    {
+      "id": "guide",
+      "url": "https://note.com/hibi_prsk/n/n6f79cd32c5bc",
+      "note": "对照民间整理的接声范围，按完整录音逐轮取舍和定时。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-209_メタモリボン.m4a",
+      "note": "复听 bon 的后置重音和变身句的读音，尾声最后一组接完再回到前挥。"
+    }
+  ]
+}

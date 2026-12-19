@@ -1,0 +1,20 @@
+{
+  "songId": "pjsk-62",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=1864932184",
+  "lyrics": "https://music.163.com/api/song/lyric?id=1864932184&lv=-1",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/guttari_sun/n/na81a2a056ac2",
+      "note": "核对当日曲目，数词留给录音，手轨按两轮鼓点的疏密变化处理。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-62_ジャックポットサッドガール.m4a",
+      "note": "核对数拍处底鼓与高音重拍，末轮题名弱起后再进挥棒。"
+    }
+  ]
+}

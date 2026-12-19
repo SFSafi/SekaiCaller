@@ -1,0 +1,20 @@
+{
+  "songId": "pjsk-574",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=2667733225",
+  "lyrics": "https://music.163.com/api/song/lyric?id=2667733225&lv=-1",
+  "draft": [
+    {
+      "id": "version",
+      "url": "https://karent.jp/special/pjsekai_unit01",
+      "note": "按 Leo/need 发行目录选择四人演唱版。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-574_SToRY.m4a",
+      "note": "两轮副歌前给弱起留空。第二轮后贝斯上方有六组双音，按实际人声跟唱，桥段渐强后放慢抬棒，最后延音只起一次。"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "draftSha256": "e6cf0205d4a4a249cdbfefd281d33e989315b1e40410a7faff7bf541dcf6674f",
+  "changes": [
+    {
+      "at": 162.288,
+      "kind": "raise",
+      "basis": "弱起先于下一记强拍，跟着人声起势。",
+      "refs": [
+        "audio"
+      ],
+      "set": {
+        "at": 161.919,
+        "hits": [
+          161.919
+        ],
+        "line": 161.837
+      }
+    }
+  ]
+}

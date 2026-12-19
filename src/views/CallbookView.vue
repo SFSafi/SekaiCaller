@@ -8,8 +8,10 @@ import type { Cue, Sheet, Show, Track } from '../types'
 import Icon from '../components/Icon.vue'
 import IconButton from '../components/IconButton.vue'
 import CueButton from '../components/CueButton.vue'
+import '../editor/special-note.css'
 
 const { track, sheet, origin, no } = defineProps<{ track: Track; sheet: Sheet; origin?: Show; no: number }>()
+const noteOpen = ref(!matchMedia('(max-height: 525px)').matches)
 defineEmits<{ details: []; sections: [] }>()
 const lyrics = ref<HTMLElement>(),
   nav = ref<HTMLElement>(),
@@ -128,6 +130,7 @@ function key(e: KeyboardEvent) {
   if (['PageDown', 'PageUp', 'Home', 'End', 'ArrowUp', 'ArrowDown'].includes(e.key)) follow.value = false
 }
 watch(() => sheet, () => center(true), { flush: 'post' })
+watch(noteOpen, () => center(true), { flush: 'post' })
 watch(current, () => center(), { flush: 'post' })
 watch(section, () => centerNav(), { flush: 'post' })
 watch(
@@ -198,6 +201,12 @@ onBeforeUnmount(() => window.removeEventListener('resize', align))
           >
         </div>
       </div>
+      <aside v-if="track.specialNoteHtml" class="song-note" :aria-label="L.specialNote">
+        <button :aria-expanded="noteOpen" aria-controls="song-note-body" @click="noteOpen = !noteOpen">
+          <Icon name="info" :size="16" />{{ L.specialNote }}<Icon name="down" :size="14" />
+        </button>
+        <div v-show="noteOpen" id="song-note-body" class="note-content" tabindex="0" v-html="track.specialNoteHtml"></div>
+      </aside>
       <div id="fileHint" role="status" :hidden="!failed">{{ L.missing }}</div>
       <div
         id="lyrics"

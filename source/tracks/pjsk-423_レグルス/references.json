@@ -1,0 +1,25 @@
+{
+  "songId": "pjsk-423",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=2624606570",
+  "lyrics": "https://music.163.com/api/song/lyric?id=2624606570&lv=-1",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/sunny__32_/n/nbdcb3b21d64f",
+      "note": "手记列出起句、星名和末段延伸词，保留两轮共有的远行短句。"
+    },
+    {
+      "id": "words",
+      "url": "https://lrclib.net/api/get/13635681",
+      "note": "交叉核对分句、重复词和各轮唱词，按本曲录音校时。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-423_レグルス.m4a",
+      "note": "第一轮お願い、末轮見ていて都让给主唱，レグルス在下一行一等星之前起声。落段单唱的流星句不跟。"
+    }
+  ]
+}

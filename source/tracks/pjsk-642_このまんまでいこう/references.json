@@ -1,0 +1,20 @@
+{
+  "songId": "pjsk-642",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=3431589292",
+  "lyrics": "https://music.163.com/api/song/lyric?id=3431589292&lv=-1",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/guttari_sun/n/na81a2a056ac2",
+      "note": "核对场次曲目，三次题名的前导词不同，按各轮唱词收尾，保留最后加句。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-642_このまんまでいこう.m4a",
+      "note": "检查序奏的加速、独奏转入末轮的减弱及尾奏最后重击。"
+    }
+  ]
+}

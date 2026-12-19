@@ -1,0 +1,25 @@
+{
+  "songId": "pjsk-452",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=2639624304",
+  "lyrics": "https://music.163.com/api/song/lyric?id=2639624304&lv=-1",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/sunny__32_/n/nbdcb3b21d64f",
+      "note": "用手记定位两次开场喊声、ワンナイ和グンナイ后的掌声及落段手拍。"
+    },
+    {
+      "id": "words",
+      "url": "https://lrclib.net/api/get/16244630",
+      "note": "交叉核对分句、重复词和各轮唱词，按本曲录音校时。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-452_サイバーパンクデッドボーイ.m4a",
+      "note": "分声核出每处两次短掌，第二句尾后直接换段。末副歌的两声只有后一句带よ，尾奏末另起一声。"
+    }
+  ]
+}

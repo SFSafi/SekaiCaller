@@ -56,6 +56,7 @@ export interface Sheet {
 export interface Track {
   duration: number
   source: string
+  specialNoteHtml?: string
   lines: Line[]
   draft: Sheet
   reviewed?: Sheet

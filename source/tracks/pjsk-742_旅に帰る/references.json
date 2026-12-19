@@ -1,0 +1,30 @@
+{
+  "songId": "pjsk-742",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=3395334289",
+  "lyrics": "https://music.163.com/api/song/lyric?id=3395334289&lv=-1",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/guttari_sun/n/na81a2a056ac2",
+      "note": "对照现场齐喊记录，首轮和次轮的イェーイ前一句不同，均留出短暂停顿。"
+    },
+    {
+      "id": "guide",
+      "url": "https://note.com/hibi_prsk/n/n6f79cd32c5bc",
+      "note": "对照民间整理的接声范围，按完整录音逐轮取舍和定时。"
+    },
+    {
+      "id": "author",
+      "url": "https://www.youtube.com/watch?v=zVi96Fs1G1c",
+      "note": "用作者刊出的原词校正「望んでたんだ」「歩き続けて」等转写错误。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-742_旅に帰る.m4a",
+      "note": "核对两次人声起点和收尾，最后一记乐队和弦后随环境音放缓抬棒。"
+    }
+  ]
+}

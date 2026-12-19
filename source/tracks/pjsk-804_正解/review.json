@@ -1,0 +1,111 @@
+{
+  "draftSha256": "567eaa5f796c1cab8e6d527423421e9d4b94e6654f141424dddecd7644cdc04d",
+  "changes": [
+    {
+      "at": 69.572,
+      "kind": "sing",
+      "remove": true,
+      "basis": "手工调谱：调整跟唱部分",
+      "refs": []
+    },
+    {
+      "at": 75.765,
+      "kind": "sing",
+      "remove": true,
+      "basis": "手工调谱：调整跟唱部分",
+      "refs": []
+    },
+    {
+      "at": 88.152,
+      "kind": "sing",
+      "remove": true,
+      "basis": "手工调谱：调整跟唱部分",
+      "refs": []
+    },
+    {
+      "at": 159.378,
+      "kind": "sing",
+      "remove": true,
+      "basis": "手工调谱：调整跟唱部分",
+      "refs": []
+    },
+    {
+      "at": 165.572,
+      "kind": "sing",
+      "remove": true,
+      "basis": "手工调谱：调整跟唱部分",
+      "refs": []
+    },
+    {
+      "at": 171.765,
+      "kind": "sing",
+      "remove": true,
+      "basis": "手工调谱：调整跟唱部分",
+      "refs": []
+    },
+    {
+      "at": 177.959,
+      "kind": "sing",
+      "remove": true,
+      "basis": "手工调谱：调整跟唱部分",
+      "refs": []
+    },
+    {
+      "at": 190.346,
+      "kind": "sing",
+      "remove": true,
+      "basis": "手工调谱：调整跟唱部分",
+      "refs": []
+    }
+  ],
+  "additions": [
+    {
+      "id": "b5b748e1-cc6d-49f9-b7f2-0f99471963b2",
+      "cue": {
+        "line": 77.254,
+        "kind": "reply",
+        "label": "Woh oh Woh oh oh",
+        "at": 81.066,
+        "end": 83.524
+      },
+      "basis": "手工调谱：调整跟唱部分",
+      "refs": []
+    },
+    {
+      "id": "6b8aa762-8339-4154-8f98-a9dddd015d05",
+      "cue": {
+        "line": 159.43,
+        "kind": "reply",
+        "label": "Woh oh Woh oh oh",
+        "at": 161.482,
+        "end": 164.071
+      },
+      "basis": "手工调谱：调整跟唱部分",
+      "refs": []
+    },
+    {
+      "id": "bd35003b-2d50-4d03-8077-abd0d72ea715",
+      "cue": {
+        "line": 165.61,
+        "kind": "reply",
+        "label": "Woh oh Woh oh oh",
+        "at": 167.718,
+        "end": 170.424
+      },
+      "basis": "手工调谱：调整跟唱部分",
+      "refs": []
+    },
+    {
+      "id": "2bd45a06-bd8b-4fba-816f-f57f0dc137c2",
+      "cue": {
+        "line": 179.56,
+        "kind": "reply",
+        "label": "Woh oh Woh oh oh",
+        "at": 183.198,
+        "end": 185.759
+      },
+      "basis": "手工调谱：调整跟唱部分",
+      "refs": []
+    }
+  ]
+}

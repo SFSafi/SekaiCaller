@@ -66,6 +66,11 @@ body[data-page=song]{overflow:hidden}
 .sheet{overflow:hidden;position:relative}
 .sheetbar{min-height:57px;gap:16px;margin:0 24px;border-bottom:1px solid var(--line)}
 .sheetbar h2{font-size:17px}
+.song-note{flex:none;margin:8px clamp(8px,2vw,24px) 0;padding:0 12px;background:var(--active);border-radius:8px}
+.song-note button{display:flex;align-items:center;gap:7px;width:100%;min-height:34px;color:var(--teal);font-size:14px;font-weight:700}
+.song-note button svg:last-child{margin-left:auto}
+.song-note button[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.song-note .note-content{max-height:min(18dvh,160px);margin-bottom:10px}
 .subhead{font-size:13px;color:var(--muted)}
 .subhead{display:inline-flex;align-items:center;gap:4px;min-height:38px;white-space:nowrap}
 .subhead:hover{color:var(--teal)}

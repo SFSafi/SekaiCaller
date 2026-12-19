@@ -1,0 +1,20 @@
+{
+  "draftSha256": "5ba21dc93fff541a0edc2b7cfd80c7b9807259199d7ca2e2c4cc08034c625e3e",
+  "changes": [
+    {
+      "at": 185.342,
+      "kind": "raise",
+      "basis": "最后和弦收束后只余虫鸣和零星提示音，不再挥棒。",
+      "refs": [
+        "audio"
+      ],
+      "set": {
+        "hits": [
+          184.995
+        ],
+        "at": 184.995,
+        "end": 185.495
+      }
+    }
+  ]
+}

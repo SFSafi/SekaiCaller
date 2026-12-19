@@ -1,0 +1,25 @@
+{
+  "songId": "pjsk-54",
+  "date": "2026-12-19",
+  "recording": "https://www.bilibili.com/video/BV1bV411W7B7/",
+  "lyrics": "https://music.163.com/api/song/lyric?id=1856968527&lv=-1",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/guttari_sun/n/na81a2a056ac2",
+      "note": "核对感谢祭第二日曲序与表演分组，定时采用发行全曲。"
+    },
+    {
+      "id": "guide",
+      "url": "https://note.com/hibi_prsk/n/n6f79cd32c5bc",
+      "note": "参考民间整理的三轮回声与桥段两答，第二轮按原词改成決行。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-54_Ready Steady.m4a",
+      "note": "核对短答与主声错开的距离、末副歌前两次拖声和尾句停手。"
+    }
+  ]
+}

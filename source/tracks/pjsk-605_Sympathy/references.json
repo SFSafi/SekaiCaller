@@ -1,0 +1,25 @@
+{
+  "songId": "pjsk-605",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=2737488134",
+  "lyrics": "https://music.163.com/api/song/lyric?id=2737488134&lv=-1",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/sunny__32_/n/nbdcb3b21d64f",
+      "note": "个人手记将合拍定位在前奏和第二轮応えて后的乐队间奏，未把全段空隙视作合拍。"
+    },
+    {
+      "id": "words",
+      "url": "https://lrclib.net/api/get/29478393",
+      "note": "交叉核对分句、重复词和各轮唱词，按本曲录音校时。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-605_Sympathy.m4a",
+      "note": "按 184 BPM 找鼓组正拍和半速脉冲，応えて延音结束后再上击。首末副歌唱こだまして，中间一次多いく。"
+    }
+  ]
+}

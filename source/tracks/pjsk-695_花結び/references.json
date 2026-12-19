@@ -1,0 +1,20 @@
+{
+  "songId": "pjsk-695",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=3431591970",
+  "lyrics": "https://music.163.com/api/song/lyric?id=3431591970&lv=-1",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/guttari_sun/n/na81a2a056ac2",
+      "note": "核对曲目，首尾相同的主歌按编曲变化分开处理，重复短句留给演唱者。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-695_花結び.m4a",
+      "note": "检查段首、吉他前景下的加密与末段复现后的抬棒回落。"
+    }
+  ]
+}

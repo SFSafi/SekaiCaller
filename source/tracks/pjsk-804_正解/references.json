@@ -1,0 +1,25 @@
+{
+  "songId": "pjsk-804",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=3435676471",
+  "lyrics": "https://music.163.com/api/song/lyric?id=3435676471&lv=-1",
+  "draft": [
+    {
+      "id": "version",
+      "url": "https://pjsk.moe/ja-jp/music/804/",
+      "note": "对照游戏演唱版本，用户上传的 Vivid BAD SQUAD 全曲保留合成人声与第二段器乐展开。"
+    },
+    {
+      "id": "words",
+      "url": "https://utaten.com/lyric/sz26091401/",
+      "note": "核对 Vivid BAD SQUAD 版副歌轮次、句首谐音和尾问。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-804_正解.m4a",
+      "note": "核对合成人声接句、正解后的电子间奏及回归。只跟每组第二句 So Buddy=Heart，弱副歌前两组抬棒，末次标题留给原唱。"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "songId": "pjsk-788",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=3427233021",
+  "lyrics": "https://music.163.com/api/song/lyric?id=3427233021&lv=-1",
+  "draft": [
+    {
+      "id": "version",
+      "url": "https://pjsk.moe/ja-jp/music/788/",
+      "note": "社区索引核对爱莉、彰人、宁宁、绘名和 MEIKO，录音为同阵容 Full ver. 用户上传，保留片头和尾响。"
+    },
+    {
+      "id": "words",
+      "url": "https://w.atwiki.jp/hmiku/pages/78459.html",
+      "note": "用作者投稿词核对第二轮最高及桥段用字，音时仍取五人版。"
+    },
+    {
+      "id": "live",
+      "url": "https://note.com/moral_bear909/n/n9c44c28dd04f",
+      "note": "感谢祭个人记录提到 I know 一段，按录音只在首轮跟两句。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-788_アンチサイノウ.m4a",
+      "note": "开头单次数拍与桥段连续两组分记，三轮各两组 HEY 跟原声上方的短喊。吉他段没有可辨台词，尾句后按器乐收拍，均为本站编排。"
+    }
+  ]
+}

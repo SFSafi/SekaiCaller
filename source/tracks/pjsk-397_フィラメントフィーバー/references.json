@@ -1,0 +1,25 @@
+{
+  "songId": "pjsk-397",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=2165425086",
+  "lyrics": "https://music.163.com/api/song/lyric?id=2165425086&lv=-1",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/sunny__32_/n/nbdcb3b21d64f",
+      "note": "个人记录指出三次光亮句、首尾两轮的重复短句和器乐合拍。"
+    },
+    {
+      "id": "words",
+      "url": "https://lrclib.net/api/get/16244773",
+      "note": "交叉核对分句、重复词和各轮唱词，按本曲录音校时。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-397_フィラメントフィーバー.m4a",
+      "note": "惹かれて从ひ起唱，第二轮不补だんだん。结尾的长音抬棒，等掌声响起后跟最后两击。"
+    }
+  ]
+}

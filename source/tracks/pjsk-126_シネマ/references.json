@@ -1,0 +1,25 @@
+{
+  "songId": "pjsk-126",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=1894065144",
+  "lyrics": "https://music.163.com/api/song/lyric?id=1894065144&lv=-1",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/guttari_sun/n/na81a2a056ac2",
+      "note": "核对感谢祭第二日曲序与表演分组，定时采用发行全曲。"
+    },
+    {
+      "id": "guide",
+      "url": "https://note.com/hibi_prsk/n/n6f79cd32c5bc",
+      "note": "依民间谱比对「ないない」，首轮三组，后两轮各两组，不把「拍手喝采」当拍手口令。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-126_シネマ.m4a",
+      "note": "核对首次弱起、三组双答与尾奏停拍，手轨在末副歌重新加密。"
+    }
+  ]
+}

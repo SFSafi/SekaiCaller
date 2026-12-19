@@ -4,12 +4,17 @@ import type { Cue, Line, Section } from '../types'
 import words from '../../source/locales/editor/zh-CN.json'
 import Glyph from './Glyph.vue'
 import Waveform from './Waveform.vue'
+import TrackRecords from './TrackRecords.vue'
+import type { References, Review } from './records'
 import { alertLabel, sheetIssues, vocalKinds } from './sheet-rules.mjs'
 import { clamp, clock, roundTime, useAudio, type Loop } from './useAudio'
 
 type Row = { id: string; cue: Cue }
 type Track = { id: string; title: string }
-type SheetData = { id: string; duration: number; revision: string; lines: Line[]; sections: Section[]; rows: Row[] }
+type SheetData = {
+  id: string; duration: number; revision: string; lines: Line[]; sections: Section[]; rows: Row[]
+  references: References; review: Review
+}
 type Catalog = { tracks: Track[]; defaultId: string; calls: Record<string, [string, string]> }
 type Target = 'whole' | 'at' | 'end' | number
 type Issue = { id?: string; message: string }
@@ -33,7 +38,9 @@ const selected = computed(() => rows.value.find(r => r.id === selectedId.value))
 const loading = ref(true), loadError = ref(''), saving = ref(false), note = ref(''), notice = ref(''), saveError = ref(''), pendingTrack = ref('')
 const remoteIssues = shallowRef<Issue[]>([])
 const signature = (list: Row[]) => JSON.stringify(list.map(({ id, cue: c }) => [id, c.kind, c.line, c.label, c.at, c.end, c.hits ?? null]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))))
-const dirty = computed(() => signature(rows.value) !== signature(savedRows.value))
+const specialNote = ref('')
+const rowsDirty = computed(() => signature(rows.value) !== signature(savedRows.value))
+const dirty = computed(() => rowsDirty.value || specialNote.value !== (sheet.value?.review.specialNote ?? ''))
 const issues = computed<Issue[]>(() => !sheet.value || !catalog.value ? [] : sheetIssues(
   { sections: sheet.value.sections, cues: ordered.value.map(r => r.cue) },
   sheet.value.lines, duration.value, catalog.value.calls,
@@ -87,6 +94,7 @@ async function openTrack(id: string) {
   try {
     const data = await request<SheetData>(base + '/' + id)
     sheet.value = data
+    specialNote.value = data.review.specialNote ?? ''
     savedRows.value = rows.value = data.rows
     past.value = future.value = []
     selectedId.value = ''
@@ -328,12 +336,13 @@ async function save() {
   const snapshot = sheet.value
   const edited = rows.value
   try {
-    const { revision } = await request<{ revision: string }>(base + '/' + snapshot.id, {
+    const { revision, review } = await request<Pick<SheetData, 'revision' | 'review'>>(base + '/' + snapshot.id, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ rows: edited, note: note.value, revision: snapshot.revision }),
+      body: JSON.stringify({ rows: edited, note: note.value, specialNote: specialNote.value, revision: snapshot.revision }),
     })
-    sheet.value = { ...snapshot, revision }
+    sheet.value = { ...snapshot, revision, review }
+    specialNote.value = review.specialNote ?? ''
     savedRows.value = edited
     note.value = ''
     notice.value = words.saved
@@ -349,12 +358,19 @@ function revealIssue(issue: Issue) {
 }
 function hotkey(e: KeyboardEvent) {
   if (e.key === 'Escape' && pendingTrack.value) { pendingTrack.value = ''; return }
-  if (pendingTrack.value || !sheet.value || e.defaultPrevented || (e.target as HTMLElement)?.closest('input, select, textarea, [contenteditable]')) return
+  if (pendingTrack.value || !sheet.value || e.defaultPrevented || e.isComposing) return
+  const element = e.target as HTMLElement
+  if (element?.closest('input, select, [contenteditable]')) return
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+    e.preventDefault()
+    void save()
+    return
+  }
+  if (element?.closest('textarea, summary, a')) return
   let action: (() => void) | undefined
   if (e.ctrlKey || e.metaKey) {
     if (e.key.toLowerCase() === 'z') action = e.shiftKey ? redo : undo
     if (e.key.toLowerCase() === 'y') action = redo
-    if (e.key.toLowerCase() === 's') action = () => { void save() }
   } else if (!e.altKey) {
     if (e.code === 'Space' && !(e.target as HTMLElement)?.closest('button')) action = toggle
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') action = () => nudge(e.key === 'ArrowLeft' ? -1 : 1, e.shiftKey ? step.value * 10 : step.value)
@@ -563,6 +579,8 @@ onBeforeUnmount(() => {
         <small>{{ words.shortcuts }}</small>
         <input v-model="note" :disabled="saving" :aria-label="words.notes" :placeholder="words.notes" :title="words.notesHint" maxlength="240" />
       </footer>
+      <TrackRecords v-model="specialNote" :references="sheet.references" :review="sheet.review" :saving="saving"
+        @update:model-value="changed" @jump="jump" />
     </template>
   </main>
   <div v-if="pendingTrack" class="overlay" @click.self="pendingTrack = ''">

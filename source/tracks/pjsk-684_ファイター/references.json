@@ -1,0 +1,25 @@
+{
+  "songId": "pjsk-684",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=3442986402",
+  "lyrics": "https://music.163.com/api/song/lyric?id=3442986402&lv=-1",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/guttari_sun/n/na81a2a056ac2",
+      "note": "现场记录提及 Foo，按两次「共に進め」后吉他短句末端的带喊定时。"
+    },
+    {
+      "id": "guide",
+      "url": "https://note.com/hibi_prsk/n/n6f79cd32c5bc",
+      "note": "对照民间整理的接声范围，按完整录音逐轮取舍和定时。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-684_ファイター.m4a",
+      "note": "比较两处尾音回声、吉他停顿与 Foo 的距离，第二轮无对应尾句，不接喊。"
+    }
+  ]
+}

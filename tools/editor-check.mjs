@@ -11,6 +11,15 @@ import { editorApi } from './editor.mjs'
 import { sheetIssues, alertLabel } from '../src/editor/sheet-rules.mjs'
 import { cueRuns } from '../src/cueRuns.mjs'
 import { compileTrack } from './sheets.mjs'
+import { renderSpecialNote } from '../src/editor/special-note.mjs'
+
+test('特别说明渲染 Markdown，只允许 HTTP(S) 链接，禁用原始 HTML 和图片', () => {
+  const html = renderSpecialNote('**先听**\n\n- [提示](https://example.com/)\n- [链接](javascript:alert(1))\n\n<img src=x> ![图](https://example.com/a.png)')
+  assert.match(html, /<strong>先听<\/strong>/)
+  assert.match(html, /<li><a href="https:\/\/example.com\/" target="_blank" rel="noopener noreferrer">提示<\/a>/)
+  assert.doesNotMatch(html, /<img|href="javascript:/i)
+  assert.equal(renderSpecialNote('  \n'), '')
+})
 
 test('手工保存沿用冻结锚点和原引用，新增事件可编译，冲突不覆盖文件', async t => {
   const folder = mkdtempSync(join(tmpdir(), 'sekaicaller-editor-'))
@@ -62,19 +71,22 @@ test('手工保存沿用冻结锚点和原引用，新增事件可编译，冲�
   await once(server, 'listening')
   const url = 'http://127.0.0.1:' + server.address().port + '/__editor/tracks/' + track.id
   const initial = await (await fetch(url)).json()
+  assert.equal(initial.references.check[0].id, 'known')
+  assert.equal(initial.review.changes[0].basis, '原复核依据')
   assert.deepEqual(initial.sections.map(s => s.name), ['序唱', '主歌 A1'])
   const moved = { id: initial.rows[0].id, cue: { ...initial.rows[0].cue, at: 1.01, end: 3.01, hits: [1.01, 2.11] } }
   const addition = { id: 'added:' + randomUUID(), cue: { kind: 'reply', label: 'ハイ', line: 0, at: 2.11, end: 2.4 } }
-  const put = (revision, rows) => fetch(url, {
+  const put = (revision, rows, specialNote) => fetch(url, {
     method: 'PUT', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ revision, rows, note: '对准鼓声' }),
+    body: JSON.stringify({ revision, rows, note: '对准鼓声', specialNote }),
   })
   const response = await put(initial.revision, [moved, addition])
-  const { revision, error } = await response.json()
+  const { revision, error, review: returned } = await response.json()
   assert.equal(response.status, 200, error)
   assert.notEqual(revision, initial.revision)
   const saved = readFileSync(reviewFile, 'utf8')
   const review = JSON.parse(saved)
+  assert.deepEqual(returned, review)
   assert.equal(readFileSync(blindFile, 'utf8'), raw)
   assert.equal(review.draftSha256, draftSha256)
   assert.deepEqual(review.changes[0].refs, ['known'])
@@ -91,6 +103,28 @@ test('手工保存沿用冻结锚点和原引用，新增事件可编译，冲�
   assert.equal(invalid.status, 422)
   assert.match((await invalid.json()).issues[0].message, /同轨/)
   assert.equal(readFileSync(reviewFile, 'utf8'), saved)
+
+  const rows = [moved, addition]
+  const specialNote = '**末副歌**\n\n- 先听领唱'
+  assert.equal((await put(revision, rows, {})).status, 400)
+  const updated = await (await put(revision, rows, specialNote)).json()
+  assert.deepEqual(updated.review, { ...review, specialNote })
+  assert.equal((await put(revision, rows, '')).status, 409)
+  const reopened = await (await fetch(url)).json()
+  assert.deepEqual(reopened.review, updated.review)
+  assert.deepEqual(reopened.references, initial.references)
+  const published = compileTrack(track, 'pjsk-1_Fixture', calls, root)
+  assert.deepEqual(published, { ...compiled, specialNoteHtml: renderSpecialNote(specialNote) })
+  assert.doesNotMatch(JSON.stringify(published), /原复核依据|known|example\.com|draftSha256/)
+  assert.deepEqual((await (await put(updated.revision, rows)).json()).review, updated.review)
+  const cleared = await (await put(updated.revision, rows, '  \n')).json()
+  assert.deepEqual(cleared.review, review)
+  assert.equal('specialNoteHtml' in compileTrack(track, 'pjsk-1_Fixture', calls, root), false)
+
+  writeFileSync(reviewFile, JSON.stringify({ draftSha256, changes: [], specialNote }))
+  const noteOnly = compileTrack(track, 'pjsk-1_Fixture', calls, root)
+  assert.equal(noteOnly.reviewed, undefined)
+  assert.equal(noteOnly.specialNoteHtml, published.specialNoteHtml)
 })
 
 test('完整警报含起喊、Se-no 和两长四短，逐声标八个落点', () => {

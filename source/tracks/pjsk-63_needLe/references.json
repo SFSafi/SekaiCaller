@@ -1,0 +1,20 @@
+{
+  "songId": "pjsk-63",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=1848243530",
+  "lyrics": "https://music.163.com/api/song/lyric?id=1848243530&lv=-1",
+  "draft": [
+    {
+      "id": "version",
+      "url": "https://bushiroad-music.com/musics/brmm-10402/",
+      "note": "核对 Leo/need 首张单曲第 1 轨，选与初音ミク合唱的歌曲版。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-63_needLe.m4a",
+      "note": "起唱先行，前挥跟随后乐队重拍。两次大丈夫按短句抬棒，第二轮直接进独奏，末轮听到最后一次重复句再收，手势为本站建议。"
+    }
+  ]
+}

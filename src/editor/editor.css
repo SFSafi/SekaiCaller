@@ -37,6 +37,7 @@ img, svg { flex-shrink: 0; }
 
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px max(22px, calc((100% - 1380px) / 2)); min-height: 68px; border-bottom: 1px solid #2a3042; background: #151825; }
 .brand, .brand-icon, .top-actions, .history, .status { display: flex; align-items: center; }
+.topbar { position: sticky; top: 0; z-index: 15; }
 .brand { gap: 11px; font-weight: 720; letter-spacing: .025em; }
 .brand-icon { justify-content: center; width: 38px; height: 38px; border: 1px solid #5869ad; border-radius: 10px; background: #323d68; color: #c4cfff; }
 .brand small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; font-weight: 500; letter-spacing: .1em; }

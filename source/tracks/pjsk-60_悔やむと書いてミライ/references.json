@@ -1,0 +1,20 @@
+{
+  "songId": "pjsk-60",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=1864932183",
+  "lyrics": "https://music.163.com/api/song/lyric?id=1864932183&lv=-1",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/guttari_sun/n/na81a2a056ac2",
+      "note": "核对曲序，密集独唱按半速前挥，题名反复处仅留长音起势。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-60_悔やむと書いてミライ.m4a",
+      "note": "核对吉他起拍、两处双倍速手势和末句，尾部吉他衰减前停手。"
+    }
+  ]
+}

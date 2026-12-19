@@ -1,0 +1,25 @@
+{
+  "songId": "pjsk-575",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=2669751780",
+  "lyrics": "https://lrclib.net/api/get/21487314",
+  "draft": [
+    {
+      "id": "version",
+      "url": "https://karent.jp/album/4584",
+      "note": "核对剧场版 MORE MORE JUMP！四人演唱版。"
+    },
+    {
+      "id": "words",
+      "url": "https://music.163.com/api/song/lyric?id=2669751780&lv=-1",
+      "note": "对照剧场版歌词轮次和末段两组三声，短答按完整分声行及混音补齐。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-575_FUN!!.m4a",
+      "note": "FUN 三声比伴奏强拍早半拍，四声じゃん只在录音有短答处接。Say 后跟背景的 Yeah，尾段两次拖声接三喊，持棒不拍掌。"
+    }
+  ]
+}

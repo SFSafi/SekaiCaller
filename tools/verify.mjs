@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync,existsSync,readdirSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {assetStem} from './asset-name.mjs'
+import {renderSpecialNote} from '../src/editor/special-note.mjs'
 const local=f=>new URL('../'+f,import.meta.url)
 const read=f=>readFileSync(local(f),'utf8')
 const config=JSON.parse(read('source/site.json'))
@@ -62,9 +63,10 @@ for(const id of available){
   assert(songsById.has(id))
   const f='data/'+id+'.json'
   files.push(f)
-  const {draft,reviewed,lines,duration,source:deployed}=JSON.parse(read('dist/'+f))
+  const {draft,reviewed,lines,duration,source:deployed,specialNoteHtml}=JSON.parse(read('dist/'+f))
   const revision=JSON.parse(read('source/tracks/'+encodeURIComponent(assetStem(songsById.get(id)))+'/review.json'))
   assert.equal(Boolean(reviewed),Boolean(revision.sections||revision.changes.length||revision.additions?.length),id+' 修订谱面输出不符')
+  assert.equal(specialNoteHtml,renderSpecialNote(revision.specialNote ?? '') || undefined,id+' 特别说明输出不符')
   for(const sheet of [draft,reviewed].filter(Boolean)){
     for(const locale of site.locales.filter(k=>k!==site.defaultLocale)){
       for(const s of sheet.sections)assert(dictionaries[locale].sections[s.name],id+' 缺少段落翻译 '+s.name)
@@ -95,7 +97,7 @@ for(const id of available){
       assert(refs.some(([k,i])=>k===show&&i===n))
     }
   }
-  assert(!/"(?:basis|refs|notes|evidence|draftSha256)"|iOFCa8N7eZY/.test(read('dist/'+f)))
+  assert(!/"(?:basis|refs|notes|evidence|draftSha256|references|review|specialNote)"\s*:|iOFCa8N7eZY/.test(read('dist/'+f)))
   const recording=config.tracks.find(t=>t.id===id)
   if(media){
     assert.equal(deployed,media+'/'+recording.file)

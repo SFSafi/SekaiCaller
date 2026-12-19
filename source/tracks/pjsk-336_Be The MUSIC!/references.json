@@ -1,0 +1,30 @@
+{
+  "songId": "pjsk-336",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=2068152904",
+  "lyrics": "https://music.163.com/api/song/lyric?id=2068152904&lv=-1",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/sunny__32_/n/nbdcb3b21d64f",
+      "note": "手记提示两次词头三连、Brand new song 后四声和第二轮 WAO，按作者 VS 版复核。"
+    },
+    {
+      "id": "words",
+      "url": "https://lrclib.net/api/get/12400824",
+      "note": "交叉核对分句、重复词和各轮唱词，按本曲录音校时。"
+    },
+    {
+      "id": "vs",
+      "url": "https://www.youtube.com/watch?v=m1I3XWZ4eUs",
+      "note": "据作者发布说明核对 VS 版，沿用曲库的 VIRTUAL SINGER 阵容。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-336_Be The MUSIC!.m4a",
+      "note": "分声核对三处 Brand new song，下方四次ハイ都在拍后半。开场对白只抬棒，桥段跟末尾的イェーイ。"
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { sheetIssues } from '../src/editor/sheet-rules.mjs'
+import { renderSpecialNote } from '../src/editor/special-note.mjs'
 
 export const revisionOf = (...parts) => createHash('sha256').update(JSON.stringify(parts)).digest('hex')
 const cueFields = ['line', 'kind', 'label', 'at', 'end', 'hits']
@@ -28,6 +29,7 @@ export function readTrackSheet({ id, duration, sha256 }, stem, root = new URL('.
   }
   const draft = JSON.parse(raw)
   const review = JSON.parse(reviewed)
+  assert(review.specialNote === undefined || typeof review.specialNote === 'string', id + ' 特别说明须为 Markdown 文本')
   assert.equal(createHash('sha256').update(raw.replace(/\r\n/g, '\n')).digest('hex'), review.draftSha256, id + ' 初稿有变更，请重新校对')
   const lines = lyrics.split(/\r?\n/).flatMap(line => {
     const m = /^\[(\d+):(\d+\.\d+)\]\s*(.*)$/.exec(line.trim())
@@ -36,7 +38,7 @@ export function readTrackSheet({ id, duration, sha256 }, stem, root = new URL('.
     return m && m[3] ? [{ at: Math.round((+m[1] * 60 + +m[2]) * 1000) / 1000, text: m[3].trim() }] : []
   })
   assert(lines.length && lines.every((l, i) => l.at < duration && (!i || lines[i - 1].at < l.at)), id + ' 歌词时间顺序错误')
-  return { draft, review, lines, refs, reviewPath, revision: revisionOf(raw, reviewed, lyrics, referenceText, duration, sha256) }
+  return { draft, review, lines, refs, references: record, reviewPath, revision: revisionOf(raw, reviewed, lyrics, referenceText, duration, sha256) }
 }
 
 export function resolveReview(draft, review, refs) {
@@ -80,5 +82,10 @@ export function compileTrack(track, stem, calls, root) {
     return { sections: sections.map(({ at, name }) => ({ at, name })), cues: cues.map(publicCue) }
   }
   const hasReview = review.sections != null || review.changes.length > 0 || (review.additions?.length ?? 0) > 0
-  return { duration, lines, draft: sheet(draft), reviewed: hasReview ? sheet({ sections: review.sections ?? draft.sections, cues: rows.map(r => r.cue) }) : undefined }
+  const specialNoteHtml = renderSpecialNote(review.specialNote ?? '')
+  return {
+    duration, lines, draft: sheet(draft),
+    reviewed: hasReview ? sheet({ sections: review.sections ?? draft.sections, cues: rows.map(r => r.cue) }) : undefined,
+    ...(specialNoteHtml ? { specialNoteHtml } : {}),
+  }
 }

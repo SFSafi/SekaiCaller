@@ -1,0 +1,25 @@
+{
+  "songId": "pjsk-756",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=3416750167",
+  "lyrics": "https://music.163.com/api/song/lyric?id=3416750167&lv=-1",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/guttari_sun/n/na81a2a056ac2",
+      "note": "手记提及ウッソ的个人接法，按录音原声同拍跟喊，非统一指令。"
+    },
+    {
+      "id": "guide",
+      "url": "https://note.com/hibi_prsk/n/n6f79cd32c5bc",
+      "note": "对照民间整理的接声范围，按完整录音逐轮取舍和定时。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-756_Gimme more!.m4a",
+      "note": "核对六组双掌的半拍间距和两轮 MORE、JUMP 的短答，拍掌前后预留收棒时间。"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "draftSha256": "e5e962bf2bb8012af70dd2b1a5e62030db649ad872abf761cf160e6fd4980018",
+  "changes": [
+    {
+      "at": 186.237,
+      "kind": "raise",
+      "basis": "鼓花的末击之后才是乐队的长和弦。",
+      "refs": [
+        "audio"
+      ],
+      "set": {
+        "hits": [
+          186.65
+        ],
+        "at": 186.65,
+        "end": 190.347
+      }
+    }
+  ]
+}

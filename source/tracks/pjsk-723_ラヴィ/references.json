@@ -1,0 +1,25 @@
+{
+  "songId": "pjsk-723",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=3376148054",
+  "lyrics": "https://music.163.com/api/song/lyric?id=3376148054&lv=-1",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/guttari_sun/n/na81a2a056ac2",
+      "note": "现场记录提及「無能」齐声，按全曲两轮各四组三连答处理。"
+    },
+    {
+      "id": "words",
+      "url": "https://www.youtube.com/watch?v=mq88yUFdVng",
+      "note": "对照原作者歌词确认第二段「生出して」的写法。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-723_ラヴィ.m4a",
+      "note": "对齐三连答的切分和短停，末尾加唱后再起棒，快挥为练习建议。"
+    }
+  ]
+}

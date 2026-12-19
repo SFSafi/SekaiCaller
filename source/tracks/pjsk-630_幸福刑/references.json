@@ -1,0 +1,20 @@
+{
+  "songId": "pjsk-630",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=3449225307",
+  "lyrics": "https://music.163.com/api/song/lyric?id=3449225307&lv=-1",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/guttari_sun/n/na81a2a056ac2",
+      "note": "核对歌单，同词反复处依演唱推进加密手势，未将「回れ」编成观众口令。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-630_幸福刑.m4a",
+      "note": "听两次预副歌收束、间奏转桥段和末尾问句，抬棒只按长句起落。"
+    }
+  ]
+}

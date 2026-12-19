@@ -1,0 +1,20 @@
+{
+  "songId": "pjsk-524",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=2672796492",
+  "lyrics": "https://music.163.com/api/song/lyric?id=2672796492&lv=-1",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/guttari_sun/n/na81a2a056ac2",
+      "note": "核对曲目分组，吉他独奏按低音保持半速，长句间留出换气。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-524_それでも僕らは歌うことをやめない.m4a",
+      "note": "对照开场、第二轮后独奏的重新入拍以及最后一句之后的鼓花。"
+    }
+  ]
+}

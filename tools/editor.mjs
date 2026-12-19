@@ -149,6 +149,7 @@ export function editorApi(root = new URL('../', import.meta.url)) {
           const sections = data.review.sections ?? data.draft.sections
           if (!saving) return send(res, 200, {
             id, duration: track.duration, revision: data.revision, lines: data.lines, sections,
+            references: data.references, review: data.review,
             rows: resolveReview(data.draft, data.review, data.refs).rows,
           })
           if (payload?.revision !== data.revision) throw reject(409, '谱面文件已在别处更新。请先复制或记下你的改动，再刷新加载新版本。')
@@ -158,6 +159,11 @@ export function editorApi(root = new URL('../', import.meta.url)) {
           if (issues.length) return send(res, 422, { issues })
           const note = typeof payload.note === 'string' ? payload.note.trim().replace(/\s+/g, ' ').slice(0, 240) : ''
           const review = revised(data, rows, note)
+          if (payload.specialNote !== undefined) {
+            if (typeof payload.specialNote !== 'string') throw reject(400, '特别说明须为 Markdown 文本')
+            if (payload.specialNote.trim()) review.specialNote = payload.specialNote.replace(/\r\n?/g, '\n')
+            else delete review.specialNote
+          }
           resolveReview(data.draft, review, data.refs)
           if (!isDeepStrictEqual(review, data.review)) {
             const temp = new URL('review.' + randomUUID() + '.tmp', data.reviewPath)
@@ -169,7 +175,8 @@ export function editorApi(root = new URL('../', import.meta.url)) {
               try { unlinkSync(temp) } catch (error) { if (error.code !== 'ENOENT') throw error }
             }
           }
-          return send(res, 200, { revision: readTrackSheet(track, track.stem, root).revision })
+          const saved = readTrackSheet(track, track.stem, root)
+          return send(res, 200, { revision: saved.revision, review: saved.review })
         } catch (error) {
           if (!res.headersSent) send(res, error.status ?? 500, { error: error.message })
           else res.destroy()

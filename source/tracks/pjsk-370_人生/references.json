@@ -1,0 +1,25 @@
+{
+  "songId": "pjsk-370",
+  "date": "2026-12-19",
+  "recording": "https://music.163.com/song?id=1981773212",
+  "lyrics": "https://music.163.com/api/song/lyric?id=1981773212&lv=-1",
+  "draft": [
+    {
+      "id": "live",
+      "url": "https://note.com/guttari_sun/n/na81a2a056ac2",
+      "note": "核对当日虚拟歌手曲目，按分声部时序排词，同时进入的声部以斜线分隔。"
+    }
+  ],
+  "check": [
+    {
+      "id": "audio",
+      "url": "assets/pjsk-370_人生.m4a",
+      "note": "开场、童声和说唱、快段各取拍点，慢段逐句抬棒，多声部同时唱时保持半速。"
+    },
+    {
+      "id": "english",
+      "url": "https://www.youtube.com/watch?v=MYhDDvayc20",
+      "note": "交叉核对英文独唱的转写，保留原句写法。"
+    }
+  ]
+}

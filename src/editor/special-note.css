@@ -1,0 +1,19 @@
+.note-content {
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.note-content :is(h1,h2,h3,h4,h5,h6) { font-size: 1.08em; line-height: 1.5; margin: .75em 0 .25em; }
+.note-content :is(p,ul,ol,pre,blockquote,table) { margin: .4em 0; }
+.note-content :is(ul,ol) { padding-left: 1.55em; }
+.note-content blockquote { padding-left: .8em; border-left: 3px solid var(--teal, var(--accent)); }
+.note-content pre { white-space: pre-wrap; }
+.note-content code { background: var(--page, var(--panel)); border-radius: 4px; padding: .08em .3em; }
+.note-content a { color: var(--teal, var(--accent)); text-decoration: underline; text-underline-offset: 2px; }
+.note-content table { border-collapse: collapse; }
+.note-content :is(th,td) { border: 1px solid var(--muted); padding: .15em .45em; }
+.note-content > :first-child { margin-top: 0; }
+.note-content > :last-child { margin-bottom: 0; }
