@@ -23,7 +23,7 @@ import { mode, vol, sfxOffset, bumpLead, testSfx, audible } from '../useCueSfx'
           type="range"
           id="sfxVolume"
           min="0"
-          max="100"
+          max="200"
           step="1"
           :value="Math.round(vol * 100)"
           :aria-label="L.sfxVol"
