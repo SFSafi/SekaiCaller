@@ -112,7 +112,7 @@ body[data-page=song]{overflow:hidden}
 .cue{white-space:normal;overflow-wrap:anywhere;gap:5px;min-height:27px;padding:4px 9px;line-height:1.35;color:var(--teal);background:var(--active);font-size:13px;border-radius:5px;font-weight:600}
 .cue strong{font-size:14px}
 .cue.reply,.cue.sing,.cue.alert{background:var(--rose);color:var(--pink)}
-.cue.fast,.cue.choreo,.cue.special,.cue.tap,.cue.jump,.cue.hit,.cue.ppph,.cue.wave,.cue.raise{background:var(--lav);color:var(--blue)}
+.cue.fast,.cue.choreo,.cue.special,.cue.tap,.cue.jump,.cue.hit,.cue.ppph,.cue.wave,.cue.raise,.cue.wheel{background:var(--lav);color:var(--blue)}
 .cue.clap{background:#fff0d3;color:#904d08}
 .cue[data-state=soon],.cue:hover{box-shadow:inset 0 0 0 1px currentColor}
 .cue[data-state=on],.cue[data-state=beat]{background:#595acb;color:white}
