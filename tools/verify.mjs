@@ -21,7 +21,7 @@ assert.deepEqual(Object.keys(settings), Object.keys(base.calls))
 assert.deepEqual(Object.keys(catalog.hitTimeline.kinds).sort(), Object.keys(settings).sort())
 for (const [kind, value] of Object.entries(settings)) {
   assert.equal(value.visible, kind !== 'alert')
-  assert.equal(value.sound, ['sing','reply','special','choreo'].includes(kind) ? null : !['tap','fast','raise'].includes(kind))
+  assert.equal(value.sound, ['sing','reply','special','choreo'].includes(kind) ? null : !['tap','fast','raise','wheel'].includes(kind))
 }
 for(const d of Object.values(dictionaries)){
   for(const k of Object.keys(base))assert(d[k],k+' 缺少界面词条')
