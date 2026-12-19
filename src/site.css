@@ -627,7 +627,11 @@ html{scrollbar-gutter:stable}
   #volumePanel{z-index:20}
   body[data-page=song] .songView{height:calc(100dvh - var(--header) - var(--dock) - 40px - env(safe-area-inset-bottom))}
   body[data-page=song] #toast{bottom:calc(var(--dock) + 56px)}
-  @media(max-width:820px),(max-height:525px){.dock:not(.mini) #volumePanel{bottom:calc(100% + 50px)}}
+ .miniReplies{display:flex;align-items:center;justify-content:center;gap:6px;min-height:22px;margin-bottom:3px;font-size:12px;line-height:1.2;font-weight:600;color:var(--muted);pointer-events:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.miniReplies .replyWord{padding:1px 6px;border-radius:6px;transition:background .12s,color .12s}
+.miniReplies .replyWord.on{background:var(--accent,#2b6cb0);color:#fff}
+.miniReplies .replyIdle{opacity:.45;font-weight:400}
+@media(max-width:820px),(max-height:525px){.dock:not(.mini) #volumePanel{bottom:calc(100% + 78px)}}
   .miniDock.compact{padding:5px 0 1px}.compact .miniTrack{height:34px;border-radius:9px}
 
 .sfxHint{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px}
