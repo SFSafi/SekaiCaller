@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { time, hitTimeline as cfg } from '../catalog'
-import { compiledTiming, hits, position, seek } from '../player'
+import { compiledTiming, hits, position, seek, sheet} from '../player'
 import { posToSec, secToBarFloat } from '../timing.mjs'
 
 const bar = ref<HTMLElement>()
@@ -12,6 +12,29 @@ const start = computed(() => position.value - win.value * cfg.pastRatio)
 const translate = (t: number) =>
   'translate3d(' + (((t - start.value) * width.value) / win.value).toFixed(1) + 'px,0,0)'
 
+const replyCues = computed(() =>
+  (sheet.value?.cues ?? []).filter((c) => c.kind === 'reply').sort((a, b) => a.at - b.at),
+)
+const hasReplies = computed(() => replyCues.value.length > 0)
+const activeReply = computed(() => {
+const t = position.value
+const c = replyCues.value.find((r) => t >= r.at - 0.6 && t <= r.end + 0.15)
+if (!c) return null
+const words = c.label.split(' ').filter(Boolean)
+if (c.hits && c.hits.length === words.length) {
+let activeIdx = -1
+for (let i = 0; i < c.hits.length; i++) {
+const next = c.hits[i + 1] ?? c.end + 0.15
+if (t >= c.hits[i] - 0.05 && t < next) {
+activeIdx = i
+break
+}
+}
+return words.map((text, i) => ({ text, on: i === activeIdx }))
+}
+return [{ text: c.label, on: t >= c.at - 0.05 && t <= c.end }]
+})
+  
 interface TimelineTick {
   key: string
   t: number
@@ -130,7 +153,19 @@ function end(e: PointerEvent) {
 }
 </script>
 <template>
-  <div class="miniDock" :class="{ compact: mobile }">
+  <div class="miniDock" :class="{ compact: mobile , hasReplies}">
+<div v-if="hasReplies" class="miniReplies" aria-live="polite">
+<template v-if="activeReply">
+<span
+v-for="(w, i) in activeReply"
+:key="i"
+class="replyWord"
+:class="{ on: w.on }"
+>{{ w.text }}</span
+>
+</template>
+<span v-else class="replyIdle">…</span>
+</div>
     <div
       ref="bar"
       class="miniTrack"
