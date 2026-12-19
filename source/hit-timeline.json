@@ -29,6 +29,7 @@
     "hit": { "lane": "hand", "color": "#595acb", "width": 11, "height": 11, "radius": "50%" },
     "jump": { "lane": "hand", "color": "#8b5cf6", "width": 11, "height": 11, "radius": "2px", "rotate": 45 },
     "wave": { "lane": "hand", "color": "#0ea5a4", "width": 13, "height": 7, "radius": "4px" },
+    "wheel": { "lane": "hand", "color": "#0891b2", "width": 12, "height": 12, "radius": "50%" },
     "raise": { "lane": "hand", "color": "#0ea5a4", "width": 7, "height": 16, "radius": "4px" },
     "ppph": { "lane": "hand", "color": "#f97316", "width": 11, "height": 11, "radius": "2px", "rotate": 45 },
     "sing": { "lane": "vocal", "color": "#e11d74", "width": 10, "height": 8, "radius": "3px" },
