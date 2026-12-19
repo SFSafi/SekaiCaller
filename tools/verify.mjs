@@ -3,6 +3,7 @@ import {readFileSync,existsSync,readdirSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {assetStem} from './asset-name.mjs'
 import {renderSpecialNote} from '../src/editor/special-note.mjs'
+import {comparePos,isNormalizedPos,timingIssues} from '../src/timing.mjs'
 const local=f=>new URL('../'+f,import.meta.url)
 const read=f=>readFileSync(local(f),'utf8')
 const config=JSON.parse(read('source/site.json'))
@@ -63,7 +64,8 @@ for(const id of available){
   assert(songsById.has(id))
   const f='data/'+id+'.json'
   files.push(f)
-  const {draft,reviewed,lines,duration,source:deployed,specialNoteHtml}=JSON.parse(read('dist/'+f))
+  const {draft,reviewed,lines,duration,source:deployed,specialNoteHtml,timebase,timing}=JSON.parse(read('dist/'+f))
+  if(timebase==='measure')assert.equal(timingIssues(timing).length,0,id+' timing 配置无效')
   const revision=JSON.parse(read('source/tracks/'+encodeURIComponent(assetStem(songsById.get(id)))+'/review.json'))
   assert.equal(Boolean(reviewed),Boolean(revision.sections||revision.changes.length||revision.additions?.length),id+' 修订谱面输出不符')
   assert.equal(specialNoteHtml,renderSpecialNote(revision.specialNote ?? '') || undefined,id+' 特别说明输出不符')
@@ -76,6 +78,10 @@ for(const id of available){
       cues.sort((a,b)=>a.at-b.at)
       for(const [i,c] of cues.entries()){
         assert(lines.some(l=>l.at===c.line))
+        if(timebase==='measure'){
+          assert(isNormalizedPos(c.pos)&&isNormalizedPos(c.endPos)&&comparePos(c.pos,c.endPos)<0,id+' 小节位置无效')
+          if(i)assert(comparePos(cues[i-1].endPos,c.pos)<=0,id+' 小节同轨重叠')
+        }
         if(i)assert(cues[i-1].end<=c.at,'同轨重叠 '+c.at)
         assert(c.end<=duration)
         if(!spoken)assert(c.hits?.length)
