@@ -12,7 +12,7 @@ function setting(key: string, fallback: number, min: number, max: number) {
   const n = Number(loadPref(key, String(fallback)))
   return ref(clamp(Number.isFinite(n) ? n : fallback, min, max))
 }
-export const vol = setting('sfxVolume', def.volume, 0, 1)
+export const vol = setting('sfxVolume', def.volume, 0, 2)
 export const sfxOffset = setting('sfxOffset', def.offsetMs, ...cfg.offsetRangeMs)
 export function bumpLead(direction: number) {
   sfxOffset.value = clamp(sfxOffset.value + direction * cfg.offsetStepMs, ...cfg.offsetRangeMs)
