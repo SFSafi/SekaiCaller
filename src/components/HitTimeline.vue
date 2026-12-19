@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { time, hitTimeline as cfg } from '../catalog'
-import { hits, position, seek } from '../player'
+import { compiledTiming, hits, position, seek } from '../player'
+import { posToSec, secToBarFloat } from '../timing.mjs'
 
 const bar = ref<HTMLElement>()
 const mobile = ref(false),
@@ -10,13 +11,55 @@ const win = computed(() => (mobile.value ? cfg.windowSec.mobile : cfg.windowSec.
 const start = computed(() => position.value - win.value * cfg.pastRatio)
 const translate = (t: number) =>
   'translate3d(' + (((t - start.value) * width.value) / win.value).toFixed(1) + 'px,0,0)'
-const ticks = computed(() => {
-  const step = win.value <= 5 ? 1 : 2,
-    items = []
-  for (let s = Math.max(0, Math.ceil(start.value / step) * step); s <= start.value + win.value; s += step)
-    items.push(s)
+
+interface TimelineTick {
+  key: string
+  t: number
+  label: string
+  major: boolean
+}
+
+const ticks = computed<TimelineTick[]>(() => {
+  const timing = compiledTiming.value
+  const from = start.value
+  const to = from + win.value
+  if (timing) {
+    const firstBar = Math.max(1, Math.floor(secToBarFloat(Math.max(timing.offsetSec, from), timing).barFloat))
+    const lastBar = Math.max(firstBar, Math.ceil(secToBarFloat(to, timing).barFloat))
+    const changeByBar = new Map<number, { bpm?: number; meter?: [number, number] }>()
+    for (const seg of timing.segments) {
+      if (seg.index === 0) continue
+      if (seg.startPos[1] === 0) {
+        const prev = timing.segments[seg.index - 1]
+        const info: { bpm?: number; meter?: [number, number] } = {}
+        if (seg.bpm !== prev.bpm) info.bpm = seg.bpm
+        if (seg.meter[0] !== prev.meter[0] || seg.meter[1] !== prev.meter[1]) info.meter = seg.meter
+        changeByBar.set(seg.startPos[0], info)
+      }
+    }
+    const items: TimelineTick[] = []
+    for (let b = firstBar; b <= lastBar; b++) {
+      const t = posToSec([b, 0, 1], timing)
+      if (t >= from - 0.05 && t <= to + 0.05) {
+        const ch = changeByBar.get(b)
+        const tag = ch?.meter
+          ? `M${b} ${ch.meter[0]}/${ch.meter[1]}`
+          : ch?.bpm
+            ? `M${b} ♩${Math.round(ch.bpm)}`
+            : `M${b}`
+        items.push({ key: 'm:' + b, t, label: tag, major: true })
+      }
+    }
+    return items
+  }
+  const step = win.value <= 5 ? 1 : 2
+  const items: TimelineTick[] = []
+  for (let s = Math.max(0, Math.ceil(from / step) * step); s <= to; s += step) {
+    items.push({ key: 's:' + s, t: s, label: time(s), major: true })
+  }
   return items
 })
+
 const points = computed(() =>
   hits.value.map(({ t, kind, index, spacing }, id) => {
     const shape = kind === 'ppph' && index % 4 !== 3 ? 'clap' : kind
@@ -100,10 +143,10 @@ function end(e: PointerEvent) {
       <div class="miniTicks" id="miniTicks">
         <i
           v-for="tick in ticks"
-          :key="tick"
+          :key="tick.key"
           class="miniTick sec"
-          :data-s="time(tick)"
-          :style="{ transform: translate(tick) }"
+          :data-s="tick.label"
+          :style="{ transform: translate(tick.t) }"
         ></i>
       </div>
       <div class="miniHits" id="miniHits">
