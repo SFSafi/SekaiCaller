@@ -55,6 +55,7 @@ export interface Cue {
   line: number
   kind: string
   label: string
+  romaji?: string
   hits?: number[]
   pos?: Position
   endPos?: Position
