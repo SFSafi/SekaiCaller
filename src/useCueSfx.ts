@@ -182,6 +182,7 @@ export async function testSfx(kind: string) {
     ppph: [0, 0.8, 1, 1.2],
     clap: [0, 0.14, 0.56],
     wave: [0, 0.44],
+    wheel: [0, 0.18, 0.36],
     fast: [0, 0.24, 0.48],
     tap: [0, 0.48],
     hit: [0, 0.56],
