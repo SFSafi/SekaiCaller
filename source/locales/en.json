@@ -236,6 +236,10 @@
       "Wiper",
       "When prompted on stage, sweep from side to side. Change direction at each mark. Left and right count as two."
     ],
+    "wheel": [
+      "Wind wheel",
+      "Hold both light sticks straight ahead and spin them rapidly in front of your body. Keep your wrists steady and clear of neighbors."
+    ],
     "special": [
       "Custom",
       "Follow the short note for this song and watch the performers for guidance."
