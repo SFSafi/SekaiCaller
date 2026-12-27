@@ -36,6 +36,7 @@ import {
 import type { Show, Song } from './types'
 import Icon from './components/Icon.vue'
 import IconButton from './components/IconButton.vue'
+import SongSearch from './components/SongSearch.vue'
 import Wordmark from './components/Wordmark.vue'
 import Units from './components/Units.vue'
 import AudioPlayer from './components/AudioPlayer.vue'
@@ -53,6 +54,7 @@ function theme() {
   pref('dark', Number(dark.value))
 }
 const nav = { catalog: 'sing', live: 'live', song: 'book', guide: 'guide' }
+const searchKey = /Mac/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'
 const menu = ref(false)
 const menuButton = ref<HTMLButtonElement>()
 const firstVisit = !location.hash || location.hash === '#home'
@@ -93,11 +95,14 @@ function chooseSection(i: number) {
   gotoSection(i)
 }
 function popup(name: string, s?: Song) {
+  menu.value = false
   if (s) detail.value = s
   kind.value = name
   nextTick(() => modal.value?.showModal())
 }
 function select(s: Song, origin = '') {
+  modal.value?.close()
+  if (fullPlayer.value && song.value.id === s.id) return
   if (readyFor(s)) location.hash = songPath(s, origin)
   else popup('details', s)
 }
@@ -151,11 +156,18 @@ async function navigate() {
   }
 }
 function shortcut(e: KeyboardEvent) {
+  if (e.defaultPrevented || e.isComposing || modal.value?.open) return
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
+    if (document.querySelector('#splash[open]')) return
+    e.preventDefault()
+    popup('searchSongs')
+    return
+  }
   if (menu.value) {
     if (e.key === 'Escape') closeMenu()
     return
   }
-  if (!fullPlayer.value || modal.value?.open || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return
+  if (!fullPlayer.value || e.metaKey || e.ctrlKey || e.altKey) return
   if (e.target instanceof Element && e.target.closest('select,input,button,a')) return
   if (e.key === ' ') {
     e.preventDefault()
@@ -195,6 +207,12 @@ onBeforeUnmount(() => {
         >
       </nav>
       <div class="tools">
+        <button
+          class="icon searchSongs" data-do="searchSongs" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"
+          :aria-label="L.searchSongs" :title="L.searchSongs + ' (' + searchKey + ')'" @click="popup('searchSongs')"
+        >
+          <Icon name="search" /><span>{{ L.searchSongs }}</span><kbd>{{ searchKey }}</kbd>
+        </button>
         <label class="language" :title="L.locale">
           <Icon name="globe" /><span>{{ L.shortLanguage }}</span><Icon name="down" :size="13" />
           <select
@@ -242,13 +260,14 @@ onBeforeUnmount(() => {
     </div>
   </main>
   <AudioPlayer @sfx="popup('sfx')" />
-  <dialog id="modal" ref="modal" @click.self="modal?.close()">
+  <dialog id="modal" ref="modal" :aria-label="title" @click.self="modal?.close()" @close="!modal?.open && (kind = '')">
     <div class="modalhead">
       <h2>{{ title }}</h2>
       <IconButton action="close" icon="x" :label="L.close" @click="modal?.close()" />
     </div>
     <div class="modalbody">
-      <template v-if="kind === 'details'">
+      <SongSearch v-if="kind === 'searchSongs'" @select="select" @close="modal?.close()" />
+      <template v-else-if="kind === 'details'">
         <div class="details">
           <img class="cover" :src="detail.cover" alt="" />
           <div>

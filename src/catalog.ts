@@ -31,7 +31,8 @@ export const L = computed(() => ({
   ...dictionaries[site.defaultLocale],
   ...dictionaries[locale.value],
 }))
-export const format = (k: string, n: string | number) => L.value[k].replace('{n}', () => String(n))
+export const format = (k: string, n: string | number) =>
+  ((n === 1 && L.value[k + 'One']) || L.value[k]).replace('{n}', () => String(n))
 export const calls = computed(() => L.value.calls)
 function teamNames(index: 0 | 1) {
   return computed(() =>
@@ -94,4 +95,17 @@ export function searchable(s: Pick<Song, 'keys'> | string, q: string) {
       ? 1
       : 2
     : 99
+}
+
+export function searchSongs(query: string) {
+  return songs
+    .map(song => ({ song, rank: searchable(song, query) }))
+    .filter(({ rank }) => rank < 99)
+    .sort((a, b) =>
+      a.rank - b.rank ||
+      Number(readyFor(b.song)) - Number(readyFor(a.song)) ||
+      b.song.editions.length - a.song.editions.length ||
+      a.song.title.localeCompare(b.song.title, 'ja'),
+    )
+    .map(({ song }) => song)
 }

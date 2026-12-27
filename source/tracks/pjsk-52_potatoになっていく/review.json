@@ -1,4 +1,77 @@
 {
   "draftSha256": "75076ab15a580e608fad16e0d5fce49da09f6fd2073d0612b320721a652bd34f",
-  "changes": []
+  "changes": [
+    {
+      "at": 46.639,
+      "kind": "hit",
+      "set": {
+        "kind": "tap",
+        "label": "前挥"
+      },
+      "basis": "手工调谱：去掉发声",
+      "refs": []
+    },
+    {
+      "at": 56.467,
+      "kind": "fast",
+      "set": {
+        "kind": "tap",
+        "label": "前挥",
+        "end": 80.68
+      },
+      "basis": "手工调谱：去掉发声",
+      "refs": []
+    },
+    {
+      "at": 74.571,
+      "kind": "tap",
+      "remove": true,
+      "basis": "手工调谱：去掉发声",
+      "refs": []
+    },
+    {
+      "at": 78.01,
+      "kind": "sing",
+      "remove": true,
+      "basis": "手工调谱：去掉发声",
+      "refs": []
+    },
+    {
+      "at": 99.915,
+      "kind": "tap",
+      "set": {
+        "kind": "hit",
+        "label": "里打"
+      },
+      "basis": "手工调谱：去掉发声",
+      "refs": []
+    },
+    {
+      "at": 125.26,
+      "kind": "hit",
+      "set": {
+        "kind": "tap",
+        "label": "前挥"
+      },
+      "basis": "手工调谱：去掉发声",
+      "refs": []
+    },
+    {
+      "at": 135.088,
+      "kind": "fast",
+      "set": {
+        "kind": "tap",
+        "label": "前挥"
+      },
+      "basis": "手工调谱：去掉发声",
+      "refs": []
+    },
+    {
+      "at": 160.66,
+      "kind": "sing",
+      "remove": true,
+      "basis": "手工调谱：去掉发声",
+      "refs": []
+    }
+  ]
 }

@@ -11,7 +11,7 @@ import {
   fmtShow,
   seriesId,
   readyFor,
-  searchable,
+  searchSongs,
   loadPref,
   pref,
 } from '../catalog'
@@ -36,34 +36,24 @@ const page = ref(1),
   sort = ref<SortKey>('default'),
   asc = ref(true)
 const size = computed(() => site.pageSize[view.value])
+const results = computed(() => searchSongs(q.value))
 const matches = computed(() => {
-  const list = songs
-    .map((s) => ({ s, r: searchable(s, q.value) }))
-    .filter(
-      ({ s, r }) =>
-        r < 99 &&
-        (!unit.value || s.units.includes(unit.value)) &&
-        (!live.value || s.editions.some((a) => seriesId(a.show) === live.value)) &&
-        (!callGroup.value || s.callGroups.includes(callGroup.value)) &&
-        (!ready.value || readyFor(s)),
-    )
+  const list = results.value.filter(
+    s =>
+      (!unit.value || s.units.includes(unit.value)) &&
+      (!live.value || s.editions.some((a) => seriesId(a.show) === live.value)) &&
+      (!callGroup.value || s.callGroups.includes(callGroup.value)) &&
+      (!ready.value || readyFor(s)),
+  )
   const k = sort.value
-  function compare(a: Song, b: Song) {
+  if (k === 'default') return list
+  const compare = (a: Song, b: Song) => {
     if (k === 'live') return a.editions.length - b.editions.length
     if (k === 'ready') return Number(readyFor(a)) - Number(readyFor(b))
     if (k === 'unit') return a.units.join().localeCompare(b.units.join())
-    if (k === 'default')
-      return Number(readyFor(b)) - Number(readyFor(a)) || b.editions.length - a.editions.length
     return a[k].localeCompare(b[k], 'ja')
   }
-  return list
-    .sort(
-      (a, b) =>
-        (k === 'default' ? a.r - b.r : 0) ||
-        compare(a.s, b.s) * (asc.value ? 1 : -1) ||
-        a.s.title.localeCompare(b.s.title, 'ja'),
-    )
-    .map((x) => x.s)
+  return list.sort((a, b) => compare(a, b) * (asc.value ? 1 : -1) || a.title.localeCompare(b.title, 'ja'))
 })
 const pages = computed(() => Math.max(1, Math.ceil(matches.value.length / size.value)))
 const slice = computed(() => matches.value.slice((page.value - 1) * size.value, page.value * size.value))

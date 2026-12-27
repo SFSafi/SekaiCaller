@@ -82,6 +82,14 @@ function visibleMarkers(track) {
     await click('#ready')
     await p.fill('#q',catalog.songs.find(s=>s.id===defaultTrack).title)
     const query=await p.inputValue('#q')
+    await click('[data-do=searchSongs]')
+    await p.waitForSelector('#songSearch:focus')
+    await p.fill('#songSearch','ｊｂｆ VBS')
+    assert.equal(await p.locator('#songOptions [role=option]').first().getAttribute('data-title'),'pjsk-27')
+    await p.keyboard.press('Escape')
+    await p.waitForSelector('#songSearch',{state:'hidden'})
+    assert.equal(await p.inputValue('#q'),query)
+    assert.equal(await p.locator('audio').getAttribute('src'),null)
     for(const lang of languageCycle){
       const d=catalog.dictionaries[lang]
       await p.selectOption('#locale',lang)
@@ -92,6 +100,12 @@ function visibleMarkers(track) {
     }
     await click('#results .ready'+defaultLink)
     await p.waitForFunction(()=>document.querySelector('audio').duration>232)
+    // Choosing the current song must dismiss search even without a hash change.
+    await click('[data-do=searchSongs]')
+    await p.fill('#songSearch',query)
+    await p.keyboard.press('Enter')
+    await p.waitForSelector('#songSearch',{state:'hidden'})
+    assert.equal(new URL(p.url()).hash,'#song/'+defaultTrack)
     await snap('desk')
     const data=await p.evaluate(()=>({
       lyrics:document.querySelectorAll('.lyric').length,markers:document.querySelectorAll('[data-cue]').length,
@@ -185,11 +199,28 @@ function visibleMarkers(track) {
     await click('[data-view=grid]');assert.equal(await p.locator('.tile').count(),1)
     await p.selectOption('#gridSort select','title');await click('[data-do=reverse]')
     await click('[data-do=reset]')
-    const missing = catalog.songs.find(s => !ready.includes(s.id) && catalog.shows.some(show => show.entries.some(e => e.songId === s.id)))
-    await p.fill('#q',missing.title)
-    await click(`.tile[data-title="${missing.id}"]`);await click('dialog .appearance')
-    await p.waitForSelector('.programRow.focused')
-    await click('.backLink');await p.waitForSelector('.ticket')
+    // Keep pending-song coverage even when every track in the catalog is ready.
+    const missing = catalog.songs.find(s => s.id !== defaultTrack && catalog.shows.some(show => show.entries.some(e => e.songId === s.id)))
+    const pending = await b.newPage({viewport:{width:390,height:844}})
+    await pending.route('**/data/catalog.json',route=>route.fulfill({
+      json:{...catalog,available:ready.filter(id=>id!==missing.id)}
+    }))
+    await pending.goto(url+'#song/'+missing.id)
+    await pending.waitForSelector('dialog .pending')
+    assert.equal(await pending.locator('#lyrics,dialog .ready').count(),0)
+    await pending.click('dialog [data-do=close]')
+    await pending.click('[data-do=searchSongs]')
+    await pending.fill('#songSearch',missing.title)
+    await pending.click(`#songOptions [data-title="${missing.id}"]`)
+    await pending.waitForSelector('dialog .details .pending')
+    assert.equal(await pending.locator('audio').getAttribute('src'),null)
+    await pending.click('dialog [data-do=close]')
+    await pending.fill('#q',missing.title)
+    await pending.click(`.tile[data-title="${missing.id}"]`)
+    await pending.locator('dialog .appearance').first().click()
+    await pending.waitForSelector('.programRow.focused')
+    await pending.close()
+    await goto('live')
     await p.locator('.ticket .poster').evaluateAll(images=>Promise.all(images.map(img=>{
       img.loading='eager'
       return img.decode()
@@ -338,11 +369,6 @@ function visibleMarkers(track) {
       await range('#progress',sheet.cues.find(c=>c.kind==='clap'||c.kind==='reply'&&c.hits)?.at||30)
       await snap(id+'-mobile')
     }
-    const pending=catalog.songs.find(s=>!catalog.available.includes(s.id)).id
-    await p.goto(url+'#song/'+pending)
-    await p.waitForSelector('dialog .pending')
-    assert.equal(await p.locator('#lyrics,dialog .ready').count(),0)
-    await click('dialog [data-do=close]')
     await goto('live/cl5-tokyo-night')
     await click('#track-1 .ready')
     await p.waitForSelector('.origin[href="#live/cl5-tokyo-night/1"]')

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import Icon from './Icon.vue'
+defineOptions({ inheritAttrs: false })
 defineProps<{ id: string; label: string }>()
 const model = defineModel<string>({ required: true })
 </script>
@@ -12,5 +13,6 @@ const model = defineModel<string>({ required: true })
       :placeholder="label"
       :aria-label="label"
       autocomplete="off"
+      v-bind="$attrs"
   /></label>
 </template>

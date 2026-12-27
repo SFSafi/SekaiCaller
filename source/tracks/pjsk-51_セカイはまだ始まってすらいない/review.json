@@ -134,6 +134,70 @@
       "refs": [
         "audio"
       ]
+    },
+    {
+      "at": 38.526,
+      "kind": "reply",
+      "remove": true,
+      "basis": "手工调谱：修改跟唱和应援",
+      "refs": []
+    },
+    {
+      "at": 45.54,
+      "kind": "reply",
+      "remove": true,
+      "basis": "手工调谱：修改跟唱和应援",
+      "refs": []
+    },
+    {
+      "at": 50.269,
+      "kind": "tap",
+      "set": {
+        "kind": "hit",
+        "label": "里打",
+        "end": 66.977
+      },
+      "basis": "手工调谱：修改跟唱和应援",
+      "refs": []
+    },
+    {
+      "at": 64.617,
+      "kind": "raise",
+      "remove": true,
+      "basis": "手工调谱：修改跟唱和应援",
+      "refs": []
+    },
+    {
+      "at": 102.911,
+      "kind": "reply",
+      "remove": true,
+      "basis": "手工调谱：修改跟唱和应援",
+      "refs": []
+    },
+    {
+      "at": 109.845,
+      "kind": "reply",
+      "remove": true,
+      "basis": "手工调谱：修改跟唱和应援",
+      "refs": []
+    },
+    {
+      "at": 114.617,
+      "kind": "tap",
+      "set": {
+        "kind": "hit",
+        "label": "里打",
+        "end": 131.415
+      },
+      "basis": "手工调谱：修改跟唱和应援",
+      "refs": []
+    },
+    {
+      "at": 128.965,
+      "kind": "raise",
+      "remove": true,
+      "basis": "手工调谱：修改跟唱和应援",
+      "refs": []
     }
   ],
   "sections": [

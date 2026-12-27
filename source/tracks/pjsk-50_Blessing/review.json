@@ -78,11 +78,11 @@
       "at": 74.436,
       "kind": "tap",
       "set": {
-        "kind": "fast",
-        "label": "快挥",
+        "kind": "raise",
+        "label": "上升气流",
         "end": 82.774
       },
-      "basis": "第一轮副歌后半快挥，收棒后给间奏拍手留准备时间。",
+      "basis": "第一轮副歌后半快挥，收棒后给间奏拍手留准备时间。\n手工调谱：大量修改发声、动作和应援",
       "refs": [
         "audio",
         "mikuouen"
@@ -92,22 +92,12 @@
       "at": 83.156,
       "kind": "tap",
       "set": {
-        "kind": "clap",
-        "label": "拍手 ×8",
+        "kind": "hit",
+        "label": "里打",
         "at": 83.706,
-        "end": 91.643,
-        "hits": [
-          83.706,
-          84.797,
-          85.888,
-          86.979,
-          88.07,
-          89.161,
-          90.251,
-          91.342
-        ]
+        "end": 91.643
       },
-      "basis": "第一轮过门的 C 只在这里出现。初拍等过铜管起音，取随后短击，每两拍一掌，八掌后恢复持棒。",
+      "basis": "第一轮过门的 C 只在这里出现。初拍等过铜管起音，取随后短击，每两拍一掌，八掌后恢复持棒。\n手工调谱：大量修改发声、动作和应援",
       "refs": [
         "audio",
         "mikuouen"
@@ -154,10 +144,10 @@
       "at": 148.636,
       "kind": "tap",
       "set": {
-        "kind": "fast",
-        "label": "快挥"
+        "kind": "raise",
+        "label": "上升气流"
       },
-      "basis": "Hip hip 句仍标快速平敲，跟唱时继续小幅快挥，到各轮收句为止。",
+      "basis": "Hip hip 句仍标快速平敲，跟唱时继续小幅快挥，到各轮收句为止。\n手工调谱：大量修改发声、动作和应援",
       "refs": [
         "audio",
         "mikuouen"
@@ -180,9 +170,10 @@
       "kind": "tap",
       "set": {
         "kind": "fast",
-        "label": "快挥"
+        "label": "快挥",
+        "end": 219.295
       },
-      "basis": "弱副歌保留缓抬，等英文短句的脉冲重新清楚后接图页的逐拍挥。",
+      "basis": "弱副歌保留缓抬，等英文短句的脉冲重新清楚后接图页的逐拍挥。\n手工调谱：大量修改发声、动作和应援",
       "refs": [
         "audio",
         "mikuouen"
@@ -192,14 +183,433 @@
       "at": 246.796,
       "kind": "tap",
       "set": {
-        "kind": "fast",
-        "label": "快挥"
+        "kind": "raise",
+        "label": "上升气流"
       },
-      "basis": "Hip hip 句仍标快速平敲，跟唱时继续小幅快挥，到各轮收句为止。",
+      "basis": "Hip hip 句仍标快速平敲，跟唱时继续小幅快挥，到各轮收句为止。\n手工调谱：大量修改发声、动作和应援",
       "refs": [
         "audio",
         "mikuouen"
       ]
+    },
+    {
+      "at": 56.976,
+      "kind": "fast",
+      "set": {
+        "kind": "wave",
+        "label": "雨刷",
+        "hits": [
+          56.976
+        ]
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "at": 131.181,
+      "kind": "fast",
+      "set": {
+        "kind": "wave",
+        "label": "雨刷",
+        "hits": [
+          131.181
+        ]
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "at": 160.646,
+      "kind": "tap",
+      "set": {
+        "end": 177.675
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "at": 169.366,
+      "kind": "tap",
+      "remove": true,
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "at": 194.445,
+      "kind": "raise",
+      "set": {
+        "kind": "wave",
+        "label": "雨刷",
+        "hits": [
+          194.445
+        ]
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "at": 229.346,
+      "kind": "fast",
+      "set": {
+        "kind": "wave",
+        "label": "雨刷",
+        "hits": [
+          229.346
+        ]
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
     }
-  ]
+  ],
+  "additions": [
+    {
+      "id": "678c3c57-2ad2-495b-8cbb-9b2cc3084d55",
+      "cue": {
+        "line": 35.59,
+        "kind": "sing",
+        "label": "Oh... It's time to get up",
+        "at": 35.59,
+        "end": 38.761
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "fa60d9e9-f036-4400-bb6e-f1a2f7dc6123",
+      "cue": {
+        "line": 40,
+        "kind": "sing",
+        "label": "Oh... It's time to get up",
+        "at": 40,
+        "end": 43.03
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "60fbe7fe-dd0e-4095-b490-5075f08af2ef",
+      "cue": {
+        "line": 56.74,
+        "kind": "sing",
+        "label": "Blessings for your birthday",
+        "at": 56.74,
+        "end": 59.55
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "c149838d-09d3-4142-bdb1-25bc7358517f",
+      "cue": {
+        "line": 59.55,
+        "kind": "sing",
+        "label": "Blessings for your everyday",
+        "at": 59.55,
+        "end": 61.75
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "bf804b7a-b2de-4781-965a-771d31d6fb39",
+      "cue": {
+        "line": 65.72,
+        "kind": "sing",
+        "label": "Blessings for your birthday",
+        "at": 65.72,
+        "end": 68.37
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "08c89e3c-23eb-4069-80bf-1874a23e6980",
+      "cue": {
+        "line": 68.37,
+        "kind": "sing",
+        "label": "Blessings for your everyday",
+        "at": 68.37,
+        "end": 70.5
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "8c53f44b-9d5e-4834-90ab-8407571f0c06",
+      "cue": {
+        "line": 109.76,
+        "kind": "sing",
+        "label": "Oh... Stand up take action",
+        "at": 109.76,
+        "end": 112.794
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "e000ee93-3858-45eb-a6b3-1235bc3d24db",
+      "cue": {
+        "line": 114.25,
+        "kind": "sing",
+        "label": "Oh... Stand up take action",
+        "at": 114.25,
+        "end": 117.151
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "34e64c56-c4bb-4bbe-afa9-21aaffa5c29a",
+      "cue": {
+        "line": 130.96,
+        "kind": "sing",
+        "label": "Blessings for your birthday",
+        "at": 130.96,
+        "end": 133.84
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "7c61097f-5aa2-49e1-8afc-fa28a76bbfd7",
+      "cue": {
+        "line": 133.84,
+        "kind": "sing",
+        "label": "Blessings for your everyday",
+        "at": 133.84,
+        "end": 136
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "3c2b8c35-2e2c-49e1-b21d-58d748ab6cc2",
+      "cue": {
+        "line": 139.83,
+        "kind": "sing",
+        "label": "Blessings for your birthday",
+        "at": 139.83,
+        "end": 142.57
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "2a63f29b-508e-4e88-a2dd-6b7ed99e09b6",
+      "cue": {
+        "line": 142.57,
+        "kind": "sing",
+        "label": "Blessings for your everyday",
+        "at": 142.57,
+        "end": 144.72
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "1c5d26aa-8d40-46f0-bc18-40a97d128292",
+      "cue": {
+        "line": 157.7,
+        "kind": "tap",
+        "label": "前挥",
+        "at": 157.798,
+        "end": 160.442
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "7826a442-35c2-4111-835b-d3b19e20b884",
+      "cue": {
+        "line": 162.53,
+        "kind": "sing",
+        "label": "Like this Like this Yeah",
+        "at": 162.53,
+        "end": 164.7
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "3d260f24-3829-4a17-8c47-e37bd1169419",
+      "cue": {
+        "line": 166.91,
+        "kind": "sing",
+        "label": "Like this Like this Yeah",
+        "at": 166.91,
+        "end": 169.19
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "8d2eb6b9-d7de-4f0e-838c-b98589520fef",
+      "cue": {
+        "line": 171.38,
+        "kind": "sing",
+        "label": "Like this Like this Yeah",
+        "at": 171.38,
+        "end": 173.53
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "f0d902b5-4c90-468e-912e-9915e9671806",
+      "cue": {
+        "line": 175.77,
+        "kind": "sing",
+        "label": "Da da da da da",
+        "at": 175.77,
+        "end": 177.35
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "a287a65e-105f-4428-a18b-e33072f6acfc",
+      "cue": {
+        "line": 194.45,
+        "kind": "sing",
+        "label": "Blessings for your birthday",
+        "at": 194.45,
+        "end": 197
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "14090ef5-96f1-4f83-8590-1e3d69a7fd6a",
+      "cue": {
+        "line": 197,
+        "kind": "sing",
+        "label": "Blessings for your everyday",
+        "at": 197,
+        "end": 199.22
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "8ecf0435-2a9b-4e32-8bc7-ac5b0095f5fc",
+      "cue": {
+        "line": 203.17,
+        "kind": "sing",
+        "label": "Blessings for your birthday",
+        "at": 203.17,
+        "end": 205.84
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "8c29b6b6-3feb-489b-92a2-bc0a941aace1",
+      "cue": {
+        "line": 205.84,
+        "kind": "sing",
+        "label": "Blessings for your everyday",
+        "at": 205.84,
+        "end": 207.94
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "c44cf558-7c38-421c-a3c4-6d6627fa9551",
+      "cue": {
+        "line": 212.91,
+        "kind": "sing",
+        "label": "If you're alive",
+        "at": 212.91,
+        "end": 213.919
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "361c95a9-6ca6-42d8-981e-652eaf5f3879",
+      "cue": {
+        "line": 215.06,
+        "kind": "sing",
+        "label": "If you're alive",
+        "at": 215.06,
+        "end": 216.069
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "c4511948-c301-426f-90f2-c2b66aa98d0e",
+      "cue": {
+        "line": 217.24,
+        "kind": "sing",
+        "label": "If you're alive",
+        "at": 217.24,
+        "end": 218.249
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "151cb3b8-27f6-4419-8a81-015603574af6",
+      "cue": {
+        "line": 219.45,
+        "kind": "tap",
+        "label": "前挥",
+        "at": 219.706,
+        "end": 228.804
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "b36cd77c-7c45-4ec6-a7c0-f40006f86080",
+      "cue": {
+        "line": 229.08,
+        "kind": "sing",
+        "label": "Blessings for your birthday",
+        "at": 229.08,
+        "end": 232.01
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "18ba038e-eacb-49d6-ba2f-14c5ff7e2924",
+      "cue": {
+        "line": 232.01,
+        "kind": "sing",
+        "label": "Blessings for your everyday",
+        "at": 232.01,
+        "end": 234.14
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "747d8ad6-5a87-4d2a-a9ac-c5db63dfadb5",
+      "cue": {
+        "line": 238.01,
+        "kind": "sing",
+        "label": "Blessings for your birthday",
+        "at": 238.01,
+        "end": 240.75
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    },
+    {
+      "id": "ad64b299-a851-4e62-89f3-305faa39fc0f",
+      "cue": {
+        "line": 240.75,
+        "kind": "sing",
+        "label": "Blessings for your everyday",
+        "at": 240.75,
+        "end": 242.88
+      },
+      "basis": "手工调谱：大量修改发声、动作和应援",
+      "refs": []
+    }
+  ],
+  "specialNote": "雨刷仅供参考，根据实际台上领舞做动作"
 }

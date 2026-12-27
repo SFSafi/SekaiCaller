@@ -130,8 +130,9 @@ function center(instant = false) {
   const box = lyrics.value,
     row = box?.querySelector<HTMLElement>('.current')
   if (!follow.value || !row || !box) return
+  const showIntro = track.specialNoteHtml && position.value === 0 && !playing.value
   box.scrollTo({
-    top: Math.max(0, row.offsetTop - box.clientHeight * 0.34 + row.clientHeight / 2),
+    top: showIntro ? 0 : Math.max(0, row.offsetTop - box.clientHeight * 0.34 + row.clientHeight / 2),
     behavior: behavior(instant),
   })
 }
@@ -160,6 +161,9 @@ function key(e: KeyboardEvent) {
 }
 watch(() => sheet, () => center(true), { flush: 'post' })
 watch(noteOpen, () => center(true), { flush: 'post' })
+watch(playing, active => {
+  if (active && track.specialNoteHtml && current.value === 0) center()
+})
 watch(locale, align, { flush: 'post' })
 watch(current, () => center(), { flush: 'post' })
 watch(section, () => centerNav(), { flush: 'post' })
@@ -237,12 +241,6 @@ onBeforeUnmount(() => window.removeEventListener('resize', align))
           {{ L.romaji }}<i></i>
         </button>
       </div>
-      <aside v-if="track.specialNoteHtml" class="song-note" :aria-label="L.specialNote">
-        <button :aria-expanded="noteOpen" aria-controls="song-note-body" @click="noteOpen = !noteOpen">
-          <Icon name="info" :size="16" />{{ L.specialNote }}<Icon name="down" :size="14" />
-        </button>
-        <div v-show="noteOpen" id="song-note-body" class="note-content" tabindex="0" v-html="track.specialNoteHtml"></div>
-      </aside>
       <div id="fileHint" role="status" :hidden="!failed">{{ L.missing }}</div>
       <div
         id="lyrics"
@@ -254,6 +252,12 @@ onBeforeUnmount(() => window.removeEventListener('resize', align))
         @pointerdown="lyrics && $event.offsetX >= lyrics.clientWidth && (follow = false)"
         @keydown="key"
       >
+        <aside v-if="track.specialNoteHtml" class="song-note" :aria-label="L.specialNote">
+          <button :aria-expanded="noteOpen" aria-controls="song-note-body" @click="noteOpen = !noteOpen">
+            <Icon name="info" :size="16" />{{ L.specialNote }}<Icon name="down" :size="14" />
+          </button>
+          <div v-show="noteOpen" id="song-note-body" class="note-content" v-html="track.specialNoteHtml"></div>
+        </aside>
         <template v-for="(row, i) in rows" :key="i">
           <button v-if="row.sec !== -1" class="divider" :data-sec="row.sec" @click="gotoSection(row.sec)">
             <b>{{ String(row.sec + 1).padStart(2, '0') }}</b
