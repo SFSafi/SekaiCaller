@@ -14,7 +14,7 @@ import { fillJumpHits, jumpInterval } from '../src/editor/jump-hits.mjs'
 import { searchTracks, normalizeSearch } from '../src/editor/track-search.mjs'
 import { DEFAULT_MEDIA_ORIGIN, recordingInfo } from './recordings.mjs'
 import { sheetIssues, alertLabel, cuePoints, isIntervalKind, moveCue, pasteCue, ppphLabel, ppphRounds, ppphWord, regularKinds, singCueForLine } from '../src/editor/sheet-rules.mjs'
-import { cueRanges, cueRuns } from '../src/cueRuns.mjs'
+import { cueRanges, cueRuns, singRanges } from '../src/cueRuns.mjs'
 import { compileTrack } from './sheets.mjs'
 import { renderSpecialNote } from '../src/editor/special-note.mjs'
 
@@ -522,6 +522,18 @@ test('无落点区间合并延续行，短尾不占下一句，穿插回应和�
   assert.deepEqual(runs.flatMap(cuePoints), [1, 8.2, 9.2])
   assert.deepEqual(cueRanges(runs, lines, [{ at: 0 }]).map(r => [r.first, r.last, r.showLabel]),
     [[0, 1, true], [0, 0, true], [3, 3, false], [4, 4, true]])
+})
+
+test('同一句的跟唱按原词位置分别关联，跳过回应，重复词不回到句首', () => {
+  const first = { kind: 'sing', at: 1, label: '甲乙！' }
+  const second = { kind: 'sing', at: 3, label: '乙' }
+  const repeated = { kind: 'sing', at: 4, label: '丙 ×2', hits: [4, 4.5] }
+  const cues = [first, { kind: 'reply', at: 2, label: '乙' }, second, repeated]
+  assert.deepEqual(singRanges('甲乙、乙丙丙丁', cues), [
+    { start: 0, stop: 2, cue: first },
+    { start: 3, stop: 4, cue: second },
+    { start: 4, stop: 6, cue: repeated },
+  ])
 })
 
 test('同句变速只标一次，换手截断延续线，跟唱和回应的高亮止于下一行', () => {

@@ -1,4 +1,93 @@
 {
   "draftSha256": "f390ec396da9715370467800f37c5bbf9b7abecdfcf5f57a5d87124b21032f74",
-  "changes": []
+  "changes": [
+    {
+      "at": 30.282,
+      "kind": "hit",
+      "set": {
+        "kind": "tap",
+        "label": "前挥"
+      },
+      "basis": "手工调谱：修改应援",
+      "refs": []
+    },
+    {
+      "at": 43.568,
+      "kind": "tap",
+      "set": {
+        "end": 71.629
+      },
+      "basis": "手工调谱：修改应援",
+      "refs": []
+    },
+    {
+      "at": 57.71,
+      "kind": "hit",
+      "remove": true,
+      "basis": "手工调谱：修改应援",
+      "refs": []
+    },
+    {
+      "at": 72.71,
+      "kind": "fast",
+      "set": {
+        "kind": "tap",
+        "label": "前挥"
+      },
+      "basis": "手工调谱：修改应援",
+      "refs": []
+    },
+    {
+      "at": 113.853,
+      "kind": "tap",
+      "set": {
+        "end": 126.949
+      },
+      "basis": "手工调谱：修改应援",
+      "refs": []
+    },
+    {
+      "at": 121.139,
+      "kind": "hit",
+      "remove": true,
+      "basis": "手工调谱：修改应援",
+      "refs": []
+    },
+    {
+      "at": 127.568,
+      "kind": "tap",
+      "set": {
+        "end": 155.471
+      },
+      "basis": "手工调谱：修改应援",
+      "refs": []
+    },
+    {
+      "at": 141.71,
+      "kind": "hit",
+      "remove": true,
+      "basis": "手工调谱：修改应援",
+      "refs": []
+    },
+    {
+      "at": 156.71,
+      "kind": "fast",
+      "set": {
+        "kind": "tap",
+        "label": "前挥"
+      },
+      "basis": "手工调谱：修改应援",
+      "refs": []
+    },
+    {
+      "at": 211.568,
+      "kind": "fast",
+      "set": {
+        "kind": "tap",
+        "label": "前挥"
+      },
+      "basis": "手工调谱：修改应援",
+      "refs": []
+    }
+  ]
 }

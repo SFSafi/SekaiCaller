@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { calls, time } from '../catalog'
 import { position, seek } from '../player'
-import { isIntervalKind } from '../editor/sheet-rules.mjs'
+import { cuePoints } from '../editor/sheet-rules.mjs'
 import type { Cue } from '../types'
 
 import Icon from './Icon.vue'
@@ -13,22 +13,30 @@ const {
   vocal,
   until,
 } = defineProps<{ cue: Cue; index: number; name: string; vocal: boolean; until: number }>()
-const active = computed(() => position.value >= c.at && position.value < until)
+const lead = 0.89
+const points = computed(() => cuePoints(c))
+const start = computed(() => points.value[0] ?? c.at)
+const active = computed(() => position.value >= start.value && position.value < until)
+// Spaces only separate responses when the chart supplies separate hits.
+const words = computed(() => points.value.length > 1 ? c.label.split(' ') : [c.label])
 const repeated = computed(() => {
-  if (c.kind !== 'reply' || !c.hits || c.hits.length <= 6) return
-  const words = c.label.split(' ')
-  if (words.every((word) => word === words[0])) return words[0]
+  if (c.kind !== 'reply' || points.value.length <= 6) return
+  if (words.value.every(word => word === words.value[0])) return words.value[0]
 })
 const state = computed(() => {
   const t = position.value
   if (t >= until) return ''
-  if (!active.value) return t >= c.at - 0.89 && t < c.at ? 'soon' : ''
-  return !isIntervalKind(c.kind) && c.hits?.some((h) => h <= t && t < h + 0.12) ? 'beat' : 'on'
+  if (!active.value) return t >= start.value - lead ? 'soon' : ''
+  return points.value.some((h) => h <= t && t < h + 0.12) ? 'beat' : 'on'
+})
+const preparation = computed(() => {
+  if (state.value === 'soon' && (c.kind === 'reply' || c.kind === 'sing'))
+    return { '--ready': 1 - (start.value - position.value) / lead }
 })
 const syllable = computed(() =>
-  (c.kind === 'reply' || c.kind === 'alert') && c.hits
+  c.kind === 'reply' || c.kind === 'alert'
     ? active.value
-      ? c.hits.findLastIndex((h) => h <= position.value)
+      ? points.value.findLastIndex((h) => h <= position.value)
       : -1
     : undefined,
 )
@@ -38,10 +46,11 @@ const syllable = computed(() =>
     :data-cue="index"
     :data-state="state"
     :data-syllable="syllable"
-    :title="time(c.at) + ' · ' + name"
+    :title="time(start) + ' · ' + name"
     class="cue"
     :class="c.kind"
-    @click="seek(c.at - 0.89)"
+    :style="preparation"
+    @click="seek(start - lead)"
   >
     <Icon :name="c.kind" :size="16" />{{ vocal ? calls[c.kind][0] : name
     }}<strong v-if="vocal && c.kind !== 'sing'" lang="ja"
@@ -50,14 +59,14 @@ const syllable = computed(() =>
           >{{ ['', '　', '　', '-', '-'][i] }}<em :class="{ saying: i === syllable }">{{ word }}</em></template
         >
       </template>
-      <template v-else-if="repeated && c.hits"
+      <template v-else-if="repeated"
         ><em :class="{ saying: state === 'beat' }">{{ repeated }}</em>
-        {{ active ? (syllable ?? -1) + 1 + '/' : '×' }}{{ c.hits.length }}</template
-      ><template v-else-if="c.hits"
-        ><template v-for="(word, i) in c.label.split(' ')" :key="i"
+        {{ active ? (syllable ?? -1) + 1 + '/' : '×' }}{{ points.length }}</template
+      ><template v-else
+        ><template v-for="(word, i) in words" :key="i"
           >{{ i ? ' ' : '' }}<em :class="{ saying: i === syllable }">{{ word }}</em></template
         ></template
-      ><template v-else>{{ c.label }}</template></strong
+      ></strong
     >
   </button>
 </template>

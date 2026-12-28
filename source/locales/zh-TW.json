@@ -99,6 +99,8 @@
   "tokyo": "東京",
   "day": "日場",
   "night": "夜場",
+  "dayA": "日場 A",
+  "nightB": "夜場 B",
   "final": "最終場",
   "other": "其他",
   "play": "播放",

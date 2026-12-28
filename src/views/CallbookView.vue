@@ -3,7 +3,7 @@ import { computed, nextTick, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { calls, format, fmtShow, L, loadPref, locale, pref, showInfo, teams, time } from '../catalog'
 import { current, failed, gotoSection, playing, position, section, seek, seekRevision, song } from '../player'
 import { isIntervalKind, ppphRounds, regularKinds, usesHands, vocalKinds } from '../editor/sheet-rules.mjs'
-import { cueRanges, cueRuns } from '../cueRuns.mjs'
+import { cueRanges, cueRuns, singRanges } from '../cueRuns.mjs'
 import type { Cue, Line, Sheet, Show, Track } from '../types'
 import Icon from '../components/Icon.vue'
 import IconButton from '../components/IconButton.vue'
@@ -26,11 +26,10 @@ function cueName(c: Cue) {
   const times = counted(c) && c.label.match(/ ×\d+$/)
   return calls.value[c.kind][0] + (times ? times[0] : '')
 }
-function highlight({ text, romaji }: Line, sing?: Cue) {
-  const part = sing?.label.replace(/[!！]$/, '').replace(/ ×\d+$/, '')
-  const p = part ? text.indexOf(part) : -1
-  const end = p < 0 ? -1 : p + (part?.length ?? 0) * (sing?.label.includes('×') ? (sing.hits?.length ?? 1) : 1)
+function highlight({ text, romaji }: Line, cues: Cue[]) {
   // Only the original text participates in matching and underlining sing-along cues.
+  const spans = singRanges(text, cues)
+  const edges = spans.flatMap(({ start, stop }) => [start, stop])
   const words = []
   let offset = 0
   for (const [start, stop, reading] of (showRomaji.value && romaji) || []) {
@@ -40,10 +39,11 @@ function highlight({ text, romaji }: Line, sing?: Cue) {
   }
   if (offset < text.length) words.push({ start: offset, stop: text.length })
   return words.map(({ start, stop, reading }) => {
-    const edges = [start, ...[p, end].filter(n => n > start && n < stop), stop]
-    const parts = edges.slice(0, -1).flatMap((n, i) =>
-      text.slice(n, edges[i + 1]).split(/(Ω)/).filter(Boolean).map(value => ({ value, sung: n >= p && n < end })),
-    )
+    const cuts = [start, ...edges.filter(n => n > start && n < stop), stop]
+    const parts = cuts.slice(0, -1).flatMap((n, i) => {
+      const sing = spans.find(s => s.start <= n && n < s.stop)?.cue
+      return text.slice(n, cuts[i + 1]).split(/(Ω)/).filter(Boolean).map(value => ({ value, sing }))
+    })
     return { parts, reading }
   })
 }
@@ -54,17 +54,21 @@ interface Rail {
   title: string
 }
 const runs = computed(() => cueRuns(sheet.cues))
+const ranges = computed(() => cueRanges(runs.value, track.lines, sheet.sections))
+const singing = computed(() => {
+  const t = position.value
+  return runs.value.find((c, i) => c.kind === 'sing' && t >= (c.hits?.[0] ?? c.at) && t < ranges.value[i].until)
+})
 const rows = computed(() => {
   const lines = track.lines
   const rails = lines.map(() => [] as Rail[])
-  const ranges = cueRanges(runs.value, lines, sheet.sections)
   const marks = runs.value.map((cue, index) => ({
-    cue, index, name: cueName(cue), vocal: vocal(cue), until: ranges[index].until,
+    cue, index, name: cueName(cue), vocal: vocal(cue), until: ranges.value[index].until,
   }))
   const movements = new Map<number, (typeof marks)[number]>()
   const annotations = lines.map(() => [] as typeof marks)
   runs.value.forEach((c, index) => {
-    const { first, last } = ranges[index]
+    const { first, last } = ranges.value[index]
     if (regularKinds.includes(c.kind)) {
       for (let i = first; i <= last; i++) movements.set(i, marks[index])
       return
@@ -89,8 +93,8 @@ const rows = computed(() => {
       sec: sheet.sections.findIndex((s) => s.at === l.at),
       rails: rails[i],
       movement,
-      showMovement: movement && movement.cue.line === l.at && ranges[movement.index].showLabel,
-      words: highlight(l, cues.find(m => m.cue.kind === 'sing')?.cue),
+      showMovement: movement && movement.cue.line === l.at && ranges.value[movement.index].showLabel,
+      words: highlight(l, cues.map(m => m.cue)),
       cues,
     }
   })
@@ -298,7 +302,8 @@ onBeforeUnmount(() => window.removeEventListener('resize', align))
               >
                 <span lang="ja">
                   <component v-for="(word, j) in row.words" :key="j" :is="word.reading ? 'ruby' : 'span'">
-                    <span v-for="(p, k) in word.parts" :key="k" :class="{ sung: p.sung, greek: p.value === 'Ω' }">{{ p.value }}</span>
+                    <span v-for="(p, k) in word.parts" :key="k"
+                      :class="{ sung: p.sing, singing: p.sing && p.sing === singing, greek: p.value === 'Ω' }">{{ p.value }}</span>
                     <rt v-if="word.reading" lang="ja-Latn" aria-hidden="true">{{ word.reading }}</rt>
                   </component>
                 </span>

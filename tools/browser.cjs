@@ -125,6 +125,21 @@ function visibleMarkers(track) {
     await romaji.click()
     assert.deepEqual(await p.locator('.words').first().locator('rt').allTextContents(),first.lines[0].romaji.map(r=>r[2]))
     assert.equal(await sung(),original)
+    // Highlight the voice cue only when it starts, even on the current lyric.
+    for(const [kind,selector] of [['sing','.words .singing'],['reply','.cue.reply .saying']]){
+      const {cue,index}=visibleMarkers(first).find(({cue:c})=>c.kind===kind&&!c.hits&&c.at>c.line+.2)
+      const button=p.locator('[data-cue="'+index+'"]')
+      const active=p.locator('.lyric.current '+selector)
+      await range('#progress',cue.at-.1)
+      assert.equal(await button.getAttribute('data-state'),'soon')
+      assert.equal(await active.count(),0)
+      const waiting=await button.evaluate(el=>getComputedStyle(el).backgroundColor)
+      await range('#progress',cue.at+.05)
+      assert.notEqual(await button.evaluate(el=>getComputedStyle(el).backgroundColor),waiting)
+      assert.equal((await active.allTextContents()).join(''),kind==='sing'?cue.label.replace(/[!！]$/,''):cue.label)
+      await range('#progress',cue.end+.02)
+      assert.equal(await p.locator(selector).count(),0)
+    }
     await p.locator('.words[data-line="1"] rt').first().click()
     await p.waitForFunction(at=>Math.abs(document.querySelector('audio').currentTime-at)<.05,first.lines[1].at)
     await romaji.click()

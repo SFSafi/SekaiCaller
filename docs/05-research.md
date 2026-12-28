@@ -36,7 +36,9 @@
 | モア！ジャンプ！モア！ | 2nd #03、3rd 夜 #07、5th 昼 #12 |
 | にっこり^^調査隊のテーマ | 2nd #13、3rd 昼 #04、5th 昼 #16 |
 
-**两条数据验收。** [5th 日程](https://pjsekai.sega.jp/colorfullive/5th-frontier/schedule-and-ticket.html)与上表发行页对应，2026-01-25 东京末日的《春嵐》昼场 #02、夜场 #06，点击两处都应进入同一作品并分别返回原行。[6th 日程](https://pjsekai.sega.jp/colorfullive/6th-crossing/schedule-and-ticket.html)中 2026-12-26 神户昼 A 夜 B，2027-02-27 横滨昼 B 夜 A。核对日尚未开演，先建计划场次，不自动记为出演。
+**两条数据验收。** [5th 日程](https://pjsekai.sega.jp/colorfullive/5th-frontier/schedule-and-ticket.html)与上表发行页对应，2026-01-25 东京的《春嵐》昼场 #02、夜场 #06，点击两处都应进入同一作品并分别返回原行。
+
+2026-12-29 补核的 [6th 神户曲单](../source/catalog-notes.md#colorful-live-6th--crossing)单独统计。12 月 27 日《オペラ！スペースオペラ！》在昼场 A 为 #01，在夜场 B 为 #19，均关联 `pjsk-450`。按[官方日程](https://pjsekai.sega.jp/colorfullive/6th-crossing/schedule-and-ticket.html)，横滨为昼 B 夜 A，尚未计入出演。
 
 ## 用真实歌曲演练判断
 

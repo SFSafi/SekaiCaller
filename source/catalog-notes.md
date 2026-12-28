@@ -1,6 +1,6 @@
 # 曲目及封面来源
 
-COLORFUL LIVE 正片曲序以每场 source 指向的日本哥伦比亚发行页为准。
+COLORFUL LIVE 1st 至 5th 正片曲序以每场 `source` 指向的日本哥伦比亚发行页为准。
 跨团演唱与 VS 特别版本的作品可命中多个团队。现场阵容核对参考
 https://www.sega.jp/topics/detail/220204_3/
 https://appmedia.jp/pjsekai/76378624
@@ -14,6 +14,19 @@ https://github.com/Sekai-World/sekai-master-db-en-diff/blob/main/musics.json
 曲绘按游戏 ID 补足三位数字 NNN 后取自
 https://storage.sekai.best/sekai-jp-assets/music/jacket/jacket_s_NNN/jacket_s_NNN.webp
 
+## COLORFUL LIVE 6th · Crossing
+
+2026-12-29 核对。按[官方日程](https://pjsekai.sega.jp/colorfullive/6th-crossing/schedule-and-ticket.html)，神户ワールド記念ホール 12 月 26、27 日昼场为 A，25 至 27 日夜场为 B。沿用往届做法，以 12 月 27 日两场代表两套曲单。横滨 2027 年 2 月 26 至 28 日的排期为夜场 A、昼场 B，待演出后另核。
+
+| 神户场次（日本时间） | 曲序来源 | 首曲 | 第 20 首 |
+| --- | --- | --- | --- |
+| 12 月 27 日 12:00 | [昼场 A](https://prsk3usi9s.vercel.app/lives/6th-crossing-kobe-2) | オペラ！スペースオペラ！ | Iなんです |
+| 12 月 27 日 18:00 | [夜场 B](https://prsk3usi9s.vercel.app/lives/6th-frontier-kobe-1) | フューエル | スター |
+
+两场各 22 首正篇、4 首安可，合计 36 首不同歌曲。夜场来源网址沿用 `frontier`，页面标题、日期和场地均对应 Crossing。对照[ニーゴ百科事典](https://pjsekai-nigo-wiki.jp/articles/events/colorful-live-6th-crossing/)和[分场演唱阵容](https://minoringofarm.jp/events/pjsekai-colorful-live-6th-crossing-2026-2027/)，夜场第 13 首为《Flyer!》。安可前三首按现场合作团队标记，依次为 VBS × VS、MMJ × 25 时、Leo/need × WxS。两场均以《エメラルド》收尾。
+
+两场复用[神户公演主视觉](https://images.microcms-assets.io/assets/60c190649c784deb8e9895ed125e734e/e553ee1901134aa9859cb56139121f05/6th_crossing.jpg?w=720&fm=webp&q=85)，由[小路さこ绘制](https://www.sega.jp/topics/detail/260728_2/)。新增的 9 张游戏曲绘按上文 Sekai Viewer 路径获取，对应 ID 315、439、450、531、628、722、811、812、841。
+
 ## 线下演出曲单（2026-12-18 核对）
 
 每场的 `source` 指向[プロセカ 楽曲情報](https://prsk3usi9s.vercel.app/lives)的独立记录。该站是社区整理，部分场次只有这一份曲序可查。若一页列出两场时间并共用一份曲单，本站按昼夜分别登记。只收音乐节目，串烧按单曲展开，不计谈话、朗读和临时祝贺。曲库团队参考[游戏演唱版本](https://github.com/Sekai-World/sekai-master-db-diff/blob/main/musicVocals.json)，另计现场 VS 独唱或合唱版本。团队标签供查歌，具体演出阵容及编曲以原场次资料为准。
@@ -26,9 +39,9 @@ https://storage.sekai.best/sekai-jp-assets/music/jacket/jacket_s_NNN/jacket_s_NN
 
 2024 交响乐第 1 首为 New Landscape，第 10 首横滨为 Traits，大阪为 Unstoppable。历年汇总未区分第 10 首的城市差异，采用分场记录和两地分表。这三首在本次游戏目录中未匹配到 ID，按原题保留。5 周年感谢祭次日的曲单备注把第 21 首写成了第 22 首的歌名，按现场记录从第 21 首 NEO 起标记安可。
 
-## 演出封面与分场（2026-12-20 核对）
+## 演出封面与分场（2026-12-29 更新）
 
-[演出索引](https://prsk3usi9s.vercel.app/lives)中各演出对应的活动图取自该页的 `images.microcms-assets.io` 图片地址，用图片服务的 `w=720&fm=webp&q=85` 参数获取缩略图，保存在 [assets/shows](../assets/shows/)。COLORFUL LIVE 取相应届次的东京公演图，其他系列按各场 `source` 对应的索引条目取图。共 38 张，同主题复用。2026 交响乐年度卡片用大阪、横滨共用的主视觉，东京 [Instrumental Harmony 昼场](https://prsk3usi9s.vercel.app/lives/symphony2026-3)和[夜场](https://prsk3usi9s.vercel.app/lives/symphony2026-4)另有专图，第 13、14 首也各不相同。
+[演出索引](https://prsk3usi9s.vercel.app/lives)中各演出对应的活动图取自该页的 `images.microcms-assets.io` 图片地址，用图片服务的 `w=720&fm=webp&q=85` 参数获取缩略图，保存在 [assets/shows](../assets/shows/)。COLORFUL LIVE 1st 至 5th 取东京公演图，6th 取神户公演图，其他系列按各场 `source` 对应的索引条目取图。共 39 张，同主题复用。2026 交响乐年度卡片用大阪、横滨共用的主视觉，东京 [Instrumental Harmony 昼场](https://prsk3usi9s.vercel.app/lives/symphony2026-3)和[夜场](https://prsk3usi9s.vercel.app/lives/symphony2026-4)另有专图，第 13、14 首也各不相同。
 
 交响乐其余 9 站和见面会的 3 站昼夜曲序一致，演出列表合并入口。感谢祭按年列出各日，2、3、4 周年同日有不同曲序的昼夜场保留独立入口，4 周年前夜祭单列。
 

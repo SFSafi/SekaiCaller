@@ -83,6 +83,10 @@
 
 如换用正式录音室版，须重新核对伴奏、台词和领喊，按新文件重定歌词与动作时间。
 
+### Crossing 神户昼场与夜场
+
+2026 年 12 月 27 日的[两份曲单](../source/catalog-notes.md#colorful-live-6th--crossing)共 52 个曲位，按游戏 ID 去重后为 36 首。首次收录时，27 首沿用站内已有的练习录音，另 9 首只登记曲库信息和封面。第 23 至 25 首为跨团安可，制谱前须核对现场与游戏版本的演唱阵容。
+
 ### Sekai Symphony
 
 2021 至 2026 年共 20 场，含东京 Instrumental Harmony 昼夜场。402 个曲位中，394 个关联游戏歌曲，按游戏 ID 去重后为 131 首。另 8 个曲位为《New Landscape》《Traits》《Unstoppable》，在[节目单](../source/catalog-notes.md)中只登记曲名。

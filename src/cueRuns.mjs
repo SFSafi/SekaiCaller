@@ -1,5 +1,21 @@
 import { regularKinds, usesHands } from './editor/sheet-rules.mjs'
 
+// Match in singing order so a repeated phrase lights up at its own position.
+export function singRanges(text, cues) {
+  const ranges = []
+  let cursor = 0
+  for (const cue of cues) {
+    if (cue.kind !== 'sing') continue
+    const part = cue.label.replace(/[!！]$/, '').replace(/ ×\d+$/, '')
+    const start = text.indexOf(part, cursor)
+    if (!part || start < 0) continue
+    const count = / ×\d+$/.test(cue.label) ? (cue.hits?.length ?? 1) : 1
+    cursor = Math.min(text.length, start + part.length * count)
+    ranges.push({ start, stop: cursor, cue })
+  }
+  return ranges
+}
+
 // Join adjacent movements for the lyric display only. A short release between
 // strokes is common, so also check whether the next stroke is on cadence.
 function continues(previous, cue) {
